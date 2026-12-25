@@ -299,6 +299,7 @@ def play(
     console: Console,
     speed: float = DEFAULT_SPEED,
     sleep: Callable[[float], None] = time.sleep,
+    clock: Callable[[], float] = time.monotonic,
 ) -> tuple[int, ...]:
     """Animate a solve and return the last board shown."""
     # The trace is run twice, because holding every board of a long search takes too much memory.
@@ -318,8 +319,16 @@ def play(
             count = f"Step {step:,} of {total:,}{note}"
             screen.draw([*grid, playback.caption, count, legend])
 
+        # Keep to a timetable, so that time spent solving and drawing does not add up.
+        due = clock()
+
+        def wait() -> None:
+            nonlocal due
+            due += schedule.delay
+            sleep(max(due - clock(), 0))
+
         show(0)
-        sleep(schedule.delay)
+        wait()
         step = 0
         for event in trace(board):
             playback.apply(event)
@@ -328,7 +337,7 @@ def play(
             if step in wanted:
                 show(step + 1, " (fast-forwarding)" if step in schedule.skipping else "")
                 if step + 1 < total:
-                    sleep(schedule.delay)
+                    wait()
             step += 1
     return playback.cells
 
@@ -527,16 +536,26 @@ def edit(
 
 # Terminal input -------------------------------------------------------------------------------
 
-_QUIET_SECONDS = 0.03  # a gap this long means a paste or an escape sequence has ended
+_LOOKS_PASTED = re.compile(r"[\d._*,|\s+-]{2}\Z")
 
 
-def read_windows_burst(getwch: Callable[[], str], waiting: Callable[[], bool]) -> str:
+def _quiet_seconds(burst: str) -> float:
+    """How long a gap in the input means that this key or paste has ended.
+
+    A busy computer can deliver a paste in pieces, so allow for that once it looks like one.
+    """
+    if burst.rfind(_PASTE_START) > burst.rfind(_PASTE_END):
+        return 1.0
+    return 0.25 if _LOOKS_PASTED.search(burst) else 0.03
+
+
+def read_windows_burst(getwch: Callable[[], str], waiting: Callable[[float], bool]) -> str:
     """Read everything that has been typed, with special keys as ANSI escape sequences."""
     burst = ""
     while True:
         char = getwch()
         burst += _WINDOWS_KEYS.get(getwch(), "") if char in "\x00\xe0" else char
-        if not waiting():
+        if not waiting(_quiet_seconds(burst)):
             return burst
 
 
@@ -549,8 +568,7 @@ def read_unix_burst(read: Callable[[], bytes], waiting: Callable[[float], bool])
         if not data:
             raise EOFError
         burst += decoder.decode(data)
-        in_paste = burst.rfind(_PASTE_START) > burst.rfind(_PASTE_END)
-        if not waiting(1.0 if in_paste else _QUIET_SECONDS):
+        if not waiting(_quiet_seconds(burst)):
             return burst
 
 
@@ -576,11 +594,13 @@ if sys.platform == "win32":
     def open_keyboard(stream: TextIO) -> Iterator[Callable[[], str]]:
         """Read keys as they are pressed, without waiting for Enter."""
 
-        def waiting() -> bool:
-            if msvcrt.kbhit():
-                return True
-            time.sleep(_QUIET_SECONDS)
-            return msvcrt.kbhit()
+        def waiting(seconds: float) -> bool:
+            end = time.monotonic() + seconds
+            while not msvcrt.kbhit():
+                if time.monotonic() >= end:
+                    return False
+                time.sleep(0.005)
+            return True
 
         yield lambda: read_windows_burst(msvcrt.getwch, waiting)
 

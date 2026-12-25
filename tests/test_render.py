@@ -249,15 +249,41 @@ def fake_trace(board: Board) -> Iterator[TraceEvent]:
 
 def test_play_draws_each_step_and_returns_the_last_board() -> None:
     out = Terminal()
-    delays: list[float] = []
-    shown = render.play(BOARD, fake_trace, Console(out, env={}), 10, delays.append)
+    now = 0.0
+    waits: list[float] = []
+
+    def sleep(seconds: float) -> None:
+        nonlocal now
+        waits.append(seconds)
+        now += seconds
+
+    shown = render.play(BOARD, fake_trace, Console(out, env={}), 10, sleep, lambda: now)
     assert shown[2] == 4
     text = plain(out.getvalue())
     assert text.count("┌") == 5  # the puzzle, then four steps
     for caption in ("Guess R1C3 = 1", "Dead end, take back R1C3", "Deduce R1C3 = 4", "Step 4 of 4"):
         assert caption in text
-    assert delays == [pytest.approx(0.1)] * 4
+    assert waits == [pytest.approx(0.1)] * 4
     assert out.getvalue().endswith(SHOW)
+
+
+def test_play_makes_up_for_time_spent_drawing() -> None:
+    # Every look at the clock costs 30 ms here, except that waits also pass the time.
+    now = 0.0
+    waits: list[float] = []
+
+    def clock() -> float:
+        nonlocal now
+        now += 0.03
+        return now
+
+    def sleep(seconds: float) -> None:
+        nonlocal now
+        waits.append(seconds)
+        now += seconds
+
+    render.play(BOARD, fake_trace, Console(Terminal(), env={}), 10, sleep, clock)
+    assert waits == [pytest.approx(0.07)] * 4
 
 
 def test_play_restores_the_cursor_on_ctrl_c() -> None:
@@ -309,9 +335,9 @@ def test_decode_pastes() -> None:
     assert decode_keys("53") == [Key("text", "5"), Key("text", "3")]
 
 
-def feed(characters: str) -> tuple[Callable[[], str], Callable[[], bool]]:
+def feed(characters: str) -> tuple[Callable[[], str], Callable[[float], bool]]:
     left = list(characters)
-    return lambda: left.pop(0), lambda: bool(left)
+    return lambda: left.pop(0), lambda seconds: bool(left)
 
 
 def test_windows_keys() -> None:
@@ -319,6 +345,19 @@ def test_windows_keys() -> None:
     assert [key.name for key in decode_keys(burst)] == [
         *("up", "down", "right", "left", "home", "end", "delete", "text", "enter"),
     ]
+
+
+def test_a_paste_delivered_in_pieces_is_kept_together() -> None:
+    # Each character comes 100 ms after the last, as if the computer were busy.
+    pasted = "\r\n".join(EASY[i : i + 9] for i in range(0, 81, 9))
+    left = list(pasted)
+    burst = render.read_windows_burst(
+        lambda: left.pop(0), lambda seconds: bool(left) and (seconds > 0.1 or len(left) > 79)
+    )
+    assert decode_keys(burst) == [Key("paste", pasted)]
+    # A single key must not wait that long.
+    assert render.read_windows_burst(*feed("5")) == "5"
+    assert render._quiet_seconds("5") == render._quiet_seconds("\x1b[A") < 0.05
 
 
 def test_unix_burst_joins_split_characters_and_waits_for_the_end_of_a_paste() -> None:

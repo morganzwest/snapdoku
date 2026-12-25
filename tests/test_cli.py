@@ -6,6 +6,7 @@ import subprocess
 import sys
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
+from functools import partial
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from typing import Any
@@ -281,10 +282,11 @@ def test_watch_animates_and_does_not_repeat_the_answer(
     run: Run, terminal: None, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     delays: list[float] = []
-    monkeypatch.setattr(render.play, "__defaults__", (render.DEFAULT_SPEED, delays.append))
+    play = partial(render.play, sleep=delays.append, clock=lambda: 0.0)
+    monkeypatch.setattr(render, "play", play)
     code, out, _ = run("solve", "--watch", "--speed", "25", EASY)
     assert code == 0
-    assert set(delays) == {1 / 25}
+    assert delays[:2] == [1 / 25, 2 / 25]  # the clock is stopped, so the time due grows
     assert "Step 52 of 52" in out
     assert out.endswith(SHOW_CURSOR)
 
@@ -295,7 +297,7 @@ def test_watch_ctrl_c_restores_the_cursor_and_exits_130(
     def interrupt(seconds: float) -> None:
         raise KeyboardInterrupt
 
-    monkeypatch.setattr(render.play, "__defaults__", (render.DEFAULT_SPEED, interrupt))
+    monkeypatch.setattr(render, "play", partial(render.play, sleep=interrupt))
     code, out, err = run("solve", "--watch", EASY)
     assert (code, err) == (130, "")
     assert out.endswith(SHOW_CURSOR)
@@ -809,3 +811,18 @@ def test_a_reader_that_stops_early_causes_no_noise() -> None:
         process.stdin.close()
         assert process.stderr.read() == b""
         assert process.wait() == 0
+
+
+def test_images_work_with_the_real_pillow(
+    run: Run, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    pillow = pytest.importorskip("PIL.Image")
+    monkeypatch.setattr(vision, "scan_and_solve", lambda given: make_scan())
+    monkeypatch.setattr(vision, "draw_solution", lambda given, outcome: given.convert("RGBA"))
+    source, saved = tmp_path / "source", tmp_path / "saved.jpg"
+    pillow.new("RGB", (20, 10)).save(source, "PNG")
+    assert run("solve", str(source), "-o", str(saved))[0] == 0
+    assert pillow.open(saved).size == (20, 10)
+    assert run("solve", str(source), "-o", str(tmp_path / "saved.xyz"))[0] == 2
+    source.write_bytes(source.read_bytes()[:40])
+    assert run("solve", str(source))[0] == 2
