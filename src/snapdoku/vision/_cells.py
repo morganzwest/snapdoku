@@ -65,7 +65,7 @@ def _is_shaded(patch: Array, contrast: float, floor: float) -> bool:
     """Tell whether a large area at the side of the cell differs from the rest of it."""
     if contrast < floor:
         return False
-    binary = (patch > 0.45 * contrast).astype(np.uint8)
+    binary = (_wipe_lines(patch, contrast) > 0.45 * contrast).astype(np.uint8)
     side = patch.shape[0]
     return any(
         area > max(0.045 * side**2, 0.25 * w * h)  # and not a frame of grid lines
