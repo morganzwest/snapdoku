@@ -17,7 +17,10 @@ from snapdoku.techniques import explain
 
 DIFFICULTIES = ("easy", "medium", "hard", "expert")
 MIN_CLUES = 17  # proven in 2012: no puzzle with 16 clues has a single solution
-MAX_ATTEMPTS = 1000  # only about 1 minimal puzzle in 220 is hard, and most take 30 to 50 ms
+
+# Hard is the rarest difficulty, at about 1 minimal puzzle in 9, so 300 attempts all but never miss
+# it. Most take 30 to 50 ms, which means that an impossible request fails in 10 to 15 seconds.
+MAX_ATTEMPTS = 300
 
 
 def generate(
