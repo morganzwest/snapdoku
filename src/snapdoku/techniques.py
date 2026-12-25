@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
-from itertools import combinations
+from itertools import combinations, product
 from typing import Literal
 
 from snapdoku.board import Board, cell_name
@@ -279,6 +279,68 @@ def _x_wing(grid: _Grid) -> Step | None:
     return None
 
 
+def _xy_wing(grid: _Grid) -> Step | None:
+    """Find a cell with two candidates, each of which forces the same digit into another cell.
+
+    One of those two cells must have that digit, so no cell that sees both can.
+    """
+    pairs = [cell for cell, left in enumerate(grid.candidates) if left.bit_count() == 2]
+    for pivot in pairs:
+        wings = [cell for cell in pairs if cell in _PEERS[pivot]]
+        for first, second in combinations(wings, 2):
+            left = [grid.candidates[cell] for cell in (pivot, first, second)]
+            if len(set(left)) != 3 or (left[0] | left[1] | left[2]).bit_count() != 3:
+                continue  # not XY, XZ and YZ
+            shared = left[1] & left[2]
+            if eliminations := grid.present(_common_peers(first, second), shared):
+                digit = shared.bit_length()
+                one, other = ((left[0] & wing).bit_length() for wing in left[1:])
+                reason = (
+                    f"{cell_name(pivot)} can only be {one} or {other}. If it is {one}, "
+                    f"{cell_name(first)} must be {digit}. If it is {other}, {cell_name(second)} "
+                    f"must be {digit}. Either way, {_one_of(first, second, digit)}: "
+                    f"{_rule_out(eliminations)}."
+                )
+                return Step("xy-wing", "hard", (), eliminations, reason)
+    return None
+
+
+def _turbot_fish(grid: _Grid) -> Step | None:
+    """Find two units with two places each for a digit, where a place in one sees one in the other.
+
+    Those two places cannot both have the digit, so at least one of the two far places does, and
+    no cell that sees both can. The skyscraper and the two-string kite are both examples.
+    """
+    for digit in range(1, 10):
+        links = [
+            (name, places)
+            for name, unit in _UNIT_NAMES
+            if len(places := grid.places(unit, digit)) == 2
+        ]
+        for (first_name, first), (second_name, second) in combinations(links, 2):
+            if set(first) & set(second):
+                continue
+            for (far, near), (other_near, other_far) in product(
+                (first, first[::-1]), (second, second[::-1])
+            ):
+                if other_near not in _PEERS[near]:
+                    continue
+                eliminations = grid.present(_common_peers(far, other_far), _bit(digit))
+                if eliminations:
+                    meeting = next(
+                        name for name, unit in _UNIT_NAMES if near in unit and other_near in unit
+                    )
+                    reason = (
+                        f"In {first_name}, {_a(digit)} can only go in {_names(first, 'or')}. "
+                        f"In {second_name}, it can only go in {_names(second, 'or')}. "
+                        f"{_names((near, other_near))} are both in {meeting}, so at least one of "
+                        f"them is not {digit}. That means {_one_of(far, other_far, digit)}: "
+                        f"{_rule_out(eliminations)}."
+                    )
+                    return Step("turbot fish", "hard", (), eliminations, reason)
+    return None
+
+
 # Easiest first. The order decides both which step comes next and the difficulty.
 _TECHNIQUES = (
     _naked_single,
@@ -290,6 +352,8 @@ _TECHNIQUES = (
     _naked_triple,
     _hidden_triple,
     _x_wing,
+    _xy_wing,
+    _turbot_fish,
 )
 
 
@@ -321,6 +385,18 @@ def _positions(grid: _Grid, line: Sequence[int], digit: int) -> list[int]:
 def _others(cells: Iterable[int], exclude: Iterable[int]) -> list[int]:
     excluded = set(exclude)
     return [cell for cell in cells if cell not in excluded]
+
+
+def _common_peers(first: int, second: int) -> list[int]:
+    return [cell for cell in _PEERS[first] if cell in _PEERS[second]]
+
+
+def _one_of(first: int, second: int, digit: int) -> str:
+    """Say what follows when at least one of two cells must have a digit."""
+    return (
+        f"{_names((first, second), 'or')} is {digit}, so no cell that shares a row, "
+        f"column or box with each of them can be {digit}"
+    )
 
 
 def _rule_out(eliminations: Iterable[tuple[int, int]]) -> str:

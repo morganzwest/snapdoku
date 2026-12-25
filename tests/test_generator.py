@@ -61,9 +61,9 @@ def test_puzzles_are_unique_and_minimal(start: int) -> None:
 
 
 @pytest.mark.slow
-@pytest.mark.parametrize("start", range(1000, 1500, 100))
+@pytest.mark.parametrize("start", range(1000, 1500, 50))
 def test_many_puzzles_are_unique_and_minimal(start: int) -> None:
-    for seed in range(start, start + 100):
+    for seed in range(start, start + 50):
         puzzle = generate(seed=seed)
         assert is_unique(puzzle)
         assert is_minimal(puzzle)
@@ -76,24 +76,12 @@ def test_clue_count(clues: int) -> None:
     assert is_unique(puzzle)
 
 
-# Hard puzzles are rare, so these seeds were chosen because they find one quickly.
-@pytest.mark.parametrize(
-    ("difficulty", "seeds"),
-    [("easy", range(5)), ("medium", range(5)), ("hard", (7, 9)), ("expert", range(5))],
-)
-def test_difficulty(difficulty: str, seeds: range | tuple[int, ...]) -> None:
-    for seed in seeds:
+@pytest.mark.parametrize("difficulty", generator.DIFFICULTIES)
+def test_difficulty(difficulty: str) -> None:
+    for seed in range(5):
         puzzle = generate(seed=seed, difficulty=difficulty)
         assert explain(puzzle).difficulty == difficulty
         assert is_minimal(puzzle)
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("seed", [0, 1, 2])
-def test_hard_puzzles_from_seeds_that_were_not_chosen(seed: int) -> None:
-    puzzle = generate(seed=seed, difficulty="hard")
-    assert explain(puzzle).difficulty == "hard"
-    assert is_minimal(puzzle)
 
 
 def test_difficulty_with_a_clue_count() -> None:

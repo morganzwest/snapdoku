@@ -1,10 +1,11 @@
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 
 import pytest
 
 from snapdoku import techniques
 from snapdoku.board import Board
+from snapdoku.generator import generate
 from snapdoku.solver import solve
 from snapdoku.techniques import Explanation, Step, explain, hint
 
@@ -174,6 +175,60 @@ EXAMPLES = [
         "rule out 1 at R3C1, R3C9, R6C1 and R6C9.",
         id="x-wing",
     ),
+    pytest.param(
+        # R1C1 sees 4 to 7 in its row, and 3, 8 and 9 in its box, leaving 1 and 2.
+        # R1C5 sees 4 to 7 in its row, and 2, 8 and 9 in its column, leaving 1 and 3.
+        # R5C1 sees 1, 4, 5 and 6 in its row, 7 and 8 in its box, and 9 in its column, leaving 2
+        # and 3. The only cell that sees both R1C5 and R5C1 is R5C5, which can be 3 or 7.
+        techniques._xy_wing,
+        rows(
+            *(".45..6.7.", ".83.2....", ".9......."),
+            *(".7.......", "..1...456", "..8......"),
+            *("9...8....", "....9...."),
+        ),
+        "xy-wing",
+        "",
+        "R5C5:3",
+        "R1C1 can only be 1 or 2. If it is 1, R1C5 must be 3. If it is 2, R5C1 must be 3. Either "
+        "way, R1C5 or R5C1 is 3, so no cell that shares a row, column or box with each of them "
+        "can be 3: rule out 3 at R5C5.",
+        id="xy-wing",
+    ),
+    pytest.param(
+        # Row 1 and column 1 each have two blanks, with one of each in box 1. The other blanks,
+        # R1C7 and R6C1, are both seen only by R6C7.
+        techniques._turbot_fish,
+        rows(
+            *("2.3456.78", ".........", "4........"),
+            *("5........", "6........", "........."),
+            *("7........", "8........", "3........"),
+        ),
+        "turbot fish",
+        "",
+        "R6C7:1",
+        "In row 1, a 1 can only go in R1C2 or R1C7. In column 1, it can only go in R2C1 or R6C1. "
+        "R1C2 and R2C1 are both in box 1, so at least one of them is not 1. That means R1C7 or "
+        "R6C1 is 1, so no cell that shares a row, column or box with each of them can be 1: "
+        "rule out 1 at R6C7.",
+        id="turbot fish, two-string kite",
+    ),
+    pytest.param(
+        # Rows 1 and 5 each have two blanks, with one of each in column 1. The other blanks, R1C4
+        # and R5C6, are both seen by the rest of column 6 in box 2 and of column 4 in box 5.
+        techniques._turbot_fish,
+        rows(
+            *(".23.45678", ".........", "........."),
+            *(".........", ".3456.782"),
+        ),
+        "turbot fish",
+        "",
+        "R2C6:1 R3C6:1 R4C4:1 R6C4:1",
+        "In row 1, a 1 can only go in R1C1 or R1C4. In row 5, it can only go in R5C1 or R5C6. "
+        "R1C1 and R5C1 are both in column 1, so at least one of them is not 1. That means R1C4 "
+        "or R5C6 is 1, so no cell that shares a row, column or box with each of them can be 1: "
+        "rule out 1 at R2C6, R3C6, R4C4 and R6C4.",
+        id="turbot fish, skyscraper",
+    ),
 ]
 
 
@@ -291,9 +346,28 @@ def test_every_step_agrees_with_the_solution(start: int) -> None:
         assert hint(board) == (explanation.steps[0] if explanation.steps else None)
 
 
-def test_steps_of_a_hard_puzzle_agree_with_the_solution() -> None:
-    board = Board.parse(HARD)  # no corpus puzzle is rated hard
+def check_generated_hard_puzzles(seeds: Iterable[int]) -> set[str]:
+    """Check hard puzzles, which the corpus has few of. Returns the techniques they used."""
+    used: set[str] = set()
+    for seed in seeds:
+        board = generate(seed=seed, difficulty="hard")
+        explanation = explain(board)
+        check(board, explanation)
+        assert explanation.difficulty == "hard"
+        used |= {step.technique for step in explanation.steps}
+    return used
+
+
+def test_every_step_of_a_hard_puzzle_agrees_with_the_solution() -> None:
+    board = Board.parse(HARD)
     check(board, explain(board))
+    assert {"xy-wing", "turbot fish"} <= check_generated_hard_puzzles(range(12))
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("start", range(1000, 1100, 25))
+def test_every_step_of_many_hard_puzzles_agrees_with_the_solution(start: int) -> None:
+    check_generated_hard_puzzles(range(start, start + 25))
 
 
 def test_hint_that_only_removes_candidates_explains_itself() -> None:
