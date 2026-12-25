@@ -46,8 +46,17 @@ class ScanResult:
 
 
 def scan(image: Image.Image) -> Scan:
-    """Find the grid in an image and read its digits."""
-    raise NotImplementedError
+    """Find the grid in an image and read its digits.
+
+    The digits are reported as read, even if they break the rules. For each cell,
+    `alternatives` lists every other digit with its probability, most likely first, where 0 is
+    blank. It is empty when the cell had nothing in it to classify.
+
+    Raises `GridNotFound` if there is no 9x9 grid.
+    """
+    from snapdoku.vision._scan import scan as read_image
+
+    return read_image(image)
 
 
 def scan_and_solve(image: Image.Image) -> ScanResult:

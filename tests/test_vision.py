@@ -1,0 +1,205 @@
+"""Tests for `scan`, using committed images. They need the `vision` extra."""
+
+from __future__ import annotations
+
+import io
+import json
+import random
+from pathlib import Path
+
+import pytest
+
+np = pytest.importorskip("numpy")
+pytest.importorskip("cv2")
+Image = pytest.importorskip("PIL.Image")
+
+from snapdoku.vision import GridNotFound, Scan, _cells, _grid, _model, scan  # noqa: E402
+
+DATA = Path(__file__).parent / "data/vision"
+BOARDS = json.loads((DATA / "boards/labels.json").read_text(encoding="utf-8"))
+
+
+def read(name: str) -> Scan:
+    with Image.open(DATA / "boards" / name) as image:
+        return scan(image)
+
+
+@pytest.mark.parametrize("name", BOARDS)
+def test_reads_every_cell_of_a_rendered_board(name: str) -> None:
+    result = read(name)
+    assert result.board.to_line() == BOARDS[name]["cells"]
+    side = np.linalg.norm(np.subtract(*BOARDS[name]["corners"][:2]))
+    off = np.linalg.norm(np.subtract(result.corners, BOARDS[name]["corners"]), axis=1)
+    assert off.max() < 0.25 * side / 9
+
+
+def test_scan_describes_each_cell() -> None:
+    result = read("pencil.png")
+    assert len(result.reads) == 81
+    assert result.board.cells == tuple(cell.digit for cell in result.reads)
+    for cell in result.reads:
+        assert 0 <= cell.confidence <= 1
+        assert 0 <= cell.ink <= 1
+        chances = [chance for _, chance in cell.alternatives]
+        assert chances == sorted(chances, reverse=True)
+        if cell.digit:
+            assert {cell.digit, *(digit for digit, _ in cell.alternatives)} == set(range(10))
+            assert cell.confidence + sum(chances) == pytest.approx(1, abs=1e-4)
+            assert cell.ink > 0
+    assert any(cell.ink > 0 for cell in result.reads if not cell.digit), "pencil marks are ink"
+
+
+def test_exif_rotation_is_applied_and_the_image_is_not_changed() -> None:
+    with Image.open(DATA / "boards/light.png") as image:
+        upright = image.convert("RGB")
+    sideways = upright.transpose(Image.Transpose.ROTATE_90)
+    exif = Image.Exif()
+    exif[0x0112] = 6  # "rotate 90 degrees clockwise to show"
+    file = io.BytesIO()
+    sideways.save(file, "PNG", exif=exif)
+    before = sideways.tobytes()
+    with Image.open(file) as image:
+        assert scan(image).board.to_line() == BOARDS["light.png"]["cells"]
+    assert sideways.tobytes() == before
+
+
+@pytest.mark.parametrize("mode", ["1", "L", "P", "RGBA", "LA", "CMYK", "I;16", "F"])
+def test_accepts_other_image_modes(mode: str) -> None:
+    with Image.open(DATA / "boards/light.png") as image:
+        if mode == "I;16":
+            image = Image.fromarray(np.asarray(image.convert("L")).astype(np.uint16) * 257)
+        else:
+            image = image.convert("RGB").convert("L" if mode in ("LA", "F") else mode).convert(mode)
+    assert scan(image).board.to_line() == BOARDS["light.png"]["cells"]
+
+
+def test_transparent_paper_is_white() -> None:
+    with Image.open(DATA / "boards/light.png") as image:
+        grey = np.asarray(image.convert("L"))
+    ink = np.zeros((*grey.shape, 4), np.uint8)
+    ink[:, :, 3] = 255 - grey
+    assert scan(Image.fromarray(ink)).board.to_line() == BOARDS["light.png"]["cells"]
+
+
+def test_a_large_image_keeps_its_own_corner_coordinates() -> None:
+    with Image.open(DATA / "boards/light.png") as image:
+        big = image.resize((image.width * 4, image.height * 4))
+    result = scan(big)
+    assert result.board.to_line() == BOARDS["light.png"]["cells"]
+    expected = np.multiply(BOARDS["light.png"]["corners"], 4)
+    cell = np.linalg.norm(expected[1] - expected[0]) / 9
+    assert np.abs(np.subtract(result.corners, expected)).max() < 0.25 * cell
+
+
+# Images with no grid
+
+
+def blank() -> np.ndarray:
+    return np.full((600, 600), 255, np.uint8)
+
+
+def noise() -> np.ndarray:
+    return np.random.default_rng(0).integers(0, 256, (600, 800), np.uint8)
+
+
+def gradient() -> np.ndarray:
+    return np.tile(np.linspace(0, 255, 700).astype(np.uint8), (500, 1))
+
+
+def lattice(lines: int) -> np.ndarray:
+    """A square divided into `lines` by `lines` cells."""
+    image = np.full((720, 720), 255, np.uint8)
+    for k in range(lines + 1):
+        at = 60 + round(k * 600 / lines)
+        image[at : at + 3, 60:663] = image[60:663, at : at + 3] = 0
+    return image
+
+
+def stripes() -> np.ndarray:
+    image = np.full((600, 600), 255, np.uint8)
+    for k in range(10):
+        image[k * 60 : k * 60 + 3] = 0
+    return image
+
+
+def circles() -> np.ndarray:
+    y, x = np.mgrid[:600, :600]
+    return np.where((np.hypot(x - 300, y - 300) // 25) % 2, 255, 0).astype(np.uint8)
+
+
+def text() -> np.ndarray:
+    from PIL import ImageDraw, ImageFont
+
+    page = Image.new("L", (700, 900), 255)
+    draw = ImageDraw.Draw(page)
+    rng = random.Random(0)
+    for line in range(30):
+        words = " ".join("".join(rng.choices("aeimnorst127", k=6)) for _ in range(9))
+        draw.text((30, 20 + line * 28), words, fill=0, font=ImageFont.load_default(18))
+    return np.asarray(page)
+
+
+NO_GRID = {
+    "blank": blank(),
+    "noise": noise(),
+    "gradient": gradient(),
+    "stripes": stripes(),
+    "circles": circles(),
+    "text": text(),
+    "noughts and crosses": lattice(3),
+    "4x4": lattice(4),
+    "6x6": lattice(6),
+    "chessboard": np.kron(np.indices((8, 8)).sum(axis=0) % 2, np.ones((80, 80))).astype(np.uint8)
+    * 255,
+    "8x8": lattice(8),
+    "10x10": lattice(10),
+    "12x12": lattice(12),
+    "tiny": np.zeros((8, 8), np.uint8),
+    "thin": np.full((2, 900), 128, np.uint8),
+}
+
+
+@pytest.mark.parametrize("name", NO_GRID)
+def test_no_grid(name: str) -> None:
+    with pytest.raises(GridNotFound):
+        scan(Image.fromarray(NO_GRID[name]))
+
+
+def test_an_empty_grid_is_still_a_grid() -> None:
+    assert scan(Image.fromarray(lattice(9))).board.cells == (0,) * 81
+
+
+def test_grid_not_found_is_a_value_error() -> None:
+    assert issubclass(GridNotFound, ValueError)
+
+
+# The parts
+
+
+def test_weights_are_small_and_finite() -> None:
+    file = Path(_model.__file__).with_name("digits.npz")
+    assert file.stat().st_size < 200_000
+    weights = _model.load_weights()
+    assert sum(value.size for value in weights.values()) == 27_562
+    assert all(np.isfinite(value).all() for value in weights.values())
+
+
+def test_probabilities_add_up_even_for_extreme_input() -> None:
+    glyphs = np.stack([np.zeros((28, 28)), np.ones((28, 28)), np.full((28, 28), 1e3)])
+    chances = _model.classify(glyphs)
+    assert chances.shape == (3, 10)
+    assert np.allclose(chances.sum(axis=1), 1)
+
+
+def test_polarity_does_not_matter() -> None:
+    with Image.open(DATA / "boards/light.png") as image:
+        grey = np.asarray(image.convert("L"))
+    assert scan(Image.fromarray(255 - grey)).board.to_line() == BOARDS["light.png"]["cells"]
+
+
+def test_a_flat_grid_is_left_flat() -> None:
+    grey, _ = _grid.load_grey(Image.fromarray(lattice(9)))
+    found = _grid.locate(grey)
+    assert found is not None
+    assert found[1].shape == (_grid.SIDE, _grid.SIDE)
+    assert len(_cells.cut_cells(found[1])) == 81

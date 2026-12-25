@@ -89,8 +89,10 @@ def _cut(patch: Array, contrast: float, floor: float) -> Cell:
 
 
 def _is_line(stat: Array, side: int) -> bool:
-    """Tell a leftover piece of grid line, which hugs the edge, from part of a digit."""
+    """Tell a piece of grid line, which hugs an edge or crosses the cell, from a digit."""
     x, y, w, h = (int(value) for value in stat[:4])
+    if w >= side - 1 or h >= side - 1:
+        return True
     beside = x + w <= 7 or x >= side - 7
     above = y + h <= 7 or y >= side - 7
     return beside or above

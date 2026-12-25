@@ -18,8 +18,9 @@ SIDE = 9 * CELL
 _WORK_SIDE = 1000  # contours are searched at about this size, whatever the image size
 _MIN_AREA = 0.015  # smallest grid worth trying, as a fraction of the image
 _GOOD_SCORE = 0.93  # stop looking
-_MIN_SCORE = 0.45  # below this there is no grid
-_REACH = 24  # how far, in flat pixels, a line may stray from its place in the lattice
+_MIN_SCORE = 0.55  # below this there is no grid
+_TRIES = 4  # how many of the best outlines to straighten in each round
+MARGIN = 24  # how far, in flat pixels, a line may stray from its place in the lattice
 _LINE_CONTRAST = 2  # how much darker or lighter a line must be than both its sides
 _STEP = 6  # how different two cells must be for their shared edge to count as a line
 _LINE_WIDTH = 6  # how far to either side to look
@@ -33,15 +34,15 @@ def load_grey(image: Image.Image) -> tuple[Array, float]:
         paper = Image.new("RGBA", image.size, "white")
         image = Image.alpha_composite(paper, image)
     if image.mode.startswith("I;16") or image.mode in ("I", "F"):
-        values = np.asarray(image, dtype=np.float32)
+        values: Array = np.asarray(image, dtype=np.float32)
         spread = float(np.ptp(values)) or 1.0
-        grey = np.asarray((values - values.min()) / spread * 255, dtype=np.uint8)
+        grey: Array = np.asarray((values - values.min()) / spread * 255, dtype=np.uint8)
     else:
         grey = np.asarray(image.convert("L"), dtype=np.uint8)
     scale = min(1.0, MAX_SIDE / max(grey.shape))
     if scale < 1:
         size = (max(1, round(grey.shape[1] * scale)), max(1, round(grey.shape[0] * scale)))
-        grey = cv2.resize(grey, size, interpolation=cv2.INTER_AREA)
+        grey = np.asarray(cv2.resize(grey, size, interpolation=cv2.INTER_AREA))
     return grey, scale
 
 
@@ -55,10 +56,10 @@ def locate(grey: Array) -> tuple[Array, Array] | None:
         return None
     for quads in _candidates(grey):
         # A curved or slightly misplaced grid passes this loose check and is then straightened.
-        rated = [(lattice_score(warp(grey, quad), reach=14), quad) for quad in _distinct(quads)]
+        rated = [(_rough_score(grey, quad), quad) for quad in _distinct(quads)]
         rated = sorted((pair for pair in rated if pair[0] > 0.35), key=lambda pair: -pair[0])
         best, best_score = None, _MIN_SCORE
-        for _, quad in rated[:6]:
+        for _, quad in rated[:_TRIES]:
             corners, flat, score = flatten(grey, quad)
             if score > best_score:
                 best, best_score = (corners, flat), score
@@ -79,16 +80,22 @@ def _distinct(quads: list[Array]) -> list[Array]:
     return kept
 
 
-def warp(grey: Array, quad: Array) -> Array:
-    """Flatten the quadrilateral onto a `SIDE` by `SIDE` square, with a margin of `_REACH`."""
+def warp(grey: Array, quad: Array, shrink: int = 1) -> Array:
+    """Flatten the quadrilateral onto a `SIDE` by `SIDE` square, with a margin of `MARGIN`.
+
+    `shrink` divides all of these sizes.
+    """
+    full = SIDE // shrink
     # Average down first when the grid is much larger than the target, or thin strokes alias.
     side = float(np.sqrt(cv2.contourArea(quad.astype(np.float32))))
-    if side > 1.5 * SIDE:
-        shrink = SIDE * 1.2 / side
-        grey = cv2.resize(grey, None, fx=shrink, fy=shrink, interpolation=cv2.INTER_AREA)
-        quad = quad * shrink
-    matrix = cv2.getPerspectiveTransform(quad.astype(np.float32), _flat_corners() + _REACH)
-    size = (SIDE + 2 * _REACH, SIDE + 2 * _REACH)
+    if side > 1.5 * full:
+        scale = full * 1.2 / side
+        grey = cv2.resize(grey, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+        quad = quad * scale
+    matrix = cv2.getPerspectiveTransform(
+        quad.astype(np.float32), (_flat_corners() + MARGIN) / shrink
+    )
+    size = (full + 2 * MARGIN // shrink, full + 2 * MARGIN // shrink)
     return np.asarray(
         cv2.warpPerspective(
             grey, matrix, size, flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE
@@ -101,7 +108,7 @@ def flatten(grey: Array, quad: Array) -> tuple[Array, Array, float]:
 
     Returns the corrected corners, the flat image and how well a lattice fits it.
     """
-    for reach in (_REACH, 12):
+    for reach in (MARGIN, 12):
         offsets = _offsets(warp(grey, quad), reach)
         moved = None if offsets is None else _move_corners(quad, *offsets)
         if moved is None:
@@ -111,7 +118,7 @@ def flatten(grey: Array, quad: Array) -> tuple[Array, Array, float]:
     score = lattice_score(flat)
     bend = np.zeros((2, len(_POWERS)))
     # On a strongly curved page the first pass only gets part of the way.
-    for reach in (_REACH, _REACH, 16, 10):
+    for reach in (MARGIN, MARGIN, 16, 10):
         change = _measure_bend(flat, reach)
         if change is None:
             break
@@ -122,11 +129,16 @@ def flatten(grey: Array, quad: Array) -> tuple[Array, Array, float]:
     straight_score = lattice_score(flat)
     if straight_score < score:
         flat = roomy
-    inside = slice(_REACH, -_REACH)
+    inside = slice(MARGIN, -MARGIN)
     return quad, flat[inside, inside], max(score, straight_score)
 
 
-def lattice_score(roomy: Array, reach: int = 6) -> float:
+def _rough_score(grey: Array, quad: Array) -> float:
+    """Score an outline at half size, allowing the lines to be further from their places."""
+    return lattice_score(warp(grey, quad, 2), reach=14, shrink=2)
+
+
+def lattice_score(roomy: Array, reach: int = 6, shrink: int = 1) -> float:
     """Score from 0 to 1 how well a 9x9 lattice of lines fits a flattened image.
 
     Each line is worth the fraction of its length that has a line near it. The outer ones count
@@ -134,12 +146,13 @@ def lattice_score(roomy: Array, reach: int = 6) -> float:
     against the score, so stripes and noise do badly.
     """
     best = 0.0
-    inside = slice(_REACH, -_REACH)
-    for across, down in _line_masks(roomy):
+    margin, cell, reach = MARGIN // shrink, CELL // shrink, reach // shrink
+    inside = slice(margin, -margin)
+    for across, down in _line_masks(roomy, shrink):
         fits = []
         for mask in (across[:, inside], down[inside].T):
-            on = [_coverage(mask, _REACH + k * CELL, reach) for k in range(10)]
-            off = [_coverage(mask, _REACH + k * CELL + CELL // 2, 6) for k in range(9)]
+            on = [_coverage(mask, margin + k * cell, reach) for k in range(10)]
+            off = [_coverage(mask, margin + k * cell + cell // 2, 6 // shrink) for k in range(9)]
             inner = np.sort(on[1:9])
             fit = 0.5 * inner.mean() + 0.35 * inner[:3].mean() + 0.075 * (on[0] + on[9])
             # Strokes of digits cover up to about a third of the middles.
@@ -154,15 +167,16 @@ def _flat_corners() -> Array:
     return np.array([[0, 0], [SIDE, 0], [SIDE, SIDE], [0, SIDE]], dtype=np.float32)
 
 
-def _line_masks(roomy: Array) -> Iterator[tuple[Array, Array]]:
+def _line_masks(roomy: Array, shrink: int = 1) -> Iterator[tuple[Array, Array]]:
     """Find long thin strokes, as (across, down) masks.
 
     Yields dark lines, then light lines, then each again with the edges of shaded cells added.
     """
     image = roomy.astype(np.int16)
     # Smoothing along the line first brings out lines that are faint, blurred or noisy.
-    smooth = (cv2.blur(image, (15, 1)), cv2.blur(image, (1, 15)))
-    kernels = (np.ones((1, 33), np.uint8), np.ones((33, 1), np.uint8))
+    short, long = 15 // shrink, 33 // shrink
+    smooth = (cv2.blur(image, (short, 1)), cv2.blur(image, (1, short)))
+    kernels = (np.ones((1, long), np.uint8), np.ones((long, 1), np.uint8))
 
     def opened(strokes: list[Array]) -> tuple[Array, Array]:
         across, down = (
@@ -173,7 +187,9 @@ def _line_masks(roomy: Array) -> Iterator[tuple[Array, Array]]:
 
     rises = []
     for axis in (0, 1):
-        one, two = (_shifted(smooth[axis], by, axis) for by in (_LINE_WIDTH, -_LINE_WIDTH))
+        one, two = (
+            _shifted(smooth[axis], by // shrink, axis) for by in (_LINE_WIDTH, -_LINE_WIDTH)
+        )
         rises.append((cv2.subtract(one, smooth[axis]), cv2.subtract(two, smooth[axis])))
     # A line is darker than both of its sides, or lighter than both.
     dark = [cv2.inRange(cv2.min(a, b), _LINE_CONTRAST, 255) for a, b in rises]
@@ -182,16 +198,24 @@ def _line_masks(roomy: Array) -> Iterator[tuple[Array, Array]]:
     yield opened(light)
     steps = []
     for axis in (0, 1):
-        change = cv2.absdiff(_shifted(smooth[axis], 2, axis), _shifted(smooth[axis], -2, axis))
+        change = cv2.absdiff(
+            _shifted(smooth[axis], 2 // shrink, axis), _shifted(smooth[axis], -2 // shrink, axis)
+        )
         steps.append(cv2.inRange(change, _STEP, 255))
     for strokes in (dark, light):
         yield opened([cv2.bitwise_or(a, b) for a, b in zip(strokes, steps, strict=True)])
 
 
 def _shifted(image: Array, by: int, axis: int) -> Array:
-    """Move an image down or right, repeating its edge."""
-    size = image.shape[axis]
-    return image.take(np.clip(np.arange(size) - by, 0, size - 1), axis=axis)
+    """Move an image down or right, or the other way if `by` is negative, repeating its edge."""
+    before, after = max(by, 0), max(-by, 0)
+    if axis == 0:
+        image = image[after : image.shape[0] - before]
+        padding = (before, after, 0, 0)
+    else:
+        image = image[:, after : image.shape[1] - before]
+        padding = (0, 0, before, after)
+    return np.asarray(cv2.copyMakeBorder(image, *padding, cv2.BORDER_REPLICATE))
 
 
 def _coverage(mask: Array, row: int, reach: int) -> float:
@@ -218,7 +242,7 @@ def _candidates(grey: Array) -> Iterator[list[Array]]:
                 contours, _ = cv2.findContours(joined, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
                 boxes = np.array([cv2.boundingRect(c) for c in contours]).reshape(-1, 4)
                 large = np.flatnonzero(boxes[:, 2] * boxes[:, 3] >= _MIN_AREA * area)
-                ranked = [pair for index in large for pair in _quads(contours[index])]
+                ranked = [pair for n in large for pair in _quads(contours[int(n)])]
                 ranked.sort(key=lambda pair: -pair[0])
                 found += [quad for _, quad in ranked[:10]]
                 found += _tile_quads(contours, boxes, area)
@@ -295,17 +319,17 @@ def _plausible(quad: Array) -> bool:
 def _offsets(roomy: Array, reach: int) -> tuple[Array, Array] | None:
     """Measure how far each line strays from its place, cell by cell.
 
-    `roomy` is a flattened grid with a margin of `_REACH`. Returns rows of (u, v, shift) for the
+    `roomy` is a flattened grid with a margin of `MARGIN`. Returns rows of (u, v, shift) for the
     lines running down and for those running across.
     """
     size = 2 * reach + 1
     falloff = 1 - 0.3 * np.abs(np.arange(size) - reach) / reach
-    columns = np.arange(10)[:, None] * CELL + _REACH - reach + np.arange(size)
+    columns = np.arange(10)[:, None] * CELL + MARGIN - reach + np.arange(size)
     best: tuple[int, list[Array]] | None = None
     for across, down in _line_masks(roomy):
         sets = []
         for mask in (down, across.T):  # in both, the line to measure runs down the array
-            values = np.pad(mask[_REACH:-_REACH], ((0, 0), (0, 1)))
+            values = np.pad(mask[MARGIN:-MARGIN], ((0, 0), (0, 1)))
             by_cell = values.reshape(9, CELL, -1)[:, 6:-6].mean(axis=1) / 255
             parts = by_cell[:, columns] * falloff  # cell along the line, line, shift
             peak = parts.max(axis=2, keepdims=True)
@@ -359,22 +383,20 @@ def _measure_bend(roomy: Array, reach: int) -> Array | None:
 
 
 def _straighten(roomy: Array, bend: Array) -> Array:
-    step = np.arange(SIDE + 2 * _REACH, dtype=np.float32)
-    x, y = np.meshgrid(step, step)
+    step = np.arange(SIDE + 2 * MARGIN, dtype=np.float32)
     # A polynomial on a grid is a product of matrices, which is far quicker than term by term.
-    powers = np.stack([np.clip((step - _REACH) / SIDE, 0, 1) ** n for n in range(4)])
+    powers = np.stack([np.clip((step - MARGIN) / SIDE, 0, 1) ** n for n in range(4)])
     shifts = []
     for coefficients in bend:
         table = np.zeros((4, 4), dtype=np.float32)
         for (i, j), c in zip(_POWERS, coefficients, strict=True):
             table[j, i] = c
         shifts.append(powers.T @ table @ powers)
-    x, y = (at + shift for at, shift in zip((x, y), shifts, strict=True))
     return np.asarray(
         cv2.remap(
             roomy,
-            x.astype(np.float32),
-            y.astype(np.float32),
+            (step + shifts[0]).astype(np.float32),
+            (step[:, None] + shifts[1]).astype(np.float32),
             cv2.INTER_LINEAR,
             borderMode=cv2.BORDER_REPLICATE,
         )

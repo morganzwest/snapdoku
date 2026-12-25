@@ -1,0 +1,34 @@
+{
+  "settings": {
+    "boards": 7200,
+    "val_boards": 720,
+    "epochs": 14,
+    "batch": 256,
+    "rate": 0.002,
+    "decay": 0.001,
+    "seed": 2026
+  },
+  "fonts_commit": "ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9",
+  "versions": {
+    "python": "3.13.14",
+    "numpy": "2.5.5",
+    "opencv": "5.1.0",
+    "pillow": "13.0.0",
+    "torch": "2.16.0+cpu"
+  },
+  "weights": {
+    "count": 27562,
+    "bytes": 112310,
+    "sha256": "aefb32fb8be1af0b844fb6f6fa7834519ae06a0fcb2c76ab7b9483f46583e4bb"
+  },
+  "training_glyphs": 263895,
+  "temperature": 1.349,
+  "validation": {
+    "glyphs": 26598,
+    "wrong": 25,
+    "above_0.90": 26537,
+    "wrong_above_0.90": 10
+  },
+  "largest_numpy_torch_difference": 1.52587890625e-05,
+  "seconds": 930
+}
