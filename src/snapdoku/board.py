@@ -71,6 +71,9 @@ class Board:
         found: list[Conflict] = []
         for kind, units in (("row", _ROWS), ("column", _COLUMNS), ("box", _BOXES)):
             for number, unit in enumerate(units, start=1):
+                digits = [self.cells[cell] for cell in unit if self.cells[cell]]
+                if len(set(digits)) == len(digits):
+                    continue  # nearly always, and every solve comes through here
                 for digit in range(1, 10):
                     cells = tuple(cell for cell in unit if self.cells[cell] == digit)
                     if len(cells) > 1:
