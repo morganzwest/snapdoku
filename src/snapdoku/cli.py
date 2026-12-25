@@ -66,13 +66,21 @@ def main(argv: Sequence[str] | None = None) -> int:
         _say(str(error))
         return error.code
     except Exception as error:
-        # The reader, such as `head`, has gone. Windows reports that as an invalid argument.
-        if isinstance(error, BrokenPipeError) or getattr(error, "errno", None) == errno.EINVAL:
+        if _reader_has_gone(error):
             # Stop Python complaining when it flushes at exit.
             os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
             return OK
         _say(f"Unexpected error: {type(error).__name__}: {error}")
         return BAD_INPUT
+
+
+def _reader_has_gone(error: Exception) -> bool:
+    """Recognise writing to a pipe that was closed early, as `head` does."""
+    if isinstance(error, BrokenPipeError):
+        return True
+    # Windows calls it an invalid argument. A bad path has the same code, but names the file.
+    invalid = isinstance(error, OSError) and error.errno == errno.EINVAL and not error.filename
+    return invalid and sys.platform == "win32"
 
 
 def _run(args: list[str]) -> int:
