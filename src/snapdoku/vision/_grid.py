@@ -18,8 +18,9 @@ SIDE = 9 * CELL
 _WORK_SIDE = 1000  # contours are searched at about this size, whatever the image size
 _MIN_AREA = 0.015  # smallest grid worth trying, as a fraction of the image
 _GOOD_SCORE = 0.93  # stop looking
-_MIN_SCORE = 0.55  # below this there is no grid
-_TRIES = 4  # how many of the best outlines to straighten in each round
+_MIN_SCORE = 0.65  # below this there is no grid
+_MIN_ROUGH = 0.45  # the same for a first look, before straightening
+_TRIES = 3  # how many of the best outlines to straighten in each round
 MARGIN = 24  # how far, in flat pixels, a line may stray from its place in the lattice
 _LINE_CONTRAST = 2  # how much darker or lighter a line must be than both its sides
 _STEP = 6  # how different two cells must be for their shared edge to count as a line
@@ -57,7 +58,7 @@ def locate(grey: Array) -> tuple[Array, Array] | None:
     for quads in _candidates(grey):
         # A curved or slightly misplaced grid passes this loose check and is then straightened.
         rated = [(_rough_score(grey, quad), quad) for quad in _distinct(quads)]
-        rated = sorted((pair for pair in rated if pair[0] > 0.35), key=lambda pair: -pair[0])
+        rated = sorted((pair for pair in rated if pair[0] > _MIN_ROUGH), key=lambda pair: -pair[0])
         best, best_score = None, _MIN_SCORE
         for _, quad in rated[:_TRIES]:
             corners, flat, score = flatten(grey, quad)
@@ -108,23 +109,26 @@ def flatten(grey: Array, quad: Array) -> tuple[Array, Array, float]:
 
     Returns the corrected corners, the flat image and how well a lattice fits it.
     """
-    for reach in (MARGIN, 12):
+    # A corner that is far off is put right bit by bit, as more of the lines fall into place.
+    for reach in (MARGIN, MARGIN, MARGIN, MARGIN, 12):
         offsets = _offsets(warp(grey, quad), reach)
         moved = None if offsets is None else _move_corners(quad, *offsets)
         if moved is None:
             break
-        quad = moved
+        change, quad = float(np.abs(moved - quad).max()), moved
+        if change < 0.0015 * np.linalg.norm(quad[1] - quad[0]):
+            break
     flat = roomy = warp(grey, quad)
     score = lattice_score(flat)
     bend = np.zeros((2, len(_POWERS)))
     # On a strongly curved page the first pass only gets part of the way.
     for reach in (MARGIN, MARGIN, 16, 10):
-        change = _measure_bend(flat, reach)
-        if change is None:
+        extra = _measure_bend(flat, reach)
+        if extra is None:
             break
-        bend = bend + change
+        bend = bend + extra
         flat = _straighten(roomy, bend)
-        if np.abs(change).max() < 2:
+        if np.abs(extra).max() < 2:
             break
     straight_score = lattice_score(flat)
     if straight_score < score:
@@ -232,7 +236,7 @@ def _candidates(grey: Array) -> Iterator[list[Array]]:
     area = work.shape[0] * work.shape[1]
 
     # Most grids are found by the first pass, so the later ones are only made if they are needed.
-    for block, offset in ((15, 5), (41, 7)):
+    for block, offset in ((15, 5), (41, 7), (31, 2)):
         for image in (work, 255 - work):
             ink = cv2.adaptiveThreshold(
                 image, 255, cv2.ADAPTIVE_THRESH_MEAN_C, cv2.THRESH_BINARY_INV, block, offset

@@ -55,6 +55,8 @@ def _board_glyphs(index: int, fonts: Sequence[Path], seed: str) -> tuple[Array, 
         flat = _grid.warp(grey, corners)[_grid.MARGIN :, _grid.MARGIN :][:inside, :inside]
     else:
         flat = _grid.flatten(grey, corners)[1]
+    if rng.random() < 0.25:
+        flat = cv2.GaussianBlur(flat, (0, 0), rng.uniform(1, 4.5))
     images, classes = [], []
     for cell, label in zip(_cells.cut_cells(flat), labels, strict=True):
         if cell.glyph is not None:
