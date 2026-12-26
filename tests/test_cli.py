@@ -544,7 +544,7 @@ def test_missing_pillow_gives_the_install_command(
     monkeypatch.setitem(sys.modules, "PIL", None)
     code, _, err = run("solve", *args)
     assert code == 2
-    assert 'pip install "snapdoku[vision]"' in err
+    assert 'pip install "snapdoku[vision] @ git+https://' in err
 
 
 def test_missing_opencv_gives_the_install_command(
@@ -556,7 +556,7 @@ def test_missing_opencv_gives_the_install_command(
     monkeypatch.setattr(vision, "scan_and_solve", fail)
     code, _, err = run("solve", image.path)
     assert code == 2
-    assert 'pip install "snapdoku[vision]"' in err
+    assert 'pip install "snapdoku[vision] @ git+https://' in err
 
 
 def test_opencv_that_will_not_load_says_so(
