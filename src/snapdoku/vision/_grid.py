@@ -19,6 +19,7 @@ _WORK_SIDE = 1000  # contours are searched at about this size, whatever the imag
 _MIN_AREA = 0.015  # smallest grid worth trying, as a fraction of the image
 _GOOD_SCORE = 0.93  # stop looking
 _MIN_SCORE = 0.65  # below this there is no grid
+_LARGER = -1.0  # the score of a lattice that has more than nine cells to a side
 _MIN_ROUGH = 0.45  # the same for a first look, before straightening
 _TRIES = 3  # how many of the best outlines to straighten in each round
 MARGIN = 24  # how far, in flat pixels, a line may stray from its place in the lattice
@@ -58,13 +59,19 @@ def locate(grey: Array) -> tuple[Array, Array] | None:
     height, width = grey.shape
     if min(height, width) < 45:
         return None
+    larger: list[Array] = []
     for quads in _candidates(grey):
         # A curved or slightly misplaced grid passes this loose check and is then straightened.
         rated = [(_rough_score(grey, quad), quad) for quad in _distinct(quads)]
         rated = sorted((pair for pair in rated if pair[0] > _MIN_ROUGH), key=lambda pair: -pair[0])
         best, best_score = None, _MIN_SCORE
         for _, quad in rated[:_TRIES]:
+            x, y = (float(value) for value in quad.mean(axis=0))
+            if any(cv2.pointPolygonTest(other, (x, y), False) > 0 for other in larger):
+                continue  # a part of it can look right
             corners, flat, score = flatten(grey, quad)
+            if score == _LARGER:
+                larger.append(corners)
             if score > best_score:
                 best, best_score = (corners, flat), score
             if best_score >= _GOOD_SCORE:
@@ -141,15 +148,15 @@ def flatten(grey: Array, quad: Array) -> tuple[Array, Array, float]:
     if straight_score < score + (0.02 if largest > 6 else 0):
         flat, bend = roomy, np.zeros_like(bend)
     score = max(score, straight_score)
-    if score > _MIN_SCORE and _runs_on(flat, quad, bend, (grey.shape[1], grey.shape[0])):
-        score = 0.0
+    if score > _MIN_SCORE and _is_larger(flat, quad, bend, (grey.shape[1], grey.shape[0])):
+        score = _LARGER
     inside = slice(MARGIN, -MARGIN)
     x, y = _flat_corners().T
     return _unflatten(x, y, quad, bend), flat[inside, inside], score
 
 
-def _runs_on(roomy: Array, quad: Array, bend: Array, size: tuple[int, int]) -> bool:
-    """Tell whether the lines carry on past the border, as they do inside a larger lattice."""
+def _is_larger(roomy: Array, quad: Array, bend: Array, size: tuple[int, int]) -> bool:
+    """Tell whether this is a larger lattice, squeezed to fit or with its edge cut off."""
     # The margin holds nothing real where it falls outside the image, so leave that out.
     places = np.arange(10, dtype=np.float32) * CELL
     near, far = np.full(10, -MARGIN, np.float32), np.full(10, SIDE + MARGIN, np.float32)
@@ -158,17 +165,46 @@ def _runs_on(roomy: Array, quad: Array, bend: Array, size: tuple[int, int]) -> b
     for x, y in ends:
         points = _unflatten(x, y, quad, bend)
         seen.append(((points >= 0) & (points <= np.array(size) - 1)).all(axis=1))
-    strips = (slice(0, MARGIN // 2), slice(-MARGIN // 2, None))
+    lines = np.arange(10) * CELL + MARGIN
+    inner = slice(MARGIN, -MARGIN)
+    image = roomy.astype(np.float32)
+    dark, light = (
+        np.median(_ridges(sign * image[inner])[lines] + _ridges(sign * image[:, inner].T)[lines])
+        for sign in (1, -1)
+    )
     masks = _line_masks(roomy)
-    for across, down in (next(masks), next(masks)):  # dark lines, then light ones
-        parts = [down[strip] for strip in strips] + [across[:, strip].T for strip in strips]
-        for part, visible in zip(parts, seen, strict=True):
-            on = [_coverage(part.T, MARGIN + k * CELL, 6) > 0.8 for k in range(10)]
-            # Grain in the paper puts strokes everywhere, not only where the lines would be.
-            off = [_coverage(part.T, MARGIN + k * CELL + CELL // 2, 6) > 0.8 for k in range(9)]
-            if np.count_nonzero(np.array(on) & visible) - np.count_nonzero(off) >= 5:
-                return True
+    across, down = next(masks)
+    if light > dark:
+        image, (across, down) = -image, next(masks)
+    if _has_extra_line(across[inner, inner]) and _has_extra_line(down[inner, inner].T):
+        return True
+    # The lines of a lattice that was cut off carry on past the border. Turn each to the top.
+    views = (image, image[::-1], image.T, image.T[::-1])
+    strokes = (down, down[::-1], across.T, across.T[::-1])
+    for view, stroke, visible in zip(views, strokes, seen, strict=True):
+        outside = _ridges(view[: MARGIN // 2])
+        inside = _ridges(view[MARGIN + 2 * _LINE_WIDTH : MARGIN + CELL])
+        # Grain in the paper makes strokes too, but fainter than the lines of the grid.
+        strong = outside[lines] > 0.5 * np.median(inside[lines])
+        on = [_coverage(stroke[: MARGIN // 2].T, int(line), 6) > 0.8 for line in lines]
+        if np.count_nonzero(strong & visible & np.array(on)) >= 5:
+            return True
     return False
+
+
+def _has_extra_line(mask: Array) -> bool:
+    """Tell whether a line crosses the whole grid well away from where the ten should be."""
+    full = cv2.dilate(mask, np.ones((7, 1), np.uint8)).mean(axis=1) > 0.9 * 255
+    place = np.arange(len(full)) % CELL
+    return bool((full & (np.minimum(place, CELL - place) > 14)).any())
+
+
+def _ridges(strip: Array) -> Array:
+    """Measure how much darker each column is than both its sides, at its best within reach."""
+    profile = strip.mean(axis=0)
+    sides = np.minimum(np.roll(profile, _LINE_WIDTH), np.roll(profile, -_LINE_WIDTH))
+    ridge = (sides - profile).reshape(1, -1).astype(np.float32)
+    return np.asarray(cv2.dilate(ridge, np.ones((1, 2 * _LINE_WIDTH + 1), np.uint8))[0])
 
 
 def _unflatten(x: Array, y: Array, quad: Array, bend: Array) -> Array:

@@ -68,7 +68,7 @@ def _is_shaded(patch: Array, contrast: float, floor: float) -> bool:
     binary = (_wipe_lines(patch, contrast) > 0.45 * contrast).astype(np.uint8)
     side = patch.shape[0]
     _, labels, stats, _ = cv2.connectedComponentsWithStats(binary, connectivity=8)
-    for label, (x, y, w, h, area) in enumerate(stats):
+    for label, (_, _, w, h, area) in enumerate(stats):
         # A frame of grid lines is large too, but thin.
         if label == 0 or min(w, h) <= 8 or area <= max(0.045 * side**2, 0.25 * w * h):
             continue
