@@ -19,16 +19,16 @@
   "weights": {
     "count": 27562,
     "bytes": 112310,
-    "sha256": "b75868ed506ec7e644d06fd130da6a26e436900c1dae4d37672f4653636cc352"
+    "sha256": "e1719fcae48a3d3526ef65d2a6ff9348af1c8726ba234f324b5ccadab169459d"
   },
-  "training_glyphs": 265799,
-  "temperature": 1.175,
+  "training_glyphs": 265907,
+  "temperature": 0.977,
   "validation": {
-    "glyphs": 26577,
-    "wrong": 30,
-    "above_0.90": 26506,
+    "glyphs": 26611,
+    "wrong": 19,
+    "above_0.90": 26541,
     "wrong_above_0.90": 9
   },
-  "largest_numpy_torch_difference": 1.71661376953125e-05,
-  "seconds": 1155
+  "largest_numpy_torch_difference": 1.52587890625e-05,
+  "seconds": 949
 }
