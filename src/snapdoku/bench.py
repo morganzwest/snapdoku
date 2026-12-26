@@ -6,12 +6,10 @@ Every timing covers the call to the solver only, in one process, after a warm-up
 from __future__ import annotations
 
 import argparse
-import ast
 import json
 import platform
 import subprocess
 import sys
-import tempfile
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -60,33 +58,9 @@ NAMED_RUNS = 50
 CORPUS_RUNS = 5
 GENERATE_RUNS = 50
 
-LEGACY_REVISION = "2020-original"
-LEGACY_CASES = [
-    (puzzle, cell_method, choice_method)
-    for puzzle in ("easy", "hardest", "clue17")
-    for cell_method, choice_method in (("A", "0"), ("E", "3"))
-]
-LEGACY_RUNS = 5
-LEGACY_LIMIT_S = 30.0
-
 ROOT = Path(__file__).resolve().parents[2]
 CORPUS = ROOT / "benchmarks" / "corpus.txt"
 RESULTS = ROOT / "benchmarks" / "results.json"
-
-# Runs in its own process, beside the extracted class. The clock starts after the import, and the
-# old engine's printing is discarded.
-_LEGACY_RUNNER = """
-import json, os, sys, time
-from legacy import Sudoku
-rows, cell_method, choice_method = json.loads(sys.argv[1])
-output, sys.stdout = sys.stdout, open(os.devnull, "w", encoding="utf-8")
-sudoku = Sudoku(rows)
-start = time.perf_counter()
-solved = sudoku.solve(cell_method, choice_method, 0)
-seconds = time.perf_counter() - start
-grid = [int(digit) for row in sudoku.grid for digit in row] if solved else None
-json.dump({"seconds": seconds, "grid": grid}, output)
-"""
 
 
 class BenchError(Exception):
@@ -120,14 +94,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         action="store_true",
         help="check search nodes only, without timing anything or saving results",
     )
-    parser.add_argument(
-        "--legacy",
-        action="store_true",
-        help="also time the 2020 solver, which takes a few minutes",
-    )
     args = parser.parse_args(argv)
-    if args.nodes_only and args.legacy:
-        parser.error("--nodes-only and --legacy cannot be used together")
 
     try:
         corpus = load_corpus()
@@ -136,8 +103,6 @@ def main(argv: Sequence[str] | None = None) -> int:
             check_nodes(corpus, report)
         else:
             measure(corpus, report)
-            if args.legacy:
-                measure_legacy(report)
             save(report.results)
     except BenchError as error:
         print(f"snapdoku bench: {error}", file=sys.stderr)
@@ -247,97 +212,13 @@ def measure_generator(report: Report) -> dict[str, Any] | None:
     return {"seeds": GENERATE_RUNS, "ms": spread}
 
 
-def measure_legacy(report: Report) -> None:
-    """Time the 2020 solver, stopping at the first solution as it always does."""
-    print("\n2020 solver, first solution")
-    source = legacy_source()
-    if source is None:
-        print(
-            f"  skipped: git has no {LEGACY_REVISION}:index.py here. In a shallow clone, run: "
-            "git fetch --tags --unshallow"
-        )
-        return
-    rows = []
-    with tempfile.TemporaryDirectory() as folder:
-        Path(folder, "legacy.py").write_text(source, encoding="utf-8")
-        for puzzle, cell_method, choice_method in LEGACY_CASES:
-            times = _time_legacy(folder, puzzle, cell_method, choice_method)
-            row = {
-                "puzzle": puzzle,
-                "strategy": f"{cell_method}+{choice_method}",
-                "solved": times is not None,
-                "limit_s": LEGACY_LIMIT_S,
-                **({"runs": len(times), **_times(times)} if times else {"runs": 1}),
-            }
-            rows.append(row)
-            outcome = (
-                f"{row['median_ms']:9.3f} ms (min {row['min_ms']:.3f}, max {row['max_ms']:.3f})"
-                if times
-                else f"not solved in {LEGACY_LIMIT_S:g} s"
-            )
-            print(f"  {puzzle:10} {row['strategy']} {outcome}", flush=True)
-    report.results["legacy"] = {**_environment(), "revision": LEGACY_REVISION, "cases": rows}
-
-
-def legacy_source() -> str | None:
-    """Return the class from the 2020 file and the imports it needs, or None without the tag.
-
-    It is third-party code under CC BY-SA 3.0, so it is never stored in this repository's files.
-    """
-    source = _git("show", f"{LEGACY_REVISION}:index.py")
-    if source is None:
-        return None
-    kept: list[ast.stmt] = [
-        node
-        for node in ast.parse(source).body
-        if isinstance(node, ast.ClassDef)
-        or (isinstance(node, ast.Import) and all(name.name != "colorama" for name in node.names))
-        or (isinstance(node, ast.ImportFrom) and node.module != "colorama")
-    ]
-    return ast.unparse(ast.Module(body=kept, type_ignores=[]))
-
-
 def save(results: dict[str, Any]) -> None:
-    """Replace the sections that were measured, and keep the others with their own details."""
+    """Write the results over the previous ones."""
     try:
-        saved = json.loads(RESULTS.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        saved = {}
-    text = json.dumps({**saved, **results}, indent=2) + "\n"
-    try:
-        RESULTS.write_text(text, encoding="utf-8", newline="\n")
+        RESULTS.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8", newline="\n")
     except OSError as error:
         raise BenchError(f"the results could not be saved: {error}") from None
     print(f"\nSaved to {RESULTS}")
-
-
-def _time_legacy(
-    folder: str, puzzle: str, cell_method: str, choice_method: str
-) -> list[float] | None:
-    """Return the times in milliseconds, or None if any run passes the limit."""
-    board = Board.parse(PUZZLES[puzzle])
-    rows = [board.cells[i : i + 9] for i in range(0, 81, 9)]
-    command = [sys.executable, "-c", _LEGACY_RUNNER]
-    command.append(json.dumps([rows, cell_method, choice_method]))
-    times = []
-    for _ in range(LEGACY_RUNS):
-        try:
-            # The extra seconds let Python start, so that the solver gets its full time.
-            done = subprocess.run(
-                command, cwd=folder, capture_output=True, text=True, timeout=LEGACY_LIMIT_S + 2
-            )
-        except subprocess.TimeoutExpired:
-            return None
-        if done.returncode:
-            reason = (done.stderr.strip().splitlines() or ["no message"])[-1]
-            raise BenchError(f"the 2020 solver failed on {puzzle}: {reason}")
-        run = json.loads(done.stdout)
-        if run["seconds"] > LEGACY_LIMIT_S:
-            return None
-        if run["grid"] != list(solve(board).solutions[0].cells):
-            raise BenchError(f"the 2020 solver gave a wrong answer for {puzzle}")
-        times.append(run["seconds"] * 1000)
-    return times
 
 
 def _time_once(action: Callable[[], object]) -> float:

@@ -31,7 +31,7 @@ WEIGHTS = HERE.parent / "src/snapdoku/vision/digits.npz"
 
 
 class DigitNet(nn.Module):
-    """The network in section 4.5 of the plan: about 27,600 weights."""
+    """A small convolutional network with 27,562 weights."""
 
     def __init__(self) -> None:
         super().__init__()

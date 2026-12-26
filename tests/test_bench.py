@@ -1,4 +1,3 @@
-import ast
 import json
 from pathlib import Path
 
@@ -65,12 +64,9 @@ def test_ambiguous_corpus_puzzle_fails(small: Path) -> None:
     assert bench.main(["--nodes-only"]) == 1
 
 
-def test_results_describe_the_run_and_keep_other_sections(small: Path) -> None:
-    small.write_text('{"legacy": {"kept": true}, "engine": "old"}', encoding="utf-8")
+def test_results_describe_the_run(small: Path) -> None:
     assert bench.main([]) == 0
-    results = json.loads(small.read_text(encoding="utf-8"))
-    assert results["legacy"] == {"kept": True}
-    engine = results["engine"]
+    engine = json.loads(small.read_text(encoding="utf-8"))["engine"]
     assert {"date", "python", "cpu", "system", "commit"} <= engine.keys()
     assert engine["python"] and engine["cpu"]
     assert {(row["puzzle"], row["limit"]) for row in engine["named"]} == set(bench.NODE_TARGETS)
@@ -94,39 +90,3 @@ def test_unusable_corpus_gives_a_clear_message(
     assert bench.main(["--check"]) == 2
     assert message in capsys.readouterr().err
     assert not small.exists()
-
-
-def test_legacy_is_skipped_without_the_tag(
-    small: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    monkeypatch.setattr(bench, "LEGACY_REVISION", "no-such-tag")
-    assert bench.main(["--legacy"]) == 0
-    assert "skipped" in capsys.readouterr().out
-    assert "legacy" not in json.loads(small.read_text(encoding="utf-8"))
-
-
-def test_legacy_source_keeps_only_the_class_and_its_imports(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    source = (
-        "from colorama import init, Fore\nimport colorama\nimport copy, time\n"
-        "init()\nclass Sudoku:\n    pass\nhardest_sudoku = [\n]\ninput('Menu')\n"
-    )
-    monkeypatch.setattr(bench, "_git", lambda *args: source)
-    kept = bench.legacy_source()
-    assert kept is not None
-    assert [type(node) for node in ast.parse(kept).body] == [ast.Import, ast.ClassDef]
-    assert "colorama" not in kept
-
-
-@pytest.mark.slow
-def test_legacy_runs_the_old_solver(small: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    if bench.legacy_source() is None:
-        pytest.skip("the 2020-original tag is not here")
-    monkeypatch.setattr(bench, "LEGACY_CASES", [("easy", "E", "3"), ("clue17", "A", "0")])
-    monkeypatch.setattr(bench, "LEGACY_RUNS", 2)
-    monkeypatch.setattr(bench, "LEGACY_LIMIT_S", 1.0)
-    assert bench.main(["--legacy"]) == 0
-    solved, timed_out = json.loads(small.read_text(encoding="utf-8"))["legacy"]["cases"]
-    assert solved["solved"] and solved["runs"] == 2 and solved["median_ms"] > 0
-    assert not timed_out["solved"] and "median_ms" not in timed_out
