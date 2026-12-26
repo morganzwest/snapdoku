@@ -60,10 +60,25 @@ def scan(image: Image.Image) -> Scan:
 
 
 def scan_and_solve(image: Image.Image) -> ScanResult:
-    """Read a puzzle from an image and solve it, reporting any corrected digits."""
-    raise NotImplementedError
+    """Read a puzzle from an image and solve it.
+
+    If the digits as read have no solution, one or two of them are corrected, but only when
+    exactly one correction leads to a single answer. `corrections` always lists what was changed.
+    `result` is for the corrected board, while `scan.board` keeps the digits as they were read.
+    `doubtful` lists the other cells read with less than 90% confidence.
+
+    A single answer does not prove that the image was read correctly, so show both boards.
+    """
+    from snapdoku.vision._repair import check
+
+    return check(scan(image))
 
 
 def draw_solution(image: Image.Image, result: ScanResult) -> Image.Image:
-    """Draw the solved digits onto a copy of the source image."""
-    raise NotImplementedError
+    """Return a copy of the image, turned upright, with the answer written in the blank cells.
+
+    Raises `ValueError` if there is no single answer to draw.
+    """
+    from snapdoku.vision._draw import draw
+
+    return draw(image, result)

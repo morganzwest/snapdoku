@@ -119,6 +119,16 @@ def flatten(grey: Array, quad: Array) -> tuple[Array, Array, float]:
 
     Returns the corrected corners, the flat image and how well a lattice fits it.
     """
+    quad, bend, flat, score = trace(grey, quad)
+    x, y = _flat_corners().T
+    return unflatten(x, y, quad, bend), flat, score
+
+
+def trace(grey: Array, quad: Array) -> tuple[Array, Array, Array, float]:
+    """Fit the grid roughly inside `quad`.
+
+    Returns the outline and the bend that `unflatten` needs, the flat image and its score.
+    """
     # A corner that is far off is put right bit by bit, as more of the lines fall into place.
     for reach in (MARGIN, MARGIN, MARGIN, MARGIN, 12):
         offsets = _offsets(warp(grey, quad), reach)
@@ -151,8 +161,7 @@ def flatten(grey: Array, quad: Array) -> tuple[Array, Array, float]:
     if score > _MIN_SCORE and _is_larger(flat, quad, bend, (grey.shape[1], grey.shape[0])):
         score = _LARGER
     inside = slice(MARGIN, -MARGIN)
-    x, y = _flat_corners().T
-    return _unflatten(x, y, quad, bend), flat[inside, inside], score
+    return quad, bend, flat[inside, inside], score
 
 
 def _is_larger(roomy: Array, quad: Array, bend: Array, size: tuple[int, int]) -> bool:
@@ -163,7 +172,7 @@ def _is_larger(roomy: Array, quad: Array, bend: Array, size: tuple[int, int]) ->
     ends = [(places, near), (places, far), (near, places), (far, places)]
     seen = []
     for x, y in ends:
-        points = _unflatten(x, y, quad, bend)
+        points = unflatten(x, y, quad, bend)
         seen.append(((points >= 0) & (points <= np.array(size) - 1)).all(axis=1))
     lines = np.arange(10) * CELL + MARGIN
     inner = slice(MARGIN, -MARGIN)
@@ -215,7 +224,7 @@ def _ridges(strip: Array) -> Array:
     return np.asarray(cv2.dilate(ridge, np.ones((1, 2 * _LINE_WIDTH + 1), np.uint8))[0])
 
 
-def _unflatten(x: Array, y: Array, quad: Array, bend: Array) -> Array:
+def unflatten(x: Array, y: Array, quad: Array, bend: Array) -> Array:
     """Find where points of the flat grid came from in the image."""
     u, v = np.clip(x / SIDE, 0, 1), np.clip(y / SIDE, 0, 1)
     points = np.stack([x + _surface(u, v, bend[0]), y + _surface(u, v, bend[1])], axis=1)

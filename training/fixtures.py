@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 from fonts import font_files
 from PIL import Image
-from render import CATEGORIES, PHOTOS, render
+from render import CATEGORIES, PHOTOS, random_puzzle, render
 
 FOLDER = Path(__file__).parent.parent / "tests/data/vision/boards"
 
@@ -24,7 +24,8 @@ def main() -> None:
     FOLDER.mkdir(parents=True, exist_ok=True)
     labels = {}
     for category in CATEGORIES:
-        sample = render(random.Random(f"fixture-{category}"), category, fonts)
+        rng = random.Random(f"fixture-{category}")
+        sample = render(rng, category, fonts, random_puzzle(rng))
         scale = min(1.0, 700 / max(sample.image.size))
         size = (round(sample.image.width * scale), round(sample.image.height * scale))
         image = sample.image.resize(size, Image.Resampling.LANCZOS)

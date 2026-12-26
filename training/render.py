@@ -1,7 +1,8 @@
 """Draw random Sudoku boards that look like screenshots and photos.
 
-Everything is driven by one `random.Random`, so the same seed gives the same image. Boards are
-arrangements of digits without conflicts, not proper puzzles: the reader never looks at the rules.
+Everything is driven by one `random.Random`, so the same seed gives the same image. The training
+boards are only arrangements of digits without conflicts, because the reader never looks at the
+rules. The boards for measuring whole answers are proper puzzles, from `random_puzzle`.
 
     python training/render.py --count 24 --split train --out training/out/preview.png
 """
@@ -19,6 +20,9 @@ from typing import Any
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+
+from snapdoku.generator import generate
+from snapdoku.solver import solve
 
 Array = np.ndarray[Any, np.dtype[Any]]
 Colour = tuple[int, int, int]
@@ -52,15 +56,23 @@ class Theme:
     thick: Colour
 
 
-def render(rng: random.Random, category: str, fonts: Sequence[Path] | None) -> Sample:
-    """Render one board. Without `fonts`, use the one built into Pillow."""
+def render(
+    rng: random.Random,
+    category: str,
+    fonts: Sequence[Path] | None,
+    cells: tuple[int, ...] | None = None,
+) -> Sample:
+    """Render one board, or a random one that may have many solutions if `cells` is not given.
+
+    Without `fonts`, use the one built into Pillow.
+    """
     if category not in CATEGORIES:
         raise ValueError(f"Unknown category: {category}")
     screenshot = category not in PHOTOS
     theme = _theme(rng, dark=category == "dark" or (category == "pencil" and rng.random() < 0.3))
     if category in PHOTOS:
         theme = _paper(rng)
-    cells = random_cells(rng)
+    cells = cells or random_cells(rng)
     notes = _notes(rng, cells, category)
     canvas, corners = _board(rng, theme, cells, notes, category, fonts)
     if category != "cropped":
@@ -95,6 +107,18 @@ def random_cells(rng: random.Random, clues: int | None = None) -> tuple[int, ...
         clues = rng.randint(17, 40) if rng.random() < 0.7 else rng.randint(40, 81)
     kept = set(rng.sample(range(81), clues))
     return tuple(digit if cell in kept else 0 for cell, digit in enumerate(grid))
+
+
+def random_puzzle(rng: random.Random) -> tuple[int, ...]:
+    """Make a puzzle with one solution, and with some clues that are not needed, as most have."""
+    puzzle = generate(rng.getrandbits(32))
+    answer = solve(puzzle).solutions[0].cells
+    blank = [cell for cell in range(81) if not puzzle.cells[cell]]
+    extra = rng.randint(0, 14) if rng.random() < 0.7 else rng.randint(14, len(blank))
+    shown = set(rng.sample(blank, extra))
+    return tuple(
+        digit if cell in shown else puzzle.cells[cell] for cell, digit in enumerate(answer)
+    )
 
 
 # Colours
