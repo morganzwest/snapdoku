@@ -67,12 +67,18 @@ def _is_shaded(patch: Array, contrast: float, floor: float) -> bool:
         return False
     binary = (_wipe_lines(patch, contrast) > 0.45 * contrast).astype(np.uint8)
     side = patch.shape[0]
-    return any(
-        area > max(0.045 * side**2, 0.25 * w * h)  # and not a frame of grid lines
-        and min(w, h) > 8
-        and (x == 0 or y == 0 or x + w == side or y + h == side)
-        for x, y, w, h, area in cv2.connectedComponentsWithStats(binary, connectivity=8)[2][1:]
-    )
+    _, labels, stats, _ = cv2.connectedComponentsWithStats(binary, connectivity=8)
+    for label, (x, y, w, h, area) in enumerate(stats):
+        # A frame of grid lines is large too, but thin.
+        if label == 0 or min(w, h) <= 8 or area <= max(0.045 * side**2, 0.25 * w * h):
+            continue
+        # A bold digit can reach the side too. It is as strong as the other digits, though, and
+        # does not run along the side or into a corner.
+        for edge in (labels[0], labels[-1], labels[:, 0], labels[:, -1]):
+            on = edge == label
+            if on.mean() > 0.7 or on[0] or on[-1] or (on.any() and contrast < 5 * floor):
+                return True
+    return False
 
 
 def _light_on_dark(patch: Array) -> tuple[Array, float]:
