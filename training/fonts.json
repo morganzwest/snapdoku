@@ -1,0 +1,3114 @@
+{
+ "repository": "https://github.com/google/fonts",
+ "commit": "ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9",
+ "families": [
+  {
+   "family": "arimo",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2026 The Arimo Project Authors (https://github.com/googlefonts/arimo)",
+   "files": [
+    {
+     "path": "ofl/arimo/Arimo[wght].ttf",
+     "sha256": "e43898b143ec826ac8cb4034816458a7047fbe0836558de2a1f8c6223ae3e0ca"
+    }
+   ]
+  },
+  {
+   "family": "tinos",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2026 The Tinos Project Authors (https://github.com/googlefonts/tinos)",
+   "files": [
+    {
+     "path": "ofl/tinos/Tinos-Bold.ttf",
+     "sha256": "393269dbab8899f938db19783eca5eac92eb431f7ae0ab45b8349ca895f1a06b"
+    },
+    {
+     "path": "ofl/tinos/Tinos-Regular.ttf",
+     "sha256": "60a0e8ef0c04dd5dd69ffe91025fa2ae5836cbd35600a82ba031977557e2cb61"
+    }
+   ]
+  },
+  {
+   "family": "cousine",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2026 The Cousine Project Authors (https://github.com/googlefonts/cousine)",
+   "files": [
+    {
+     "path": "ofl/cousine/Cousine-Bold.ttf",
+     "sha256": "17c8a7245156d2253531c9e529474937b09d9f641c5ae7695c5e33f22822eef4"
+    },
+    {
+     "path": "ofl/cousine/Cousine-Regular.ttf",
+     "sha256": "1da22250675fc4c42fcf3a9736c44bc0570516105331443b663fd5cfbd1412fe"
+    }
+   ]
+  },
+  {
+   "family": "roboto",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)",
+   "files": [
+    {
+     "path": "ofl/roboto/Roboto[wdth,wght].ttf",
+     "sha256": "d7598e12c5dbef095ff8272cfc55da0250bd07fbdecbac8a530b9b277872a134"
+    }
+   ]
+  },
+  {
+   "family": "robotocondensed",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)",
+   "files": [
+    {
+     "path": "ofl/robotocondensed/RobotoCondensed[wght].ttf",
+     "sha256": "dace262afcee68a5276f200d8026c57221735c0118ab5fda8c2c0d3dc409a8d0"
+    }
+   ]
+  },
+  {
+   "family": "robotomono",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2015 The Roboto Mono Project Authors (https://github.com/googlefonts/robotomono)",
+   "files": [
+    {
+     "path": "ofl/robotomono/RobotoMono[wght].ttf",
+     "sha256": "66a80e79d17e4c7cabd162e2916578a4cc08fd19eef6e2a643305eae9c567b2b"
+    }
+   ]
+  },
+  {
+   "family": "robotoslab",
+   "split": "train",
+   "licence": "Apache-2.0",
+   "copyright": "",
+   "files": [
+    {
+     "path": "apache/robotoslab/RobotoSlab[wght].ttf",
+     "sha256": "786ae192477447d33c6672c3055fba7cbfe45184c9a79e77a14f15716ca05b16"
+    }
+   ]
+  },
+  {
+   "family": "heebo",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2014 The Heebo Project Authors (https://github.com/OdedEzer/heebo)",
+   "files": [
+    {
+     "path": "ofl/heebo/Heebo[wght].ttf",
+     "sha256": "18f930b583fa8fe6b40b2f8263b7ac6afbac07adc91a12467874e7467d3ace30"
+    }
+   ]
+  },
+  {
+   "family": "vazirmatn",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2015 The Vazirmatn Project Authors (https://github.com/rastikerdar/vazirmatn)",
+   "files": [
+    {
+     "path": "ofl/vazirmatn/Vazirmatn[wght].ttf",
+     "sha256": "696249a2c74b39ffdef55de4df2809c5b639d3ff80d618d8160a095d2fd49dca"
+    }
+   ]
+  },
+  {
+   "family": "montserrat",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2024 The Montserrat.Git Project Authors (https://github.com/JulietaUla/Montserrat.git)",
+   "files": [
+    {
+     "path": "ofl/montserrat/Montserrat[wght].ttf",
+     "sha256": "0f7b311b2f3279e4eef9b2f968bcdbab6e28f4daeb1f049f4f278a902bcd82f7"
+    }
+   ]
+  },
+  {
+   "family": "notoserif",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)",
+   "files": [
+    {
+     "path": "ofl/notoserif/NotoSerif[wdth,wght].ttf",
+     "sha256": "4d8e6761424656867019081a1a01336f3cb086982682698714054fc33f782713"
+    }
+   ]
+  },
+  {
+   "family": "inter",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)",
+   "files": [
+    {
+     "path": "ofl/inter/Inter[opsz,wght].ttf",
+     "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"
+    }
+   ]
+  },
+  {
+   "family": "raleway",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2010 The Raleway Project Authors (impallari@gmail.com), with Reserved Font Name \"Raleway\".",
+   "files": [
+    {
+     "path": "ofl/raleway/Raleway[wght].ttf",
+     "sha256": "8bbcc3eb8275c388f4bcd998832f8a4b943eadbaf6a595205312774b5951aefb"
+    }
+   ]
+  },
+  {
+   "family": "oswald",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont)",
+   "files": [
+    {
+     "path": "ofl/oswald/Oswald[wght].ttf",
+     "sha256": "5b38c246e255a12f5712d640d56bcced0472466fc68983d2d0410ec0457c2817"
+    }
+   ]
+  },
+  {
+   "family": "playfairdisplay",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name \"Playfair Display\"",
+   "files": [
+    {
+     "path": "ofl/playfairdisplay/PlayfairDisplay[wght].ttf",
+     "sha256": "c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6"
+    }
+   ]
+  },
+  {
+   "family": "lora",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name \"Lora\".",
+   "files": [
+    {
+     "path": "ofl/lora/Lora[wght].ttf",
+     "sha256": "822a6621ccbe8d97d20ac88c1c41f5615c9c2c202eaa75f272cd452aac6475a7"
+    }
+   ]
+  },
+  {
+   "family": "librebaskerville",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2012 The Libre Baskerville Project Authors (https://github.com/impallari/Libre-Baskerville) with Reserved Font Name Libre Baskerville.",
+   "files": [
+    {
+     "path": "ofl/librebaskerville/LibreBaskerville[wght].ttf",
+     "sha256": "05a95421961341c5b2556285e8415df9db27dab4f4abe22b446b3c6a8b916c5d"
+    }
+   ]
+  },
+  {
+   "family": "dmsans",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)",
+   "files": [
+    {
+     "path": "ofl/dmsans/DMSans[opsz,wght].ttf",
+     "sha256": "8cd08d97e89c24d0aa92edd2f0f4c8ee6195eee9b7c9f154865a58b02f0c1c0d"
+    }
+   ]
+  },
+  {
+   "family": "poppins",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins)",
+   "files": [
+    {
+     "path": "ofl/poppins/Poppins-Bold.ttf",
+     "sha256": "983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c"
+    },
+    {
+     "path": "ofl/poppins/Poppins-Light.ttf",
+     "sha256": "650ba57fa99d12ec40c31ccfb680be656be4497fbe14164617d67e32ffe9cd46"
+    },
+    {
+     "path": "ofl/poppins/Poppins-Regular.ttf",
+     "sha256": "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba"
+    }
+   ]
+  },
+  {
+   "family": "dmserifdisplay",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2014-2018 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries. Copyright 2019 Google LLC.",
+   "files": [
+    {
+     "path": "ofl/dmserifdisplay/DMSerifDisplay-Regular.ttf",
+     "sha256": "8cc3643535edf039aa5d95440a8542735e9197e4f4b8d9303e980fefbf5ab616"
+    }
+   ]
+  },
+  {
+   "family": "firasans",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2012-2015, The Mozilla Foundation and Telefonica S.A.",
+   "files": [
+    {
+     "path": "ofl/firasans/FiraSans-Bold.ttf",
+     "sha256": "a4d8e149ecdd4874a0726eb0af894488b3b31c423d6b0017c8f415ed1b795b45"
+    },
+    {
+     "path": "ofl/firasans/FiraSans-Light.ttf",
+     "sha256": "e2172f4a23e9be22f977c34de3897d890401bbc5e9c47df968dfa2c01fb32235"
+    },
+    {
+     "path": "ofl/firasans/FiraSans-Regular.ttf",
+     "sha256": "c29556a2719bf613ef3d5e070e40d903a8965d9c081beca1375dc1e6e0f93c23"
+    }
+   ]
+  },
+  {
+   "family": "firacode",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2014-2020 The Fira Code Project Authors (https://github.com/tonsky/FiraCode)",
+   "files": [
+    {
+     "path": "ofl/firacode/FiraCode[wght].ttf",
+     "sha256": "9335b082b3c7850d98a64b584f3417f65355f3471278bb5eeb8c6c0e8657aeeb"
+    }
+   ]
+  },
+  {
+   "family": "firasanscondensed",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2012-2015, The Mozilla Foundation and Telefonica S.A.",
+   "files": [
+    {
+     "path": "ofl/firasanscondensed/FiraSansCondensed-Bold.ttf",
+     "sha256": "b9371052e58ec5b709153dd0fffc60b5205b4d3435cf957c2522705b31b0dbcc"
+    },
+    {
+     "path": "ofl/firasanscondensed/FiraSansCondensed-Light.ttf",
+     "sha256": "1fdefd76fb773e95d1120db6bc20c576feac1e964da28e28eb4342c8e7730cda"
+    },
+    {
+     "path": "ofl/firasanscondensed/FiraSansCondensed-Regular.ttf",
+     "sha256": "c67609f14fc9d328442bfffcc31988b0f76e5575cf460fcc1f3dd8e4912fe257"
+    }
+   ]
+  },
+  {
+   "family": "jost",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type)",
+   "files": [
+    {
+     "path": "ofl/jost/Jost[wght].ttf",
+     "sha256": "6343b70971000b04c5d401c96ae08ce371086135e999d5e1e1413039c0213076"
+    }
+   ]
+  },
+  {
+   "family": "didactgothic",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2009, 2010, 2011 Daniel Johnson (<il.basso.buffo@gmail.com>).",
+   "files": [
+    {
+     "path": "ofl/didactgothic/DidactGothic-Regular.ttf",
+     "sha256": "b98f9e091b6337a86f4e0f69c94c31905e1e287782853f472e176b4e28d3f81f"
+    }
+   ]
+  },
+  {
+   "family": "comfortaa",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2011 The Comfortaa Project Authors (https://github.com/alexeiva/comfortaa), with Reserved Font Name \"Comfortaa\".",
+   "files": [
+    {
+     "path": "ofl/comfortaa/Comfortaa[wght].ttf",
+     "sha256": "0fc3f45dc48b614db9c39181502544b37217ecbf8bee2fb35886992bc96c5bd3"
+    }
+   ]
+  },
+  {
+   "family": "varelaround",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2023 The Varela Round Project Authors (https://github.com/alefalefalef/Varela-Round-Hebrew/), with Reserved Font Names 'Varela' and ‘Varela Round’.",
+   "files": [
+    {
+     "path": "ofl/varelaround/VarelaRound-Regular.ttf",
+     "sha256": "e1e47eb66dbc2ddc106661338e712d9176c9e83c669a82fde155324823d03aa2"
+    }
+   ]
+  },
+  {
+   "family": "mukta",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2014, Girish Dalvi, Ek Type. All rights reserved.",
+   "files": [
+    {
+     "path": "ofl/mukta/Mukta-Bold.ttf",
+     "sha256": "7d22891cd57507b04af95a67ffaf59b7073b3595a27d1cfbbcefb418de820a12"
+    },
+    {
+     "path": "ofl/mukta/Mukta-Light.ttf",
+     "sha256": "161f2f22d33a1c75d9fb37d74ea99e8dbbe119cd5c102c83146fb032a552e8f2"
+    },
+    {
+     "path": "ofl/mukta/Mukta-Regular.ttf",
+     "sha256": "2958e4af564507df2a856164df6f9978dacb03f999a4f34a0c269dc8a4de9688"
+    }
+   ]
+  },
+  {
+   "family": "exo2",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2013 The Exo 2 Project Authors (https://github.com/googlefonts/Exo-2.0)",
+   "files": [
+    {
+     "path": "ofl/exo2/Exo2[wght].ttf",
+     "sha256": "205a448676a2586f9c57c25f3d5c58ca8db7e6cf5edf7506783a010c6fe2bfb5"
+    }
+   ]
+  },
+  {
+   "family": "titilliumweb",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2009-2011 by Accademia di Belle Arti di Urbino and students of MA course of Visual design. Some rights reserved.",
+   "files": [
+    {
+     "path": "ofl/titilliumweb/TitilliumWeb-Bold.ttf",
+     "sha256": "e2e8e1812041e2c5868f1d03ac24994312052c5381cca2e80748f08cb7e13093"
+    },
+    {
+     "path": "ofl/titilliumweb/TitilliumWeb-Light.ttf",
+     "sha256": "c9bbaf3fdb9cfcfa4a1b4e860f2c5ee32158e80b6b0f1160b40dda2c98037d10"
+    },
+    {
+     "path": "ofl/titilliumweb/TitilliumWeb-Regular.ttf",
+     "sha256": "7b6b4452c65cc8b8522e92e7d4d4c2e6d7675341ceafd041bb6bd30297517ea5"
+    }
+   ]
+  },
+  {
+   "family": "cairo",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2009 The Cairo Project Authors (https://github.com/Gue3bara/Cairo)",
+   "files": [
+    {
+     "path": "ofl/cairo/Cairo[slnt,wght].ttf",
+     "sha256": "667c987182391c91f4e57a2f455b1794fb5e3ee6ca4ef3383e86bb690fa9c964"
+    }
+   ]
+  },
+  {
+   "family": "archivo",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)",
+   "files": [
+    {
+     "path": "ofl/archivo/Archivo[wdth,wght].ttf",
+     "sha256": "0e094a7d3c7c4c25cf1310c4b30014f1dae9332220b1c2c88f4fa996f0b05053"
+    }
+   ]
+  },
+  {
+   "family": "archivonarrow",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2019 The Archivo Narrow Project Authors (https://github.com/Omnibus-Type/ArchivoNarrow)",
+   "files": [
+    {
+     "path": "ofl/archivonarrow/ArchivoNarrow[wght].ttf",
+     "sha256": "adbe027f625c8393ae0f6e174e32e233dda485bc3eda5153ce428275394ef97f"
+    }
+   ]
+  },
+  {
+   "family": "archivoblack",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2017 The Archivo Black Project Authors (https://github.com/Omnibus-Type/ArchivoBlack)",
+   "files": [
+    {
+     "path": "ofl/archivoblack/ArchivoBlack-Regular.ttf",
+     "sha256": "dd9a89a019b4849f66ab75455fe7bdf931311042cbb0f0f97acc061539703180"
+    }
+   ]
+  },
+  {
+   "family": "arvo",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2010-2013, Anton Koovit (anton@korkork.com), with Reserved Font Name 'Arvo'",
+   "files": [
+    {
+     "path": "ofl/arvo/Arvo-Bold.ttf",
+     "sha256": "6239b2edee762db0ab99343137c9ba15ae81fc843da2e76a0a395781748cc21f"
+    },
+    {
+     "path": "ofl/arvo/Arvo-Regular.ttf",
+     "sha256": "f41bd41471ec2db7140351bdde614da5341524503598ff7fe79f3c89c13b605e"
+    }
+   ]
+  },
+  {
+   "family": "cormorantgaramond",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)",
+   "files": [
+    {
+     "path": "ofl/cormorantgaramond/CormorantGaramond[wght].ttf",
+     "sha256": "b20b7d9626dd956b2c5e558692ad328b1f19e3275e2782db4fa07670d83f35e0"
+    }
+   ]
+  },
+  {
+   "family": "caladea",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2012 The Caladea Project Authors (https://github.com/huertatipografica/Caladea)",
+   "files": [
+    {
+     "path": "ofl/caladea/Caladea-Bold.ttf",
+     "sha256": "ae3cb2dcbc925809dd29d2a44e9802211cab66be541bacbfc9c08c74b27c3742"
+    },
+    {
+     "path": "ofl/caladea/Caladea-Regular.ttf",
+     "sha256": "f1e899278b7b4491aba5b6a8253c4b04c050cc59b21865be5c37559a775153cd"
+    }
+   ]
+  },
+  {
+   "family": "spectral",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2017 The Spectral Project Authors (https://github.com/productiontype/Spectral)",
+   "files": [
+    {
+     "path": "ofl/spectral/Spectral-Bold.ttf",
+     "sha256": "70ddb1ec6ae3b0b8d0c79231f670de786978f19baeba2130757526e407aebf9b"
+    },
+    {
+     "path": "ofl/spectral/Spectral-Light.ttf",
+     "sha256": "a2a530303d326473b69ab7863b879e9203ec747e51d5fa7c7b19e0e975e00740"
+    },
+    {
+     "path": "ofl/spectral/Spectral-Regular.ttf",
+     "sha256": "c89021dc20720c8d0dcf40b0b2f6e00c13665fa8041717f581396f51b8c78f5d"
+    }
+   ]
+  },
+  {
+   "family": "cardo",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2002-2011, David J. Perry (hospes02@scholarsfonts.net)",
+   "files": [
+    {
+     "path": "ofl/cardo/Cardo-Bold.ttf",
+     "sha256": "6c9383b1471936ee83b08b67bf79f0ed92bee3d5e8363ec3ba21309d5a272e36"
+    },
+    {
+     "path": "ofl/cardo/Cardo-Regular.ttf",
+     "sha256": "bcb81f376f1c3892c7026dabf2beafbd1a7ee8ae95d132ee7d4ff7d7c3988261"
+    }
+   ]
+  },
+  {
+   "family": "slabo27px",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2013, Tiro Typeworks Ltd (www.tiro.com).",
+   "files": [
+    {
+     "path": "ofl/slabo27px/Slabo27px-Regular.ttf",
+     "sha256": "7615a9e35725401d89c0fb02a96cbce43b49efada51b181d74049ac8d49d4b55"
+    }
+   ]
+  },
+  {
+   "family": "inconsolata",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2006 The Inconsolata Project Authors",
+   "files": [
+    {
+     "path": "ofl/inconsolata/Inconsolata[wdth,wght].ttf",
+     "sha256": "23ded25b447074d00659392bf9b1123d89df55cb07b0ad9bfef3366d199b5fcb"
+    }
+   ]
+  },
+  {
+   "family": "spacegrotesk",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)",
+   "files": [
+    {
+     "path": "ofl/spacegrotesk/SpaceGrotesk[wght].ttf",
+     "sha256": "acad6de1fc93436f5c0f1f4137751ef04f1aea3063e7036535970ffcfbd79f72"
+    }
+   ]
+  },
+  {
+   "family": "spacemono",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2016 The Space Mono Project Authors (https://github.com/googlefonts/spacemono)",
+   "files": [
+    {
+     "path": "ofl/spacemono/SpaceMono-Bold.ttf",
+     "sha256": "405e73d41afb7e5906efce206a326af5c956f38e255f35421c260e861e599c59"
+    },
+    {
+     "path": "ofl/spacemono/SpaceMono-Regular.ttf",
+     "sha256": "95837e182baeeada83368f7748db28357f0a1b75c6b84ff7065b5edf933c8e18"
+    }
+   ]
+  },
+  {
+   "family": "sharetechmono",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2012, Carrois Type Design, Ralph du Carrois (post@carrois.com www.carrois.com), with Reserved Font Name 'Share'",
+   "files": [
+    {
+     "path": "ofl/sharetechmono/ShareTechMono-Regular.ttf",
+     "sha256": "9ceab1f87414829af259c0f537573ae03ef7dd3147c0b27a36a1a0beb6732677"
+    }
+   ]
+  },
+  {
+   "family": "anonymouspro",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2009, Mark Simonson (http://www.ms-studio.com, mark@marksimonson.com),",
+   "files": [
+    {
+     "path": "ofl/anonymouspro/AnonymousPro-Bold.ttf",
+     "sha256": "52895657e7d48860089ebfac63a27244f37a2218ec9c5019a0b37fe885c0fc0c"
+    },
+    {
+     "path": "ofl/anonymouspro/AnonymousPro-Regular.ttf",
+     "sha256": "46d8b9a5f4b38fc9d30f3cdd676d4c6f78a9bef949bb1a8304216cc731eb87f8"
+    }
+   ]
+  },
+  {
+   "family": "jetbrainsmono",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)",
+   "files": [
+    {
+     "path": "ofl/jetbrainsmono/JetBrainsMono[wght].ttf",
+     "sha256": "48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda"
+    }
+   ]
+  },
+  {
+   "family": "vt323",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2011, The VT323 Project Authors (peter.hull@oikoi.com)",
+   "files": [
+    {
+     "path": "ofl/vt323/VT323-Regular.ttf",
+     "sha256": "cf4de751ada78ceac033dbe16a687742939995b77bc2a052ae17a4957958594d"
+    }
+   ]
+  },
+  {
+   "family": "patrickhand",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2010-2012 Patrick Wagesreiter (mail@patrickwagesreiter.at)",
+   "files": [
+    {
+     "path": "ofl/patrickhand/PatrickHand-Regular.ttf",
+     "sha256": "0f173b3e6cb6d1af25babf7f0057c5ac4ee11f9992b0469bb817e967ef4ad0fc"
+    }
+   ]
+  },
+  {
+   "family": "balsamiqsans",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2011 The Balsamiq Sans Project Authors (https://github.com/balsamiq/balsamiqsans)",
+   "files": [
+    {
+     "path": "ofl/balsamiqsans/BalsamiqSans-Bold.ttf",
+     "sha256": "a3302bd8424e6a37704eb5e20d5c5a3a2fd80feaf57e48a19d261f8e0c583621"
+    },
+    {
+     "path": "ofl/balsamiqsans/BalsamiqSans-Regular.ttf",
+     "sha256": "fcc9c00a9ad6e78673fa84653745569097241d99b5d1387a23f395858ed46b7e"
+    }
+   ]
+  },
+  {
+   "family": "fredoka",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One)",
+   "files": [
+    {
+     "path": "ofl/fredoka/Fredoka[wdth,wght].ttf",
+     "sha256": "2ba02e68b152868aef9ba28e24b3648c7d457fe6f25c761f2c2c53fb61a73fc8"
+    }
+   ]
+  },
+  {
+   "family": "baloo2",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "﻿Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2)",
+   "files": [
+    {
+     "path": "ofl/baloo2/Baloo2[wght].ttf",
+     "sha256": "d47a6852548059b1db49a1319d06d499d546c3fa2237cf9eee9c43c8abb025c2"
+    }
+   ]
+  },
+  {
+   "family": "yanonekaffeesatz",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2010 The Yanone Kaffeesatz Project Authors (https://github.com/yanone/kaffeesatz)",
+   "files": [
+    {
+     "path": "ofl/yanonekaffeesatz/YanoneKaffeesatz[wght].ttf",
+     "sha256": "17e3bd546d57d2c41200866ac310bd76b8c59c44cd738f6ca402a285f45e97b8"
+    }
+   ]
+  },
+  {
+   "family": "bebasneue",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright © 2010 by Dharma Type.",
+   "files": [
+    {
+     "path": "ofl/bebasneue/BebasNeue-Regular.ttf",
+     "sha256": "08e4623805102d819f58601e46e345648846075e363b2ceb23313c2d1c83ec73"
+    }
+   ]
+  },
+  {
+   "family": "anton",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)",
+   "files": [
+    {
+     "path": "ofl/anton/Anton-Regular.ttf",
+     "sha256": "a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab"
+    }
+   ]
+  },
+  {
+   "family": "pathwaygothicone",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2013 The Pathway Gothic Project Authors (https://github.com/etunni/pathway-gothic), with Reserved Font Name 'Pathway'",
+   "files": [
+    {
+     "path": "ofl/pathwaygothicone/PathwayGothicOne-Regular.ttf",
+     "sha256": "0b2785c0bbd9c67667875d8d48eeeef9751bb814038747ba00f693b888dbbdf7"
+    }
+   ]
+  },
+  {
+   "family": "fjallaone",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2012 The Fjalla One Project Authors (https://github.com/SorkinType/FjallaOne)",
+   "files": [
+    {
+     "path": "ofl/fjallaone/FjallaOne-Regular.ttf",
+     "sha256": "ce3b299625abe3c76f8acd235b57b3e07ac6ee2d550e106a4b4e4d60095ae2ba"
+    }
+   ]
+  },
+  {
+   "family": "abel",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2011, Matthew Desmond (http://www.madtype.com | mattdesmond@gmail.com),with Reserved Font Name Abel.",
+   "files": [
+    {
+     "path": "ofl/abel/Abel-Regular.ttf",
+     "sha256": "8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4"
+    }
+   ]
+  },
+  {
+   "family": "antonio",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2013 The Antonio Project Authors (https://github.com/googlefonts/antonioFont)",
+   "files": [
+    {
+     "path": "ofl/antonio/Antonio[wght].ttf",
+     "sha256": "9e95a2258ecdf3e45c72c5bbea1c4cd350e8f7bebc87c9dba53b29b1890b8903"
+    }
+   ]
+  },
+  {
+   "family": "leaguespartan",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The League Spartan Project Authors (https://github.com/theleagueof/league-spartan)",
+   "files": [
+    {
+     "path": "ofl/leaguespartan/LeagueSpartan[wght].ttf",
+     "sha256": "2dbb6290b39ab7c48a40b18f74ca59ef48a69a015c3ea0542703f0c6ce51d617"
+    }
+   ]
+  },
+  {
+   "family": "leaguegothic",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2010 The League Gothic Project Authors (https://github.com/theleagueof/league-gothic)",
+   "files": [
+    {
+     "path": "ofl/leaguegothic/LeagueGothic[wdth].ttf",
+     "sha256": "3b0e998c9a0034222394ffecdd383e6948259ad037b95555b139a217629ce1d0"
+    }
+   ]
+  },
+  {
+   "family": "urbanist",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2021 The Urbanist Project Authors (https://github.com/coreyhu/Urbanist)",
+   "files": [
+    {
+     "path": "ofl/urbanist/Urbanist[wght].ttf",
+     "sha256": "748362d51eb276840e9f0023cd2d98299bf709a95fb3a5ae4ffcb624c638ebb9"
+    }
+   ]
+  },
+  {
+   "family": "plusjakartasans",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The Plus Jakarta Sans Project Authors (https://github.com/tokotype/PlusJakartaSans)",
+   "files": [
+    {
+     "path": "ofl/plusjakartasans/PlusJakartaSans[wght].ttf",
+     "sha256": "89b3fb38aa0d275d7a731d0d817a4f1622b316b4d7fbdedcf02ee9099ff68bc8"
+    }
+   ]
+  },
+  {
+   "family": "lexend",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2018 The Lexend Project Authors (https://github.com/googlefonts/lexend), with Reserved Font Name “RevReading Lexend”.",
+   "files": [
+    {
+     "path": "ofl/lexend/Lexend[wght].ttf",
+     "sha256": "3add53e641fbc81da64da4bb254285e2831b52b029527bc0714e2b9610832ee6"
+    }
+   ]
+  },
+  {
+   "family": "readexpro",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2018 The Readex Pro Project Authors (https://github.com/ThomasJockin/readexpro), with Reserved Font Name “RevReading Lexend”.",
+   "files": [
+    {
+     "path": "ofl/readexpro/ReadexPro[HEXP,wght].ttf",
+     "sha256": "268bba7e1e8f3b14d798b3fb0e40ebaa3fc39308c9ac0020e2faf6df181cc30e"
+    }
+   ]
+  },
+  {
+   "family": "sora",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2019 The Sora Project Authors (https://github.com/sora-xor/sora-font)",
+   "files": [
+    {
+     "path": "ofl/sora/Sora[wght].ttf",
+     "sha256": "84ff7096ae3ec6c8be47d906d1a0ba4de7f2ce78c615275c77301964a316e16c"
+    }
+   ]
+  },
+  {
+   "family": "redhatdisplay",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2024 The Red Hat Project Authors (https://github.com/RedHatOfficial/RedHatFont)",
+   "files": [
+    {
+     "path": "ofl/redhatdisplay/RedHatDisplay[wght].ttf",
+     "sha256": "46c9d4c4a2415e7e72020b318f5cda2bcbc9018d78b1a67e480a76d8d6e4b379"
+    }
+   ]
+  },
+  {
+   "family": "redhattext",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2024 The Red Hat Project Authors (https://github.com/RedHatOfficial/RedHatFont)",
+   "files": [
+    {
+     "path": "ofl/redhattext/RedHatText[wght].ttf",
+     "sha256": "52343c51f688537b72967b78a7883ac29d96d698e0f0707bb11bac1987e0855d"
+    }
+   ]
+  },
+  {
+   "family": "redhatmono",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2024 The Red Hat Project Authors (https://github.com/RedHatOfficial/RedHatFont)",
+   "files": [
+    {
+     "path": "ofl/redhatmono/RedHatMono[wght].ttf",
+     "sha256": "253377ac29ccce89cb1b5fb297c69812ffe993b0c436322b3656323ff30fd14f"
+    }
+   ]
+  },
+  {
+   "family": "andika",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2004-2022 SIL International  (http://www.sil.org/)",
+   "files": [
+    {
+     "path": "ofl/andika/Andika-Bold.ttf",
+     "sha256": "4361126189a2d0e0da66999352db58aaf1b4ca940faf8a8239d725f8303d890d"
+    },
+    {
+     "path": "ofl/andika/Andika-Regular.ttf",
+     "sha256": "202b96b1f174a4a43baefe885b40dacacb81786755efd08ed4b7704e79c45515"
+    }
+   ]
+  },
+  {
+   "family": "gentiumbookplus",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2003-2022 SIL International (http://www.sil.org/),",
+   "files": [
+    {
+     "path": "ofl/gentiumbookplus/GentiumBookPlus-Bold.ttf",
+     "sha256": "b39c3fb12e2e15e2336f2ec6d051c778618ec25f7360bc4765bfe755b408c011"
+    },
+    {
+     "path": "ofl/gentiumbookplus/GentiumBookPlus-Regular.ttf",
+     "sha256": "fe7b64eeacc430fcf46836a6f0dfe00d2c5a15483ed36692a2a185cb23ec2a5c"
+    }
+   ]
+  },
+  {
+   "family": "oldstandardtt",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2011 The Old Standard Project Authors (amkryukov@gmail.com)",
+   "files": [
+    {
+     "path": "ofl/oldstandardtt/OldStandard-Bold.ttf",
+     "sha256": "7d831e9d799ad23ee98e889381a9db2a283b2dac7f228dd5c06071decb9c54db"
+    },
+    {
+     "path": "ofl/oldstandardtt/OldStandard-Regular.ttf",
+     "sha256": "42717a1280b523a506ca2b0285cca380e77fe214b1f6e3d75a8b925005f19eac"
+    }
+   ]
+  },
+  {
+   "family": "vollkorn",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2017 The Vollkorn Project Authors (https://github.com/FAlthausen/Vollkorn-Typeface)",
+   "files": [
+    {
+     "path": "ofl/vollkorn/Vollkorn[wght].ttf",
+     "sha256": "4ebef434f76f80286204840354a84db79a0dc3c87deeeb791e015b70b2ade49d"
+    }
+   ]
+  },
+  {
+   "family": "alegreya",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2011 The Alegreya Project Authors (https://github.com/huertatipografica/Alegreya)",
+   "files": [
+    {
+     "path": "ofl/alegreya/Alegreya[wght].ttf",
+     "sha256": "ba5564634b93a8f8ba57b48cd4f1ae7417d2b4656fbac779028679b00de3cf12"
+    }
+   ]
+  },
+  {
+   "family": "alegreyasans",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2013 The Alegreya Sans Project Authors (https://github.com/huertatipografica/Alegreya-Sans)",
+   "files": [
+    {
+     "path": "ofl/alegreyasans/AlegreyaSans-Bold.ttf",
+     "sha256": "a3055a1893759bdbd7504bb22abc583769e7974c49353176eac0b03792c9fb8e"
+    },
+    {
+     "path": "ofl/alegreyasans/AlegreyaSans-Light.ttf",
+     "sha256": "4c60a844c618502e95117426127746378bf5ac3776e04b7ab65ed3d5dc3ae081"
+    },
+    {
+     "path": "ofl/alegreyasans/AlegreyaSans-Regular.ttf",
+     "sha256": "8fab634196007afca839f1e5a6fb300976daff55d8528b590ef032f01b14ea10"
+    }
+   ]
+  },
+  {
+   "family": "librecaslontext",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2018 The Libre Caslon Text Project Authors (https://github.com/thundernixon/Libre-Caslon)",
+   "files": [
+    {
+     "path": "ofl/librecaslontext/LibreCaslonText[wght].ttf",
+     "sha256": "c11809dbfd5445886293d89b32bfc2584075c80e77750cf1c284113e36b8b3f4"
+    }
+   ]
+  },
+  {
+   "family": "creteround",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2011, TypeTogether (www.type-together.com),",
+   "files": [
+    {
+     "path": "ofl/creteround/CreteRound-Regular.ttf",
+     "sha256": "2b06ee75c35806b9fab35e054fbb97af98fb6b2419c6105697351dc1a2b306c8"
+    }
+   ]
+  },
+  {
+   "family": "josefinslab",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The Josefin Slab Project Authors (https://github.com/googlefonts/josefinslab/)",
+   "files": [
+    {
+     "path": "ofl/josefinslab/JosefinSlab[wght].ttf",
+     "sha256": "52f8addf239848d129cfde96c3290b78e271ad657ef5645068d4f08046c2d1b8"
+    }
+   ]
+  },
+  {
+   "family": "prompt",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2015, Cadson Demak (info@cadsondemak.com)",
+   "files": [
+    {
+     "path": "ofl/prompt/Prompt-Bold.ttf",
+     "sha256": "02813ca4f93c1df27e271f10fef3db6e34e66751ae1f4a3ed82ae06cb20150ea"
+    },
+    {
+     "path": "ofl/prompt/Prompt-Light.ttf",
+     "sha256": "79412cf5ef7f60d7f1dff4e178707b0bc662dd76608697a7a36b4769454f8b82"
+    },
+    {
+     "path": "ofl/prompt/Prompt-Regular.ttf",
+     "sha256": "dbd497803cec3caffbc6b7f599ca6fed8beea0ed7e0ad1e098130c5ebbc4fd42"
+    }
+   ]
+  },
+  {
+   "family": "kanit",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The Kanit Project Authors (https://github.com/cadsondemak/kanit)",
+   "files": [
+    {
+     "path": "ofl/kanit/Kanit-Bold.ttf",
+     "sha256": "5dec5b080dab13de9d2295437c0ff3ec05c9e75587dfc31358c005eb4efa5e70"
+    },
+    {
+     "path": "ofl/kanit/Kanit-Light.ttf",
+     "sha256": "7c04b0be6011782fcc4c032f4033ef6f6ba1fef99b135ba1ee68b800c53017ec"
+    },
+    {
+     "path": "ofl/kanit/Kanit-Regular.ttf",
+     "sha256": "27170c049660b2f962d3ed28441fd20f4c743503ca031fec9c2b4542d6c52736"
+    }
+   ]
+  },
+  {
+   "family": "sarabun",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2018 The Sarabun Project Authors (https://github.com/cadsondemak/Sarabun)",
+   "files": [
+    {
+     "path": "ofl/sarabun/Sarabun-Bold.ttf",
+     "sha256": "d38308ca27d067b9a1b79006337c1f9a66c29aa016d96a9d88d3801da7fa83b9"
+    },
+    {
+     "path": "ofl/sarabun/Sarabun-Light.ttf",
+     "sha256": "9efd75e5ebb6d7755cca3faa5906c77a4bbd39c9aac0ed23bf7f4ba33b02f688"
+    },
+    {
+     "path": "ofl/sarabun/Sarabun-Regular.ttf",
+     "sha256": "226d4f368fbc0457990ddef2692679badfd2c1a4e89e5ac4d43c10ba7743b2f1"
+    }
+   ]
+  },
+  {
+   "family": "chivo",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2019 The Chivo Project Authors (https://github.com/Omnibus-Type/Chivo)",
+   "files": [
+    {
+     "path": "ofl/chivo/Chivo[wght].ttf",
+     "sha256": "801674cbeff749011a0186b2c932dc9158187a8ca4ca6598db2a1f5c7c4342d1"
+    }
+   ]
+  },
+  {
+   "family": "cantarell",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2009 The Cantarell Project Authors (https://github.com/davelab6/cantarell)",
+   "files": [
+    {
+     "path": "ofl/cantarell/Cantarell-Bold.ttf",
+     "sha256": "1b15d4acd20df636755bafa1e026e73fb277740aa27442198795fcf0d1cb9818"
+    },
+    {
+     "path": "ofl/cantarell/Cantarell-Regular.ttf",
+     "sha256": "840a255779258a2b24b5e3d1f32a821ed641fdd5ef1e47c4dc180064db9ccfa1"
+    }
+   ]
+  },
+  {
+   "family": "tuffy",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2011, Thatcher Ulrich (http://tulrich.com), Copyright (c) 2011, Karoly Barta, Copyright (c) 2011, Michael Everson (http://www.evertype.com), with Reserved Font Name \"Tuffy\"",
+   "files": [
+    {
+     "path": "ofl/tuffy/Tuffy-Bold.ttf",
+     "sha256": "b7327bb4d996039fb42e7d3cb885bc851cc7683521f1c08b485086cb39aedb5f"
+    },
+    {
+     "path": "ofl/tuffy/Tuffy-Regular.ttf",
+     "sha256": "e73b3cbc76289a89720fb42c8fe10b37aa164f8e813c1b7347d0ef3815ca7ed7"
+    }
+   ]
+  },
+  {
+   "family": "encodesans",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The Encode Project Authors (https://github.com/thundernixon/Encode-Sans), with Reserved Font Name \"Encode Sans”.",
+   "files": [
+    {
+     "path": "ofl/encodesans/EncodeSans[wdth,wght].ttf",
+     "sha256": "7735320abb63a1022d086c938872dae32754db733ecd4dcd402f2a445cbeb43f"
+    }
+   ]
+  },
+  {
+   "family": "encodesanscondensed",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2012 The Encode Project Authors (impallari@gmail.com), with Reserved Font Name \"Encode Sans”.",
+   "files": [
+    {
+     "path": "ofl/encodesanscondensed/EncodeSansCondensed-Bold.ttf",
+     "sha256": "a6896b28cc8e16fe8d1073c766127a07a9c89cc8f4df9ffac376a41ff4050b5f"
+    },
+    {
+     "path": "ofl/encodesanscondensed/EncodeSansCondensed-Light.ttf",
+     "sha256": "3bbdaddd877bcba865cd90a0927cdde1281e144e2e302ce8667ba24f15f21923"
+    },
+    {
+     "path": "ofl/encodesanscondensed/EncodeSansCondensed-Regular.ttf",
+     "sha256": "768d969127953c8a2e7d756a7735c7f803e08a3f86be60dcad77bafff3711788"
+    }
+   ]
+  },
+  {
+   "family": "bevietnampro",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2021 The Be Vietnam Pro Project Authors (https://github.com/bettergui/BeVietnamPro),",
+   "files": [
+    {
+     "path": "ofl/bevietnampro/BeVietnamPro-Bold.ttf",
+     "sha256": "7f738fe5c43c8872807b20e2d30d42163618de8a4daf7f48a939adac32c16847"
+    },
+    {
+     "path": "ofl/bevietnampro/BeVietnamPro-Light.ttf",
+     "sha256": "f0b7143edac3fd99960312706cfa51cbafec28e7afa6d4afbd08a73bb246af13"
+    },
+    {
+     "path": "ofl/bevietnampro/BeVietnamPro-Regular.ttf",
+     "sha256": "cd1ef6e9d7db28ad5cdb88a65ccbe693870e60d340b791f349d248342b4fe4c3"
+    }
+   ]
+  },
+  {
+   "family": "alata",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2016 The Alata Project Authors (https://github.com/SorkinType/Alata)",
+   "files": [
+    {
+     "path": "ofl/alata/Alata-Regular.ttf",
+     "sha256": "7b71432a5e2e2409a3583553bc5ce703209a8bce9b2f136ca257ac4c2d3addc4"
+    }
+   ]
+  },
+  {
+   "family": "oxygen",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2012, vernon adams (vern@newtypography.co.uk), with Reserved Font Names 'Oxygen'",
+   "files": [
+    {
+     "path": "ofl/oxygen/Oxygen-Bold.ttf",
+     "sha256": "d86d9a11ad1aa242dbf50d2a2a3295baab2a11349dcf6db5bd28e36036b7f6c0"
+    },
+    {
+     "path": "ofl/oxygen/Oxygen-Light.ttf",
+     "sha256": "014b444c3073bcf433577cca0aaa177b35ab1b9a46ada562710006cb35128409"
+    },
+    {
+     "path": "ofl/oxygen/Oxygen-Regular.ttf",
+     "sha256": "a328b8fa366bdd94f507ad02e2721ac49cb4257a9ef1e49560b230079386010e"
+    }
+   ]
+  },
+  {
+   "family": "istokweb",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2008-2012, 2014, Andrey V. Panov (panov@canopus.iacp.dvo.ru),",
+   "files": [
+    {
+     "path": "ofl/istokweb/IstokWeb-Bold.ttf",
+     "sha256": "e8cae1e9a6e9f452059342547ae8ebf58f04f85c04f59d4383109490fef45d69"
+    },
+    {
+     "path": "ofl/istokweb/IstokWeb-Regular.ttf",
+     "sha256": "a13c4e6cba8f6d24abf96542d9028cea47411ac65c01e6f85349d7405dee53c6"
+    }
+   ]
+  },
+  {
+   "family": "molengo",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2007, Denis Jacquerye (moyogo@gmail.com),",
+   "files": [
+    {
+     "path": "ofl/molengo/Molengo-Regular.ttf",
+     "sha256": "179b2472bbc83c90ffe3a64e31e7ce6915d22173ee5073cc4e786e9fc7792d76"
+    }
+   ]
+  },
+  {
+   "family": "scada",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2012 The Scada Project Authors (lemonad@jovanny.ru)",
+   "files": [
+    {
+     "path": "ofl/scada/Scada-Bold.ttf",
+     "sha256": "3a0085400cfc229bc4329e77dd5a11eb79e7fc881f5c285f813b251133ddd095"
+    },
+    {
+     "path": "ofl/scada/Scada-Regular.ttf",
+     "sha256": "4ae8f108b8ce016017a2fe40ff65ec613eb6a4149ce3b9a9fe60cea117b55036"
+    }
+   ]
+  },
+  {
+   "family": "actor",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2011, Thomas Junold <hallo@buerofueraufmerksamkeit.de>,",
+   "files": [
+    {
+     "path": "ofl/actor/Actor-Regular.ttf",
+     "sha256": "a7cf62975a5ecaa8a3be2e2913ffb4a335831315478b93bec722ad982308ea38"
+    }
+   ]
+  },
+  {
+   "family": "carme",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2010-2011, Rubén Prol (ipanemagrafica@gmail.com|www.ipanemagrafica.com),",
+   "files": [
+    {
+     "path": "ofl/carme/Carme-Regular.ttf",
+     "sha256": "2be32ebe8f62944b1df0f1bf0c76957bda369567b99454d749e51192a393db90"
+    }
+   ]
+  },
+  {
+   "family": "abeezee",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2011 The ABeeZee Project Authors (https://github.com/googlefonts/abeezee), with Reserved Font Name 'ABeeZee'",
+   "files": [
+    {
+     "path": "ofl/abeezee/ABeeZee-Regular.ttf",
+     "sha256": "2901c8df256648cc2bb2e3afb381cb8d28e65ed3dbe11de20695ae4d5ffdeda9"
+    }
+   ]
+  },
+  {
+   "family": "hammersmithone",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2011 by Sorkin Type Co (www.sorkintype.com),",
+   "files": [
+    {
+     "path": "ofl/hammersmithone/HammersmithOne-Regular.ttf",
+     "sha256": "6faf4e9a59a2b25e1016c4e47cf4da4a494d07aee15dc2f708a88caae015ff8a"
+    }
+   ]
+  },
+  {
+   "family": "francoisone",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2011 The Francois One Project Authors (contact@sansoxygen.com)",
+   "files": [
+    {
+     "path": "ofl/francoisone/FrancoisOne-Regular.ttf",
+     "sha256": "700fb5e4a5b6edb14dde2dcd481e5a9cac14281579cf42500170bae7cddd3609"
+    }
+   ]
+  },
+  {
+   "family": "concertone",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2011 Johan Kallas (johankallas@gmail.com),",
+   "files": [
+    {
+     "path": "ofl/concertone/ConcertOne-Regular.ttf",
+     "sha256": "54e934724b90a9c20d53b25a8d17574a7631f8461e29c8462bd7b36d49fc1e78"
+    }
+   ]
+  },
+  {
+   "family": "russoone",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2011-2012, Jovanny Lemonad (jovanny.ru), with Reserved Font Name \"Russo\"",
+   "files": [
+    {
+     "path": "ofl/russoone/RussoOne-Regular.ttf",
+     "sha256": "bc0abcc660bd8b7ad3000ecb2898a27c58a29a50f7ec81652fa12e75148d09df"
+    }
+   ]
+  },
+  {
+   "family": "rajdhani",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2014, Indian Type Foundry (info@indiantypefoundry.com).",
+   "files": [
+    {
+     "path": "ofl/rajdhani/Rajdhani-Bold.ttf",
+     "sha256": "691470dd3286a14e9677940d0bf75796179841ba5215cbda1a2c8910a3226afd"
+    },
+    {
+     "path": "ofl/rajdhani/Rajdhani-Light.ttf",
+     "sha256": "140e9f13af69538161c5780fcf7f81594c069aea887e7bffd417ae1c641213c3"
+    },
+    {
+     "path": "ofl/rajdhani/Rajdhani-Regular.ttf",
+     "sha256": "6e1fc228a8318251a6e569502ec57bac1e4656c582f92f59ccecc4688e039b98"
+    }
+   ]
+  },
+  {
+   "family": "oxanium",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2019 The Oxanium Project Authors (https://github.com/sevmeyer/oxanium)",
+   "files": [
+    {
+     "path": "ofl/oxanium/Oxanium[wght].ttf",
+     "sha256": "2ce01d946e1e1ffc8d7eecfffbda8623bedd63eaf811a20488c4b69af45babb0"
+    }
+   ]
+  },
+  {
+   "family": "electrolize",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2011, Cyreal (www.cyreal.org),",
+   "files": [
+    {
+     "path": "ofl/electrolize/Electrolize-Regular.ttf",
+     "sha256": "aa81ab9015fc0190bb5e68c50290565c7a4a723ddf32b88774aaff05cdd66bca"
+    }
+   ]
+  },
+  {
+   "family": "quantico",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2011, Matthew Desmond (http://www.madtype.com | mattdesmond@gmail.com),with Reserved Font Name Quantico.",
+   "files": [
+    {
+     "path": "ofl/quantico/Quantico-Bold.ttf",
+     "sha256": "e3a88a18c85bfa8c08577abb07e3d490e9264fc09c3c690c6de382c8628901ff"
+    },
+    {
+     "path": "ofl/quantico/Quantico-Regular.ttf",
+     "sha256": "7f27dfb0658914ac570bf1da36a2527f10eefd41d25a8f9603d52957d61c075d"
+    }
+   ]
+  },
+  {
+   "family": "michroma",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2011 The Michroma Project Authors (https://github.com/googlefonts/Michroma-font)",
+   "files": [
+    {
+     "path": "ofl/michroma/Michroma-Regular.ttf",
+     "sha256": "b62301163788bc5b7f8fcac0b74b184e34e1827e577b499ecb724da065098f87"
+    }
+   ]
+  },
+  {
+   "family": "prata",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2011 The Prata Project Authors (https://github.com/cyrealtype/Prata)",
+   "files": [
+    {
+     "path": "ofl/prata/Prata-Regular.ttf",
+     "sha256": "3b2b880737be3bda5f03554297b758516876157c88f9e3b3bae8fa1fc96a2c2c"
+    }
+   ]
+  },
+  {
+   "family": "cinzel",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)",
+   "files": [
+    {
+     "path": "ofl/cinzel/Cinzel[wght].ttf",
+     "sha256": "f4d83d34d1f6c741193e4acf4b3dff9531e5a67b6aa65228d00a7db72a4e0f34"
+    }
+   ]
+  },
+  {
+   "family": "ultra",
+   "split": "train",
+   "licence": "Apache-2.0",
+   "copyright": "",
+   "files": [
+    {
+     "path": "apache/ultra/Ultra-Regular.ttf",
+     "sha256": "9ee63cffbc379e5d4eb5fed6a0b94b770da919497e5cba4a227a6393dae0939e"
+    }
+   ]
+  },
+  {
+   "family": "alfaslabone",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2016 The Alfa Slab One Project Authors (http://www.jmsole.cl | info@jmsole.cl), with Reserved Font Name \"Alfa Slab\".",
+   "files": [
+    {
+     "path": "ofl/alfaslabone/AlfaSlabOne-Regular.ttf",
+     "sha256": "28664afa698a3393bd5a29eec750230a0645c5301d62200e5f2d3a027fb2299d"
+    }
+   ]
+  },
+  {
+   "family": "bevan",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2016 The Bevan Project Authors (https://github.com/googlefonts/BevanFont)",
+   "files": [
+    {
+     "path": "ofl/bevan/Bevan-Regular.ttf",
+     "sha256": "8d16c0920330f1def84e342ce70626c27fbf179b4294e6391b19301ff5873469"
+    }
+   ]
+  },
+  {
+   "family": "stintultraexpanded",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2012 by Brian J. Bonislawsky DBA Astigmatic (AOETI)",
+   "files": [
+    {
+     "path": "ofl/stintultraexpanded/StintUltraExpanded-Regular.ttf",
+     "sha256": "82b0ec50644e8824100a32085c7136aeb79b2dc9a81804aefc82c3c9337f8a6f"
+    }
+   ]
+  },
+  {
+   "family": "rasa",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2015 The Yrsa-Rasa Project Authors (https://github.com/rosettatype/yrsa-rasa/)",
+   "files": [
+    {
+     "path": "ofl/rasa/Rasa[wght].ttf",
+     "sha256": "10d2f75aaf7b3f232c948c34584c49caf0cdd17a4c93eb7a5aeb3438efd42e19"
+    }
+   ]
+  },
+  {
+   "family": "yrsa",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2015 The Yrsa-Rasa Project Authors (https://github.com/rosettatype/yrsa-rasa/)",
+   "files": [
+    {
+     "path": "ofl/yrsa/Yrsa[wght].ttf",
+     "sha256": "d853a1fb40e077537a7fd5c447638aa001621fe572d32dd5f633e8e5f58e4e19"
+    }
+   ]
+  },
+  {
+   "family": "eczar",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2014 The Eczar Project Authors (https://github.com/rosettatype/eczar)",
+   "files": [
+    {
+     "path": "ofl/eczar/Eczar[wght].ttf",
+     "sha256": "b52af3a3b457f9b2278612b73c97eaf28270ffc91c99e4c90471cc15bb8748c6"
+    }
+   ]
+  },
+  {
+   "family": "martel",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2015 Dan Reynolds. Copyright (c) 2010-2015, Sorkin Type Co (www.sorkintype.com) with Reserved Font Name 'Merriweather'",
+   "files": [
+    {
+     "path": "ofl/martel/Martel-Bold.ttf",
+     "sha256": "072b7259061a99128e50056b081024975dfc6e4c0b265ab99f75bf66bd50c338"
+    },
+    {
+     "path": "ofl/martel/Martel-Light.ttf",
+     "sha256": "589537240a3d2c06793c5e7d5f85fc60a4ceba9b95e35206f3a7b5d90f6f6938"
+    },
+    {
+     "path": "ofl/martel/Martel-Regular.ttf",
+     "sha256": "b733e56144115d5da6a6415d2971ab97b7262948d172e27309ad00ce9096b876"
+    }
+   ]
+  },
+  {
+   "family": "faustina",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2016 The Faustina Project Authors (https://github.com/Omnibus-Type/Faustina)",
+   "files": [
+    {
+     "path": "ofl/faustina/Faustina[wght].ttf",
+     "sha256": "2ce2606f0ee1d493873c24818a391e02606ee76ac924b3d985cbb820c0a53ea5"
+    }
+   ]
+  },
+  {
+   "family": "literata",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2017 The Literata Project Authors (https://github.com/googlefonts/literata)",
+   "files": [
+    {
+     "path": "ofl/literata/Literata[opsz,wght].ttf",
+     "sha256": "b41138c9373112f32abb589cc22e8674b06ed4048b0c513be922bdd26f274440"
+    }
+   ]
+  },
+  {
+   "family": "newsreader",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)",
+   "files": [
+    {
+     "path": "ofl/newsreader/Newsreader[opsz,wght].ttf",
+     "sha256": "8a08d13f8a6c0d51be379a60af84f945f65369a67e509ee3c3bdcc421254d7c1"
+    }
+   ]
+  },
+  {
+   "family": "besley",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The Besley Project Authors (https://github.com/indestructible-type/Besley)",
+   "files": [
+    {
+     "path": "ofl/besley/Besley[wght].ttf",
+     "sha256": "71f352d8859c787631a0978161d48497a72caa69dcae6996d6712a564df86c1e"
+    }
+   ]
+  },
+  {
+   "family": "petrona",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2019 The Petrona Project Authors (https://github.com/RingoSeeber/Petrona)",
+   "files": [
+    {
+     "path": "ofl/petrona/Petrona[wght].ttf",
+     "sha256": "0ede77fbf726541cf93ece7b721a7b069f004cb413ab205f74963560015ab075"
+    }
+   ]
+  },
+  {
+   "family": "brygada1918",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The Brygada 1918 Project Authors (https://github.com/kosmynkab/Brygada-1918)",
+   "files": [
+    {
+     "path": "ofl/brygada1918/Brygada1918[wght].ttf",
+     "sha256": "93a23e7c6de5e2c54410116abceed294a05b71aa03af52fbaa92c2cc79003d4d"
+    }
+   ]
+  },
+  {
+   "family": "castoro",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The Castoro Project Authors (https://github.com/TiroTypeworks/Castoro)",
+   "files": [
+    {
+     "path": "ofl/castoro/Castoro[wght].ttf",
+     "sha256": "0039f7e09796212bf682e48872d94d82f5a672a79f61c46b4f2d78717af494a7"
+    }
+   ]
+  },
+  {
+   "family": "lusitana",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2011 by Ana Paula Megda (www.anamegda.com|anapbm@gmail.com),",
+   "files": [
+    {
+     "path": "ofl/lusitana/Lusitana-Bold.ttf",
+     "sha256": "7ce8affe6a9cf98304d33443f26b172f24230dc2b96d880f98679780e2e181ad"
+    },
+    {
+     "path": "ofl/lusitana/Lusitana-Regular.ttf",
+     "sha256": "582ef819effed258c236f4924e2799323f3d474472d50939b817f91022ed1e60"
+    }
+   ]
+  },
+  {
+   "family": "neuton",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2010 The Neuton Project Authors (http://www.21326.info/), with Reserved Font Name \"Neuton\".",
+   "files": [
+    {
+     "path": "ofl/neuton/Neuton-Bold.ttf",
+     "sha256": "6e9594b4efae7508d434acd863e0c5fd22502ee76798e72a2e79a94a4255fa74"
+    },
+    {
+     "path": "ofl/neuton/Neuton-Light.ttf",
+     "sha256": "055582e4bafdb13759e9f9bfc0b88d64c57c395c414b2c1e452866ccd1f5ef9d"
+    },
+    {
+     "path": "ofl/neuton/Neuton-Regular.ttf",
+     "sha256": "28ae41fd0ff18925c1a829358b7bd334e27994da23d6abdd72eaff646cacadb6"
+    }
+   ]
+  },
+  {
+   "family": "gupter",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2019 The Gupter Project Authors (https://github.com/octaviopardo/GUPTER)",
+   "files": [
+    {
+     "path": "ofl/gupter/Gupter-Bold.ttf",
+     "sha256": "8fab8a84e5a47c4c5a5a4449ca62e3a6492fbddadd778de9d9fb2d3b1b36989c"
+    },
+    {
+     "path": "ofl/gupter/Gupter-Medium.ttf",
+     "sha256": "6ca9e0c2fa74cbd2b75a0e69b116218570ac74d80c1e92ebcc59bb6bdc8bb032"
+    },
+    {
+     "path": "ofl/gupter/Gupter-Regular.ttf",
+     "sha256": "cad87b6c06ac63e24f2b9741c0cbe4bcf5945826696f4baca61933c959052cf6"
+    }
+   ]
+  },
+  {
+   "family": "kameron",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2011 The Kameron Project Authors (https://github.com/googlefonts/kameronFont)",
+   "files": [
+    {
+     "path": "ofl/kameron/Kameron[wght].ttf",
+     "sha256": "b7e9bf8756c3403c1acb1d93d225dcd14dbafc9864ee891268c89459e99db410"
+    }
+   ]
+  },
+  {
+   "family": "podkova",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2011 The Podkova Project Authors (https://github.com/cyrealtype/Podkova)",
+   "files": [
+    {
+     "path": "ofl/podkova/Podkova[wght].ttf",
+     "sha256": "a7be6732a489b1c5c7c37a5c2e816fad901563ccd882e9bbc56d13eeebf4a4e7"
+    }
+   ]
+  },
+  {
+   "family": "tienne",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2011, Cyreal (www.cyreal.org),",
+   "files": [
+    {
+     "path": "ofl/tienne/Tienne-Black.ttf",
+     "sha256": "491c1dae79c296f300dd18ab595eb8a693a231263bf1a003dc28bd2feac5462a"
+    },
+    {
+     "path": "ofl/tienne/Tienne-Bold.ttf",
+     "sha256": "f9037fef19a075cac703910c3c71ad747addba0aa008fb66d69769f79a41320a"
+    },
+    {
+     "path": "ofl/tienne/Tienne-Regular.ttf",
+     "sha256": "2fa9043583bbe9496744b9e3e1a1d473379c77366357f6bc853c94ad53d8c31c"
+    }
+   ]
+  },
+  {
+   "family": "radley",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2011 The Radley Project Authors (https://github.com/googlefonts/RadleyFont)",
+   "files": [
+    {
+     "path": "ofl/radley/Radley-Regular.ttf",
+     "sha256": "22012c9224fd2e6fe87bbea65648063a5a56dfca17282d65a4c1db4fd863dba7"
+    }
+   ]
+  },
+  {
+   "family": "dmmono",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The DM Mono Project Authors (https://www.github.com/googlefonts/dm-mono)",
+   "files": [
+    {
+     "path": "ofl/dmmono/DMMono-Light.ttf",
+     "sha256": "c7b3645dc8d28237317b4d017bc47b9ff09a7660758122dacb694a5a82552c24"
+    },
+    {
+     "path": "ofl/dmmono/DMMono-Medium.ttf",
+     "sha256": "fd327daf461db87b44a87def475d251bf03b997f7c07d9680592d75dbbfaad0b"
+    },
+    {
+     "path": "ofl/dmmono/DMMono-Regular.ttf",
+     "sha256": "55b4c98f123daebb3ed27947ba47b2af00554fc6284d639a540bcef5e6258ad2"
+    }
+   ]
+  },
+  {
+   "family": "hankengrotesk",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk)",
+   "files": [
+    {
+     "path": "ofl/hankengrotesk/HankenGrotesk[wght].ttf",
+     "sha256": "813b3f8fa0965405669a89b38e51bbefd95eef6b8e20d1cb2d8c10cce062662f"
+    }
+   ]
+  },
+  {
+   "family": "instrumentsans",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)",
+   "files": [
+    {
+     "path": "ofl/instrumentsans/InstrumentSans[wdth,wght].ttf",
+     "sha256": "b24f1812584816958afcf22e22d08e44318c5e51651e25d2438efdde389b33b1"
+    }
+   ]
+  },
+  {
+   "family": "onest",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2021 The Onest Project Authors (https://github.com/googlefonts/onest)",
+   "files": [
+    {
+     "path": "ofl/onest/Onest[wght].ttf",
+     "sha256": "966c5c29b4755da84b6854d5c21dd4eaa2420225d0e9874de602de176d4a9f31"
+    }
+   ]
+  },
+  {
+   "family": "geologica",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The Geologisk Project Authors (https://github.com/monokromskriftforlag/geologisk)",
+   "files": [
+    {
+     "path": "ofl/geologica/Geologica[CRSV,SHRP,slnt,wght].ttf",
+     "sha256": "9124d9e88ac6c11d761f35241713a51d68e2c4ebedce0edaca834717a00959ec"
+    }
+   ]
+  },
+  {
+   "family": "golostext",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2019 The Golos Text Project Authors (https://github.com/googlefonts/golos-text)",
+   "files": [
+    {
+     "path": "ofl/golostext/GolosText[wght].ttf",
+     "sha256": "7beaf350d662e9304e61f0781d90ff340ed013c04b2e56607a160db444be2a4c"
+    }
+   ]
+  },
+  {
+   "family": "schibstedgrotesk",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2023 The Schibsted-Grotesk Project Authors (https://github.com/schibsted/schibsted-grotesk)",
+   "files": [
+    {
+     "path": "ofl/schibstedgrotesk/SchibstedGrotesk[wght].ttf",
+     "sha256": "6ceeadf6be8e1fd7687011c7fa38ed0edd1abe967a0b73d97caec183552e823d"
+    }
+   ]
+  },
+  {
+   "family": "bricolagegrotesque",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)",
+   "files": [
+    {
+     "path": "ofl/bricolagegrotesque/BricolageGrotesque[opsz,wdth,wght].ttf",
+     "sha256": "413e7357809ddd12fd80a96a8a396de0e401638d4acd3cb3e37532f0472ac682"
+    }
+   ]
+  },
+  {
+   "family": "familjengrotesk",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2021 The Familjen Grotesk Project Authors (https://github.com/Familjen-Sthlm/Familjen-Grotesk)",
+   "files": [
+    {
+     "path": "ofl/familjengrotesk/FamiljenGrotesk[wght].ttf",
+     "sha256": "2d25fc41321a04561fab20a90fc8bc9ed4d1c0743fe8ba76cc51cd3632138b80"
+    }
+   ]
+  },
+  {
+   "family": "gabarito",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2023 The Gabarito Project Authors (https://github.com/naipefoundry/gabarito)",
+   "files": [
+    {
+     "path": "ofl/gabarito/Gabarito[wght].ttf",
+     "sha256": "8650e2bd7747f7d74619fd7aecbcb0309e6f37b7964024f3fb15ae4833b67ca5"
+    }
+   ]
+  },
+  {
+   "family": "wixmadefortext",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2023 The Wix Madefor Project Authors (https://github.com/wix/wixmadefor)",
+   "files": [
+    {
+     "path": "ofl/wixmadefortext/WixMadeforText-Bold.ttf",
+     "sha256": "37c179b4fefb63ea9637322b84583a2df53aa226c150294eea1675c14b1b8e29"
+    },
+    {
+     "path": "ofl/wixmadefortext/WixMadeforText-ExtraBold.ttf",
+     "sha256": "62e2fe4718129f36ecdb0ae4de385bd6b81ecc876146447167c6c140fad699a9"
+    },
+    {
+     "path": "ofl/wixmadefortext/WixMadeforText-Medium.ttf",
+     "sha256": "4ecf270136af928612c76fe4ebade91d8156975e5ea4c0cf9225501dd1788e02"
+    },
+    {
+     "path": "ofl/wixmadefortext/WixMadeforText-Regular.ttf",
+     "sha256": "dee56f09fd3efc127c1ea95557edc74110c1460a46287da36e0af25efd341ef5"
+    },
+    {
+     "path": "ofl/wixmadefortext/WixMadeforText-SemiBold.ttf",
+     "sha256": "dced97a77624bc5f8b1ae65850360908297f4588e09feb6f22792d29dc7e765b"
+    },
+    {
+     "path": "ofl/wixmadefortext/WixMadeforText[wght].ttf",
+     "sha256": "7660fbcd33f643a011283d9e96b3ad571a942d25d1a9603e69e9e1b6976fa4e1"
+    }
+   ]
+  },
+  {
+   "family": "afacad",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2023 The Afacad Project Authors (https://github.com/Dicotype/Afacad)",
+   "files": [
+    {
+     "path": "ofl/afacad/Afacad[wght].ttf",
+     "sha256": "89513fc375cafeecca81110f6a3ef5882d7ac2d871a365b6c93bbfa6039b8230"
+    }
+   ]
+  },
+  {
+   "family": "funnelsans",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2024 The Funnel Project Authors (https://github.com/Dicotype/Funnel)",
+   "files": [
+    {
+     "path": "ofl/funnelsans/FunnelSans[wght].ttf",
+     "sha256": "652c9834434bc01835c4e75a73d3c7e42ff2e4beb261cc851cb911e889af6a77"
+    }
+   ]
+  },
+  {
+   "family": "hostgrotesk",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2023 The Host Grotesk Project Authors (https://github.com/Element-Type/HostGrotesk)",
+   "files": [
+    {
+     "path": "ofl/hostgrotesk/HostGrotesk[wght].ttf",
+     "sha256": "74c77b8e850d58dd3d8b22e39111a73bef3450de9fb57018ef99119f2d484f5d"
+    }
+   ]
+  },
+  {
+   "family": "geist",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)",
+   "files": [
+    {
+     "path": "ofl/geist/Geist[wght].ttf",
+     "sha256": "73894e0448cae90a92b6c2f8732b7bb9acb7b94c418bff559dad4a18e1de9659"
+    }
+   ]
+  },
+  {
+   "family": "geistmono",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)",
+   "files": [
+    {
+     "path": "ofl/geistmono/GeistMono[wght].ttf",
+     "sha256": "d00e590b8eb3a59acc329b2d044fd143ae935090b7da33199ebee27cc7de8196"
+    }
+   ]
+  },
+  {
+   "family": "sometypemono",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2018 The Sometype Mono Project Authors (https://github.com/googlefonts/sometype-mono)",
+   "files": [
+    {
+     "path": "ofl/sometypemono/SometypeMono[wght].ttf",
+     "sha256": "4095fd328c988392fb00ab867134e69beff0fc16de66ecdd9e7e232c16f16f25"
+    }
+   ]
+  },
+  {
+   "family": "martianmono",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2021 The Martian Mono Project Authors (https://github.com/evilmartians/mono)",
+   "files": [
+    {
+     "path": "ofl/martianmono/MartianMono[wdth,wght].ttf",
+     "sha256": "c3467843ec1c2574b05fbcfd7147c7bfbcf63ddca8fc2bcb9d117f1bfb1b22e7"
+    }
+   ]
+  },
+  {
+   "family": "arsenal",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2012 The Arsenal Project Authors (andrij.design@gmail.com)",
+   "files": [
+    {
+     "path": "ofl/arsenal/Arsenal-Bold.ttf",
+     "sha256": "eeaf97f8df9d5bb69c8db23f7d2ace61b6e4eeefd99c1a226f0577a0b3a23fe4"
+    },
+    {
+     "path": "ofl/arsenal/Arsenal-Regular.ttf",
+     "sha256": "544784eccc5405570c8d91419739a12c2a9ee7cfc947715cee51fa060701b4c2"
+    }
+   ]
+  },
+  {
+   "family": "stixtwotext",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2001-2021 The STIX Fonts Project Authors (https://github.com/stipub/stixfonts), with Reserved Font Name \"TM Math\". STIX Fonts™ is a trademark of The Institute of Electrical and Electronics Engineers, Inc.",
+   "files": [
+    {
+     "path": "ofl/stixtwotext/STIXTwoText[wght].ttf",
+     "sha256": "7962b8b7811e6a896c9a91a0bccbb5241047770eb24d4997c5cb5fe21d5c0df2"
+    }
+   ]
+  },
+  {
+   "family": "gfsdidot",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) <17/12/07>, <GREEK FONT SOCIETY> (<http://www.greekfontsociety.org|gfs@greekfontsociety.org>),",
+   "files": [
+    {
+     "path": "ofl/gfsdidot/GFSDidot-Regular.ttf",
+     "sha256": "4fc784ab824e8866eeef8ad55976b93e7e170fb1b8237fd4f8781b5b4dd297f9"
+    }
+   ]
+  },
+  {
+   "family": "bodonimoda",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The Bodoni Moda Project Authors (https://github.com/indestructible-type/Bodoni)",
+   "files": [
+    {
+     "path": "ofl/bodonimoda/BodoniModa[opsz,wght].ttf",
+     "sha256": "550f5e34ee0a828d7941b1fe9bc58b34e5260d3f33a61532e6d0a0114e79a5cf"
+    }
+   ]
+  },
+  {
+   "family": "caudex",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2011, Hjort Nidudsson (http://caudex.sf.net),",
+   "files": [
+    {
+     "path": "ofl/caudex/Caudex-Bold.ttf",
+     "sha256": "880fb67901ce94573ed0262d152b87115a08f928c72fc6c1101375a1223d390a"
+    },
+    {
+     "path": "ofl/caudex/Caudex-Regular.ttf",
+     "sha256": "dbb493e1adc50aaec52071535e6fccf4176793c79545f54d95a812cbfb85169b"
+    }
+   ]
+  },
+  {
+   "family": "goudybookletter1911",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2010, Barry Schwartz (crudfactory.com)",
+   "files": [
+    {
+     "path": "ofl/goudybookletter1911/GoudyBookletter1911.ttf",
+     "sha256": "62d219942d2e4a3a8473c116254966d308820ae1729e2fac3730e66c073a5548"
+    }
+   ]
+  },
+  {
+   "family": "gildadisplay",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2012 The Gilda Display Project Authors (https://github.com/etunni/gilda-display) with Reserved Font Name 'Gilda'.",
+   "files": [
+    {
+     "path": "ofl/gildadisplay/GildaDisplay-Regular.ttf",
+     "sha256": "8ca5475692552cd4f149bcd00099c098453c39b8541f4abe2192f84ad17a7aa0"
+    }
+   ]
+  },
+  {
+   "family": "tenorsans",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2011, Denis Masharov <denis.masharov@gmail.com>,",
+   "files": [
+    {
+     "path": "ofl/tenorsans/TenorSans-Regular.ttf",
+     "sha256": "350c882fa9f19927ed108371691d393d5dc1c209edde8472cab8aa8013241366"
+    }
+   ]
+  },
+  {
+   "family": "marcellus",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2012, Brian J. Bonislawsky DBA Astigmatic (AOETI) (astigma@astigmatic.com), with Reserved Font Names \"Marcellus\"",
+   "files": [
+    {
+     "path": "ofl/marcellus/Marcellus-Regular.ttf",
+     "sha256": "1cf0cd10b17d35e852729962cc1ffaffed94514895972458345e2df34abb2f81"
+    }
+   ]
+  },
+  {
+   "family": "carroisgothic",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2011 by Ralph du Carrois, with Reserved Font Name 'Carrois'",
+   "files": [
+    {
+     "path": "ofl/carroisgothic/CarroisGothic-Regular.ttf",
+     "sha256": "5fa38885ea9f9ea2d42319d1e88ce9170d67b858da7a67a2740460d15d7fcff8"
+    }
+   ]
+  },
+  {
+   "family": "voltaire",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2024 The Voltaire Project Authors (https://github.com/SorkinType/Voltaire)",
+   "files": [
+    {
+     "path": "ofl/voltaire/Voltaire-Regular.ttf",
+     "sha256": "f46e955318c841722e8b7c9dfff1c9bccfe4c94ab69c00d7ea68c6f81d2e615e"
+    }
+   ]
+  },
+  {
+   "family": "economica",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2012, Vicente Lamonaca (produccion.taller@gmail.com www.tipografia-montevideo.info www.tipotype.com),",
+   "files": [
+    {
+     "path": "ofl/economica/Economica-Bold.ttf",
+     "sha256": "b65bd51b7be6bd0df20bf9a652c96afb0ecd7cc1863bd2c3ee8f00e2e29304f4"
+    },
+    {
+     "path": "ofl/economica/Economica-Regular.ttf",
+     "sha256": "7d5e3599ef99560f6ecafd0fe41753484ee86f215a7f6c5033c6c07d65b5d7b4"
+    }
+   ]
+  },
+  {
+   "family": "ropasans",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2013 The Ropa Sans Project Authors (nikoltchev@lettersoup.de), with Reserved Font Name \"Ropa Sans\".",
+   "files": [
+    {
+     "path": "ofl/ropasans/RopaSans-Regular.ttf",
+     "sha256": "4a0bc3429f672cab4f9ad5e58047d9e7ccb6ad16db155ab92c56d1aefcdda8f1"
+    }
+   ]
+  },
+  {
+   "family": "armata",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2011 by Sorkin Type Co (www.sorkintype.com),",
+   "files": [
+    {
+     "path": "ofl/armata/Armata-Regular.ttf",
+     "sha256": "ee4a6a0410bafc1d0b46bd4551e5360d4ef7603eea1a9c783d46e9569a936905"
+    }
+   ]
+  },
+  {
+   "family": "ruda",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2019 The Ruda Project Authors (https://github.com/marmonsalve/Ruda-new)",
+   "files": [
+    {
+     "path": "ofl/ruda/Ruda[wght].ttf",
+     "sha256": "acc6e412c74545f934bed8564f8650f113d46d220f0f3a94484e6a6558cb40f0"
+    }
+   ]
+  },
+  {
+   "family": "nobile",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2010-2012, Vernon Adams (vern@newtypography.co.uk), with Reserved Font Name Nobile.",
+   "files": [
+    {
+     "path": "ofl/nobile/Nobile-Bold.ttf",
+     "sha256": "d7c865eebef07f288fa2788528023537cb6a155fc89af352cb0b1441f7447558"
+    },
+    {
+     "path": "ofl/nobile/Nobile-Medium.ttf",
+     "sha256": "0926ef055e7637dd23eeb1717a45b6eef4e5c5c1bd99a9516d2770e587ae4524"
+    },
+    {
+     "path": "ofl/nobile/Nobile-Regular.ttf",
+     "sha256": "fc2eab24ea3dbe7f5d80324fa5c5d3ea5098175755c3218e3d54cec4355987f2"
+    }
+   ]
+  },
+  {
+   "family": "allerta",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2010, Matt McInerney (matt@pixelspread.com),",
+   "files": [
+    {
+     "path": "ofl/allerta/Allerta-Regular.ttf",
+     "sha256": "9c7a63f78f944353b422abbb641c479503f5292a39d1ea932dc4186fd82b974f"
+    }
+   ]
+  },
+  {
+   "family": "metrophobic",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2011 The Metrophobic Project Authors (https://github.com/googlefonts/MetrophobicFont), with Reserved Font Name 'Metrophobic'.",
+   "files": [
+    {
+     "path": "ofl/metrophobic/Metrophobic-Regular.ttf",
+     "sha256": "34e4ac3257307c28e6dd14f5d77bb296211f0ddd217607228a5375416ed8ac58"
+    }
+   ]
+  },
+  {
+   "family": "puritan",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 1999-2010 Ben Weiner (ben@readingtype.org.uk),",
+   "files": [
+    {
+     "path": "ofl/puritan/Puritan-Bold.ttf",
+     "sha256": "64e6d13582c1bc2dcab45f2f7be46362a11d108da84b4480e0339ef9c93486d1"
+    },
+    {
+     "path": "ofl/puritan/Puritan-Regular.ttf",
+     "sha256": "c1bb23393a4b47cee290d4b371dc2ad812e2c806767bad7d2dd2f08c6d9f75ed"
+    }
+   ]
+  },
+  {
+   "family": "mali",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2018 The Mali Project Authors (https://github.com/cadsondemak/Mali)",
+   "files": [
+    {
+     "path": "ofl/mali/Mali-Bold.ttf",
+     "sha256": "3e2f421036c3f91eb5ef34650a5cd2116c737a542147769437a9856a455d4462"
+    },
+    {
+     "path": "ofl/mali/Mali-Light.ttf",
+     "sha256": "0cd365c361b4a394583746ae222b136ca627b344a35cf84c6a65c2cf4ba7a97c"
+    },
+    {
+     "path": "ofl/mali/Mali-Regular.ttf",
+     "sha256": "e3212f0f9be130743d32a4f174b7d79628daa5db0d72ca4c63c799ae465597bb"
+    }
+   ]
+  },
+  {
+   "family": "sriracha",
+   "split": "train",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2015, Cadson Demak (info@cadsondemak.com), Copyright (c) 2014, Pablo Impallari (www.impallari.com|impallari@gmail.com)",
+   "files": [
+    {
+     "path": "ofl/sriracha/Sriracha-Regular.ttf",
+     "sha256": "c3128c30cb21e8724b792586c87059d1b5eceae10d9957ba2ab26c80bbed3669"
+    }
+   ]
+  },
+  {
+   "family": "worksans",
+   "split": "val",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2019 The Work Sans Project Authors (https://github.com/weiweihuanghuang/Work-Sans)",
+   "files": [
+    {
+     "path": "ofl/worksans/WorkSans[wght].ttf",
+     "sha256": "f50f61f2ba738e239442d40bf1069adb195c224b6a5a73a581fc2f3ed62a9f63"
+    }
+   ]
+  },
+  {
+   "family": "sourceserif4",
+   "split": "val",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2014 The Source Serif 4 Project Authors (https://github.com/adobe-fonts/source-serif)",
+   "files": [
+    {
+     "path": "ofl/sourceserif4/SourceSerif4[opsz,wght].ttf",
+     "sha256": "97b2d4da6e3cb494b5a1e66ae176914d852ccabef49e0c02c0df25f3e39aca0b"
+    }
+   ]
+  },
+  {
+   "family": "mulish",
+   "split": "val",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2016 The Mulish Project Authors (https://github.com/googlefonts/mulish)",
+   "files": [
+    {
+     "path": "ofl/mulish/Mulish[wght].ttf",
+     "sha256": "00f1105796291a2fdda117a0fc7f25d8e68f8010cdbb34a411f60b3bd57717ac"
+    }
+   ]
+  },
+  {
+   "family": "crimsontext",
+   "split": "val",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2010 The Crimson Text Project Authors (https://github.com/googlefonts/Crimson)",
+   "files": [
+    {
+     "path": "ofl/crimsontext/CrimsonText-Bold.ttf",
+     "sha256": "a3a0765fc5e8d0b49b540a23aefe0184887dd79f06a0bdf4db7035cea6befa93"
+    },
+    {
+     "path": "ofl/crimsontext/CrimsonText-Regular.ttf",
+     "sha256": "48e6c5d5ad1d01599d374ecb817e15890d1feb3b8a3a88e527d44c90389e1f06"
+    },
+    {
+     "path": "ofl/crimsontext/CrimsonText-SemiBold.ttf",
+     "sha256": "802e84000740fec2a9fbe0ae09b6b6811bd86a78a0173b15d44450a1530e9410"
+    }
+   ]
+  },
+  {
+   "family": "crimsonpro",
+   "split": "val",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2018 The Crimson Pro Project Authors (https://github.com/Fonthausen/CrimsonPro)",
+   "files": [
+    {
+     "path": "ofl/crimsonpro/CrimsonPro[wght].ttf",
+     "sha256": "16aa9fb7300a93637da51fac03a071b2ff08b6bbf65f99c794c25f040b58af6a"
+    }
+   ]
+  },
+  {
+   "family": "hind",
+   "split": "val",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2014, Indian Type Foundry (info@indiantypefoundry.com).",
+   "files": [
+    {
+     "path": "ofl/hind/Hind-Bold.ttf",
+     "sha256": "330c54396bc27628c32e69b88654e41065722182c6f33b936a2a46d72c9d6774"
+    },
+    {
+     "path": "ofl/hind/Hind-Light.ttf",
+     "sha256": "c31b8b6073b14f89187586fb1fa38710d8adae3429ef41e1a398dacbfe839e51"
+    },
+    {
+     "path": "ofl/hind/Hind-Regular.ttf",
+     "sha256": "01de158022f53077b52303e46de3b0ab5fb245222a7ffe25a2a57fdd9e969162"
+    }
+   ]
+  },
+  {
+   "family": "saira",
+   "split": "val",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The Saira Project Authors (https://github.com/Omnibus-Type/Saira)",
+   "files": [
+    {
+     "path": "ofl/saira/Saira[wdth,wght].ttf",
+     "sha256": "9d050fc5a01c85f74c4257c207d50b55d1e40c37308c642f974a2c5003231dde"
+    }
+   ]
+  },
+  {
+   "family": "sairacondensed",
+   "split": "val",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2016 The Saira Project Authors (omnibus.type@gmail.com), with reserved font name \"Saira\".",
+   "files": [
+    {
+     "path": "ofl/sairacondensed/SairaCondensed-Bold.ttf",
+     "sha256": "560297e4bccfb8c6e643095e716b5ea2ea9d7289801ddd79ab901698ffb0dee6"
+    },
+    {
+     "path": "ofl/sairacondensed/SairaCondensed-Light.ttf",
+     "sha256": "1685e52befb3fcc694335352443f417a51a2d90537775b1a735391638e62736a"
+    },
+    {
+     "path": "ofl/sairacondensed/SairaCondensed-Regular.ttf",
+     "sha256": "8f26edd9f227794818b66f936037dc35bd22674b287087d5d19a93d554d9a6f6"
+    }
+   ]
+  },
+  {
+   "family": "atkinsonhyperlegible",
+   "split": "val",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 Braille Institute of America, Inc.",
+   "files": [
+    {
+     "path": "ofl/atkinsonhyperlegible/AtkinsonHyperlegible-Bold.ttf",
+     "sha256": "5a3b0c8cc8ca545155150b4512a1fa248298df121c50d6557e651e61fbdab92f"
+    },
+    {
+     "path": "ofl/atkinsonhyperlegible/AtkinsonHyperlegible-Regular.ttf",
+     "sha256": "7fb917c89019896d0b52ee84b7cbb3304c18cb90b19a62f5e32712bd23e97669"
+    }
+   ]
+  },
+  {
+   "family": "atkinsonhyperlegiblenext",
+   "split": "val",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next)",
+   "files": [
+    {
+     "path": "ofl/atkinsonhyperlegiblenext/AtkinsonHyperlegibleNext[wght].ttf",
+     "sha256": "5a455d1cfa099b601ab70751bb9673e8fe1854dc4500c80e1a220d0d75e31745"
+    }
+   ]
+  },
+  {
+   "family": "overpass",
+   "split": "val",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2021 The Overpass Project Authors (https://github.com/RedHatOfficial/Overpass)",
+   "files": [
+    {
+     "path": "ofl/overpass/Overpass[wght].ttf",
+     "sha256": "970717df17a7f9911dee45f60695d05bfa9d745fa0a11fc5c348371fa21f0073"
+    }
+   ]
+  },
+  {
+   "family": "overpassmono",
+   "split": "val",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2021 The Overpass Project Authors (https://github.com/RedHatOfficial/Overpass)",
+   "files": [
+    {
+     "path": "ofl/overpassmono/OverpassMono[wght].ttf",
+     "sha256": "49f230e10251608f0ae1a2ce46be768d7b9ddcbe5cdca2e9f6b762fcbce1ae4f"
+    }
+   ]
+  },
+  {
+   "family": "dosis",
+   "split": "val",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2011 The Dosis Project Authors (https://github.com/googlefonts/dosis-vf)",
+   "files": [
+    {
+     "path": "ofl/dosis/Dosis[wght].ttf",
+     "sha256": "b2238eef0b3464904fed097ef274c704bc63d21407369b7d7a5be7b0821a0e82"
+    }
+   ]
+  },
+  {
+   "family": "librebodoni",
+   "split": "val",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2012 The Libre Bodoni Project Authors (https://github.com/googlefonts/Libre-Bodoni/)",
+   "files": [
+    {
+     "path": "ofl/librebodoni/LibreBodoni[wght].ttf",
+     "sha256": "0d543665bd869819ffd7d46608804e245497ba835960832d44be89e561b0c717"
+    }
+   ]
+  },
+  {
+   "family": "questrial",
+   "split": "val",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2011 The Questrial Project Authors (https://github.com/googlefonts/questrial)",
+   "files": [
+    {
+     "path": "ofl/questrial/Questrial-Regular.ttf",
+     "sha256": "0ee7f2debabb13773fd38468b31820e11fca202a8f98c4d80b6ffcb796899b6f"
+    }
+   ]
+  },
+  {
+   "family": "cabin",
+   "split": "val",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2018 The Cabin Project Authors (https://github.com/impallari/Cabin.git)",
+   "files": [
+    {
+     "path": "ofl/cabin/Cabin[wdth,wght].ttf",
+     "sha256": "a16576e6cec01cf994c46838ed1c17ffdb62cf6da8430edfbcb011f57dd62457"
+    }
+   ]
+  },
+  {
+   "family": "rokkitt",
+   "split": "val",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2016 The Rokkit Project Authors (https://github.com/googlefonts/RokkittFont)",
+   "files": [
+    {
+     "path": "ofl/rokkitt/Rokkitt[wght].ttf",
+     "sha256": "737b2881d2e98f85424b473ab049da3216289a1f84266becb972c87664de2b40"
+    }
+   ]
+  },
+  {
+   "family": "notosansmono",
+   "split": "val",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)",
+   "files": [
+    {
+     "path": "ofl/notosansmono/NotoSansMono[wdth,wght].ttf",
+     "sha256": "2cb2adb378a8f574213e23df697050b83c54c27df465a2015552740b2769a081"
+    }
+   ]
+  },
+  {
+   "family": "albertsans",
+   "split": "val",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2021 The Albert Sans Project Authors (https://github.com/usted/Albert-Sans)",
+   "files": [
+    {
+     "path": "ofl/albertsans/AlbertSans[wght].ttf",
+     "sha256": "8fe5d4cf5822d7096d4d17ad781c90f97c745ac13a22be619db74966fba45fda"
+    }
+   ]
+  },
+  {
+   "family": "quicksand",
+   "split": "val",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2011 The Quicksand Project Authors (https://github.com/andrew-paglinawan/QuicksandFamily), with Reserved Font Name “Quicksand”.",
+   "files": [
+    {
+     "path": "ofl/quicksand/Quicksand[wght].ttf",
+     "sha256": "39c9b64223561f56aaff6062a6f04063c4fc86809ad6768722c06614d977e1cc"
+    }
+   ]
+  },
+  {
+   "family": "opensans",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The Open Sans Project Authors (https://github.com/googlefonts/opensans)",
+   "files": [
+    {
+     "path": "ofl/opensans/OpenSans[wdth,wght].ttf",
+     "sha256": "36643644f318a812aab2d2ed3bb98f8cf0872527f835fe9398d95fe6b9adb878"
+    }
+   ]
+  },
+  {
+   "family": "notosans",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)",
+   "files": [
+    {
+     "path": "ofl/notosans/NotoSans[wdth,wght].ttf",
+     "sha256": "bfb7bb691513f12e734dc346c03a03f784912432d7e3fa8e56efcf906fe86b3d"
+    }
+   ]
+  },
+  {
+   "family": "lato",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2010-2014 by tyPoland Lukasz Dziedzic (team@latofonts.com) with Reserved Font Name \"Lato\"",
+   "files": [
+    {
+     "path": "ofl/lato/Lato-Bold.ttf",
+     "sha256": "8a0aace75d33794eece4b28187bfc1df0bbd2888b5d8a56e01788c8d65d16be1"
+    },
+    {
+     "path": "ofl/lato/Lato-Light.ttf",
+     "sha256": "cf2a774503baf418d584f49967bd160e1e03f087c13b25602f28024ec7788f08"
+    },
+    {
+     "path": "ofl/lato/Lato-Regular.ttf",
+     "sha256": "d636e4683231f931eda222d588e944d082bfd3bdba02f928bee461c0f185b251"
+    }
+   ]
+  },
+  {
+   "family": "carlito",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2013 The Carlito Project Authors (https://github.com/googlefonts/carlito), with Reserved Font Name \"Carlito\"",
+   "files": [
+    {
+     "path": "ofl/carlito/Carlito-Bold.ttf",
+     "sha256": "bb5d20f79b82599ec72983597437373a80f2d2085fa91fc144fd74e876a594db"
+    },
+    {
+     "path": "ofl/carlito/Carlito-Regular.ttf",
+     "sha256": "f6418f708baede9789daef5d458c0f53d2a888af9820e8062934e504fedc6595"
+    }
+   ]
+  },
+  {
+   "family": "sourcesans3",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2010-2020 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries.",
+   "files": [
+    {
+     "path": "ofl/sourcesans3/SourceSans3[wght].ttf",
+     "sha256": "042fe2cc0b933e328410d7acbd0aa6a1873dca5aef81875f4bc214b08825c7b9"
+    }
+   ]
+  },
+  {
+   "family": "assistant",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The Assistant Project Authors (https://github.com/hafontia/Assistant).",
+   "files": [
+    {
+     "path": "ofl/assistant/Assistant[wght].ttf",
+     "sha256": "1c3b393884f8fb133a1b17f41d26178adae1050a4f86d7a429d1b5658c314fa3"
+    }
+   ]
+  },
+  {
+   "family": "mada",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2015-2022 The Mada Project Authors (https://github.com/aliftype/mada), with Reserved Font Name \"Source\".",
+   "files": [
+    {
+     "path": "ofl/mada/Mada[wght].ttf",
+     "sha256": "bf4d193ee78cea2fd8bdc9e64e5cb7e8a19ff76ab74f97a9a4a0e80f8f4cefde"
+    }
+   ]
+  },
+  {
+   "family": "librefranklin",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The Libre Franklin Project Authors (https://github.com/googlefonts/Libre-Franklin)",
+   "files": [
+    {
+     "path": "ofl/librefranklin/LibreFranklin[wght].ttf",
+     "sha256": "2329f394b10ed1c71107df20fddc11e2bb1b68c1ecbb385f975b36fd64a971f8"
+    }
+   ]
+  },
+  {
+   "family": "publicsans",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2015 The Public Sans Project Authors (https://github.com/uswds/public-sans)",
+   "files": [
+    {
+     "path": "ofl/publicsans/PublicSans[wght].ttf",
+     "sha256": "d75a7dc1a27eb9e336d5b33f55489d2ecb5621bf694d5c43b2415bce2ca830a8"
+    }
+   ]
+  },
+  {
+   "family": "gelasio",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2022 The Gelasio Project Authors (https://github.com/SorkinType/Gelasio)",
+   "files": [
+    {
+     "path": "ofl/gelasio/Gelasio[wght].ttf",
+     "sha256": "4daecea457258c9ebeb8bc99ed3fd24353618bfad3ea4b93fa0b5d0468fc04e4"
+    }
+   ]
+  },
+  {
+   "family": "merriweather",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The Merriweather Project Authors (https://github.com/EbenSorkin/Merriweather4) with Reserved Font Name \"Merriweather\".",
+   "files": [
+    {
+     "path": "ofl/merriweather/Merriweather[opsz,wdth,wght].ttf",
+     "sha256": "d0ed0e359e396af7ad05e73dffd11a3a4c326ea0d0283c56bd9361cb2cc86a96"
+    }
+   ]
+  },
+  {
+   "family": "nunito",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)",
+   "files": [
+    {
+     "path": "ofl/nunito/Nunito[wght].ttf",
+     "sha256": "bb55a5ca5c2042335b3991af27c4d0705d0ef41cac6164ac737fd8f2a1e85207"
+    }
+   ]
+  },
+  {
+   "family": "nunitosans",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2016 The Nunito Sans Project Authors (https://github.com/Fonthausen/NunitoSans)",
+   "files": [
+    {
+     "path": "ofl/nunitosans/NunitoSans[YTLC,opsz,wdth,wght].ttf",
+     "sha256": "f934d7142fb4784bf828da485b7dcbd90c0c80d514e9d49a5da0ed3a1ae2491d"
+    }
+   ]
+  },
+  {
+   "family": "ptsans",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "﻿Copyright (c) 2010, ParaType Ltd. (http://www.paratype.com/public),",
+   "files": [
+    {
+     "path": "ofl/ptsans/PT_Sans-Web-Bold.ttf",
+     "sha256": "3128bd5ecf01816e59a23d54c57a7a6b14615b07db53ff277c77376010265b05"
+    },
+    {
+     "path": "ofl/ptsans/PT_Sans-Web-Regular.ttf",
+     "sha256": "9cc831490532009bae2b3ce0d39c62adfc889060beb421593bfd9d2396d0f10a"
+    }
+   ]
+  },
+  {
+   "family": "ptsansnarrow",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "﻿Copyright (c) 2010, ParaType Ltd. (http://www.paratype.com/public),",
+   "files": [
+    {
+     "path": "ofl/ptsansnarrow/PT_Sans-Narrow-Web-Bold.ttf",
+     "sha256": "e69d83bcf5bd647892b4e2b22f5098dabd55c989413513197722fc156fb9f00e"
+    },
+    {
+     "path": "ofl/ptsansnarrow/PT_Sans-Narrow-Web-Regular.ttf",
+     "sha256": "4102edda03059163771869d258df54ac8563c408fa6e9ef75b2ddc85eabea6f4"
+    }
+   ]
+  },
+  {
+   "family": "ptsanscaption",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "﻿Copyright (c) 2010, ParaType Ltd. (http://www.paratype.com/public),",
+   "files": [
+    {
+     "path": "ofl/ptsanscaption/PT_Sans-Caption-Web-Bold.ttf",
+     "sha256": "f49309c204cc6282831b545d68fb8c58c5e9889e93dd2fc45fc5fbdde1648bd5"
+    },
+    {
+     "path": "ofl/ptsanscaption/PT_Sans-Caption-Web-Regular.ttf",
+     "sha256": "91d763dd9e8284938be814b76919b0bd97510ec342434e7ec7a56f9fc58b36c4"
+    }
+   ]
+  },
+  {
+   "family": "ptserif",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2010, ParaType Ltd. (http://www.paratype.com/public),",
+   "files": [
+    {
+     "path": "ofl/ptserif/PT_Serif-Web-Bold.ttf",
+     "sha256": "038ba7336bd7ea14f12ad155bed51a4345cac5153275d521dec3ba04021c526e"
+    },
+    {
+     "path": "ofl/ptserif/PT_Serif-Web-Regular.ttf",
+     "sha256": "a4951fade06ff8f09b7673aa81ffb65a8cd409e24d3289a6dc670bc4dda2557a"
+    }
+   ]
+  },
+  {
+   "family": "ptmono",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "﻿Copyright (c) 2011, ParaType Ltd. (http://www.paratype.com/public),",
+   "files": [
+    {
+     "path": "ofl/ptmono/PTM55FT.ttf",
+     "sha256": "cbe732b3b8fd211fd986ebdfc9b870ddeca4faab0bb5425fc509b37f9b4ac804"
+    }
+   ]
+  },
+  {
+   "family": "ibmplexsans",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright © 2017 IBM Corp. with Reserved Font Name \"Plex\"",
+   "files": [
+    {
+     "path": "ofl/ibmplexsans/IBMPlexSans[wdth,wght].ttf",
+     "sha256": "3b031aa4216174205bd8471f88a49b91f093169e9e87bd5262242bc5967fe2e3"
+    }
+   ]
+  },
+  {
+   "family": "ibmplexsanscondensed",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright © 2017 IBM Corp. with Reserved Font Name \"Plex\"",
+   "files": [
+    {
+     "path": "ofl/ibmplexsanscondensed/IBMPlexSansCondensed-Bold.ttf",
+     "sha256": "b65492d86cdd5cd9d43d2671b55d5d36fec36859fc8b08bc6aba78e441d6c849"
+    },
+    {
+     "path": "ofl/ibmplexsanscondensed/IBMPlexSansCondensed-Light.ttf",
+     "sha256": "3836ed1e1f5c870ddf9fd6a0ed7d74a4385a2ca194fa68782c6a10e609379cc8"
+    },
+    {
+     "path": "ofl/ibmplexsanscondensed/IBMPlexSansCondensed-Regular.ttf",
+     "sha256": "e7437c072eef2ef592ae6f2beb0000446287385907abb57ac1cf07bcbaa2aa33"
+    }
+   ]
+  },
+  {
+   "family": "ibmplexserif",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright © 2017 IBM Corp. with Reserved Font Name \"Plex\"",
+   "files": [
+    {
+     "path": "ofl/ibmplexserif/IBMPlexSerif-Bold.ttf",
+     "sha256": "534c02c295999dd86e770457ece1d43db0de9256dd98bf741426f63ae904209e"
+    },
+    {
+     "path": "ofl/ibmplexserif/IBMPlexSerif-Light.ttf",
+     "sha256": "698bad1d5e52004cb1d504249bd704cf0aed03740d7ef22d7a533db2bc020f69"
+    },
+    {
+     "path": "ofl/ibmplexserif/IBMPlexSerif-Regular.ttf",
+     "sha256": "e882efa9c41949a528ac2369079ec5ef050c1c996bbd0bacce3c3326d44cf80d"
+    }
+   ]
+  },
+  {
+   "family": "ibmplexmono",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright © 2017 IBM Corp. with Reserved Font Name \"Plex\"",
+   "files": [
+    {
+     "path": "ofl/ibmplexmono/IBMPlexMono-Bold.ttf",
+     "sha256": "ac27abd6450a64dd94467580a02fe6235156d5b92f2926ebbc8e7489df64e0be"
+    },
+    {
+     "path": "ofl/ibmplexmono/IBMPlexMono-Light.ttf",
+     "sha256": "780bcf65509d72a35ec114b57bcbe220dc6b77d8ea2e9b25e294be3c570c5025"
+    },
+    {
+     "path": "ofl/ibmplexmono/IBMPlexMono-Regular.ttf",
+     "sha256": "6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46"
+    }
+   ]
+  },
+  {
+   "family": "rubik",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)",
+   "files": [
+    {
+     "path": "ofl/rubik/Rubik[wght].ttf",
+     "sha256": "1b3a7437ba2af80e465e773ed60c5036d1ba6ace492d89046dbcf18fb31e4e88"
+    }
+   ]
+  },
+  {
+   "family": "karla",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2019 The Karla Project Authors (https://github.com/googlefonts/karla)",
+   "files": [
+    {
+     "path": "ofl/karla/Karla[wght].ttf",
+     "sha256": "ed3ca4cd9bdd899c543927c30bf5ff50706b24b3f2b7328e64b25f7d2a9d23dc"
+    }
+   ]
+  },
+  {
+   "family": "manrope",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)",
+   "files": [
+    {
+     "path": "ofl/manrope/Manrope[wght].ttf",
+     "sha256": "3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6"
+    }
+   ]
+  },
+  {
+   "family": "barlow",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)",
+   "files": [
+    {
+     "path": "ofl/barlow/Barlow-Bold.ttf",
+     "sha256": "84e6a4d61e7c3e21f3c50ea6a4f7e5303a3467864c038be6ea3759bab8d547f9"
+    },
+    {
+     "path": "ofl/barlow/Barlow-Light.ttf",
+     "sha256": "20b1375c0c6606701867bf34c7cc97f44087850567a36587d25abb9510b183cc"
+    },
+    {
+     "path": "ofl/barlow/Barlow-Regular.ttf",
+     "sha256": "95aa02c7c43096e0dd44d787ba6216864a67157e402adab59b35572e0c1577ea"
+    }
+   ]
+  },
+  {
+   "family": "barlowcondensed",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)",
+   "files": [
+    {
+     "path": "ofl/barlowcondensed/BarlowCondensed-Bold.ttf",
+     "sha256": "e476562ec9c1e16cf16475895b511f08c804f438cc9a9f80a44ea50a0eeb5b65"
+    },
+    {
+     "path": "ofl/barlowcondensed/BarlowCondensed-Light.ttf",
+     "sha256": "2c37e1e6b5feb71d38a42e6180d2e2f4ca1aad22cfecbd017430f3863deba67d"
+    },
+    {
+     "path": "ofl/barlowcondensed/BarlowCondensed-Regular.ttf",
+     "sha256": "583cec5da3b84bc4dc7c9c72e2a565c94d34e431518b19d7e250b7830ad5f996"
+    }
+   ]
+  },
+  {
+   "family": "barlowsemicondensed",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)",
+   "files": [
+    {
+     "path": "ofl/barlowsemicondensed/BarlowSemiCondensed-Bold.ttf",
+     "sha256": "5bd6757e459a110da81b44532f0f43058e2dab2401688abca84f2fdbde193cbb"
+    },
+    {
+     "path": "ofl/barlowsemicondensed/BarlowSemiCondensed-Light.ttf",
+     "sha256": "cc4a1ad3d68ec017a79b098228e76c722ed92e5e791978467c76437186f22a03"
+    },
+    {
+     "path": "ofl/barlowsemicondensed/BarlowSemiCondensed-Regular.ttf",
+     "sha256": "e8c7242f612b13d026e18a94b63b0fd079e91a3faf009d1b6981dbb5f16d1153"
+    }
+   ]
+  },
+  {
+   "family": "courierprime",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2015 The Courier Prime Project Authors (https://github.com/quoteunquoteapps/CourierPrime).",
+   "files": [
+    {
+     "path": "ofl/courierprime/CourierPrime-Bold.ttf",
+     "sha256": "ff1f38786c849d1c41fa8e447960abdb2bd75fdfb0cfcdeb524fad65a5af3638"
+    },
+    {
+     "path": "ofl/courierprime/CourierPrime-Regular.ttf",
+     "sha256": "72f793376f8e2841656bf21d77a5de010f2929bd6956a22ee848ad0c7eb978af"
+    }
+   ]
+  },
+  {
+   "family": "zillaslab",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2017, The Mozilla Foundation",
+   "files": [
+    {
+     "path": "ofl/zillaslab/ZillaSlab-Bold.ttf",
+     "sha256": "4ec3a04a4eef37074b42ef542e4d874e13646668cfe65256e0bf100441cf8719"
+    },
+    {
+     "path": "ofl/zillaslab/ZillaSlab-Light.ttf",
+     "sha256": "4057bfe68f1fb5f880bd68d0b2b5c17035283d21911e6f56ecc14772506e7594"
+    },
+    {
+     "path": "ofl/zillaslab/ZillaSlab-Regular.ttf",
+     "sha256": "41a4626844da9216b031308d4423045c765fe4231d99862d85d7d74509d37703"
+    }
+   ]
+  },
+  {
+   "family": "ebgaramond",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2017 The EB Garamond Project Authors (https://github.com/octaviopardo/EBGaramond12)",
+   "files": [
+    {
+     "path": "ofl/ebgaramond/EBGaramond[wght].ttf",
+     "sha256": "ef9512f92f6d579e5dc75af59a5a4b1b8b47d2eda89e00b954d44520e5369027"
+    }
+   ]
+  },
+  {
+   "family": "asap",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2018 The Asap Project Authors (https://github.com/Omnibus-Type/Asap)",
+   "files": [
+    {
+     "path": "ofl/asap/Asap[wdth,wght].ttf",
+     "sha256": "7bf29bcab72f7d00de600e964a3fc206620050d8448ddd976822378d0fe18028"
+    }
+   ]
+  },
+  {
+   "family": "signika",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2018 The Signika Project Authors (https://github.com/googlefonts/Signika).",
+   "files": [
+    {
+     "path": "ofl/signika/Signika[GRAD,wght].ttf",
+     "sha256": "fae0180ef82a6169d169854595377e1dfa3ab657c96995be8cbf128ffaf07820"
+    }
+   ]
+  },
+  {
+   "family": "signikanegative",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2018 The Signika Project Authors (https://github.com/googlefonts/Signika).",
+   "files": [
+    {
+     "path": "ofl/signikanegative/SignikaNegative[wght].ttf",
+     "sha256": "2d111b1f760fdf84739371f11c88d47d47f642ad643039d3e639466606a5cdec"
+    }
+   ]
+  },
+  {
+   "family": "josefinsans",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2010 The Josefin Sans Project Authors (https://github.com/ThomasJockin/JosefinSansFont-master), with Reserved Font Name \"Josefin Sans\".",
+   "files": [
+    {
+     "path": "ofl/josefinsans/JosefinSans[wght].ttf",
+     "sha256": "9255abdb5f393bc51e101abbd07a716a977fd3e15472b1b84b260f426a342bfd"
+    }
+   ]
+  },
+  {
+   "family": "comicneue",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2014 The Comic Neue Project Authors (https://github.com/crozynski/comicneue)",
+   "files": [
+    {
+     "path": "ofl/comicneue/ComicNeue-Bold.ttf",
+     "sha256": "3e7e5fccfd7e0788f317b43312151c1bd5cf058c9697a8d83eac3939050bd61e"
+    },
+    {
+     "path": "ofl/comicneue/ComicNeue-Light.ttf",
+     "sha256": "efb91c06dccc264f07f800c0691d40c94e8cfce6183daade0709268bec178f76"
+    },
+    {
+     "path": "ofl/comicneue/ComicNeue-Regular.ttf",
+     "sha256": "a0ee5a37c8b27c4db0700137d928598b1e23b0089e1546a8961909176b779360"
+    }
+   ]
+  },
+  {
+   "family": "outfit",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts)",
+   "files": [
+    {
+     "path": "ofl/outfit/Outfit[wght].ttf",
+     "sha256": "fc7287273e66929776e2ba54f144fe699080bec29f61bf649d70d871468aeade"
+    }
+   ]
+  },
+  {
+   "family": "domine",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The Domine Project Authors (https://github.com/googlefonts/domine)",
+   "files": [
+    {
+     "path": "ofl/domine/Domine[wght].ttf",
+     "sha256": "c63552cb60c658e90c1da3e83f9e7cf203562c39cdbf5a78ba9df62d8e7a1ed7"
+    }
+   ]
+  },
+  {
+   "family": "figtree",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)",
+   "files": [
+    {
+     "path": "ofl/figtree/Figtree[wght].ttf",
+     "sha256": "26ad3db9b31ff7dde67a91ff515d022d2f495cd506590699cf264f0bfe6fb714"
+    }
+   ]
+  },
+  {
+   "family": "bitter",
+   "split": "test",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2011 The Bitter Project Authors (https://github.com/solmatas/BitterPro)",
+   "files": [
+    {
+     "path": "ofl/bitter/Bitter[wght].ttf",
+     "sha256": "ef2b9a711fb02f1e5823b34da1b7450e0fc76793b7d733a8b41006e24916d4a7"
+    }
+   ]
+  }
+ ]
+}

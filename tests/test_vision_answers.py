@@ -1,0 +1,275 @@
+"""Tests for `scan_and_solve` and `draw_solution`. They need the `vision` extra."""
+
+from __future__ import annotations
+
+import json
+import random
+from collections.abc import Sequence
+from functools import cache
+from pathlib import Path
+
+import pytest
+
+np = pytest.importorskip("numpy")
+pytest.importorskip("cv2")
+Image = pytest.importorskip("PIL.Image")
+
+from snapdoku import cli  # noqa: E402
+from snapdoku.board import Board  # noqa: E402
+from snapdoku.solver import SolveResult, Status, solve  # noqa: E402
+from snapdoku.vision import (  # noqa: E402
+    CellRead,
+    Scan,
+    ScanResult,
+    _repair,
+    draw_solution,
+    scan,
+    scan_and_solve,
+)
+
+DATA = Path(__file__).parent / "data/vision/boards"
+BOARDS = json.loads((DATA / "labels.json").read_text(encoding="utf-8"))
+
+EASY = "530070000600195000098000060800060003400803001700020006060000280000419005000080079"
+# If the 4 in R1C1 is read as an 8, it clashes with the 8 beside it. Changing either of them to a 4
+# gives a puzzle with one solution, so nothing shows which was misread.
+TWO_WAYS = "480003000206000003000900080000508140001200506002000900018470000900300210000000000"
+
+
+def digits(line: str) -> tuple[int, ...]:
+    return tuple(int(character) for character in line)
+
+
+def read_as(digit: int, confidence: float, next_best: Sequence[int] = ()) -> CellRead:
+    """A cell read as `digit`, with `next_best` as the most likely alternatives."""
+    others = [n for n in range(10) if n != digit and n not in next_best]
+    order = [*next_best, *others]
+    share = (1 - confidence) / 45
+    chances = [(n, share * (9 - place)) for place, n in enumerate(order)]
+    return CellRead(digit, confidence, tuple(chances), 0.1)
+
+
+def make_scan(line: str, changes: dict[int, CellRead] | None = None) -> Scan:
+    """A scan that read every digit of the line correctly, apart from the changes."""
+    reads = [read_as(n, 0.999) if n else CellRead(0, 1.0, (), 0.0) for n in digits(line)]
+    for cell, read in (changes or {}).items():
+        reads[cell] = read
+    board = Board(tuple(read.digit for read in reads))
+    return Scan(board, tuple(reads), ((0, 0), (90, 0), (90, 90), (0, 90)))
+
+
+def answer(line: str) -> tuple[Board, ...]:
+    result = solve(Board.parse(line))
+    assert result.status == Status.UNIQUE
+    return result.solutions
+
+
+# Repairs
+
+
+def test_a_correct_read_is_left_alone() -> None:
+    result = _repair.check(make_scan(EASY))
+    assert result.result.solutions == answer(EASY)
+    assert result.corrections == ()
+    assert result.doubtful == ()
+
+
+def test_doubtful_cells_are_listed_with_the_answer() -> None:
+    changes = {0: read_as(5, 0.89), 1: read_as(3, 0.90), 80: read_as(9, 0.4), 2: read_as(0, 0.6)}
+    result = _repair.check(make_scan(EASY, changes))
+    assert result.result.solutions == answer(EASY)
+    assert (result.corrections, result.doubtful) == ((), (0, 2, 80))
+
+
+def test_one_wrong_digit_is_corrected_and_reported() -> None:
+    read = make_scan(EASY, {0: read_as(8, 0.55, [5]), 1: read_as(3, 0.7)})
+    result = _repair.check(read)
+    assert result.result.status == Status.UNIQUE
+    assert result.result.solutions == answer(EASY)
+    assert result.corrections == ((0, 8, 5),)
+    assert result.doubtful == (1,), "the corrected cell is reported once, as corrected"
+    assert result.scan is read, "the scan keeps what was read"
+
+
+def test_a_mark_read_as_a_digit_is_cleared() -> None:
+    result = _repair.check(make_scan(EASY, {2: read_as(7, 0.5, [0, 1, 2])}))
+    assert result.result.solutions == answer(EASY)
+    assert result.corrections == ((2, 7, 0),)
+
+
+def test_two_wrong_digits_are_corrected_and_reported() -> None:
+    changes = {0: read_as(8, 0.55, [5]), 80: read_as(7, 0.6, [1, 9])}
+    result = _repair.check(make_scan(EASY, changes))
+    assert result.result.solutions == answer(EASY)
+    assert result.corrections == ((0, 8, 5), (80, 7, 9))
+
+
+def test_a_missing_digit_is_reported_and_not_guessed() -> None:
+    clue = next(
+        cell
+        for cell, digit in enumerate(digits(TWO_WAYS))
+        if digit and solve(Board.parse(without(TWO_WAYS, cell))).status == Status.MULTIPLE
+    )
+    missed = CellRead(0, 0.7, ((digits(TWO_WAYS)[clue], 0.2),), 0.05)
+    result = _repair.check(make_scan(TWO_WAYS, {clue: missed}))
+    assert result.result.status == Status.MULTIPLE
+    assert (result.corrections, result.doubtful) == ((), (clue,))
+
+
+def without(line: str, cell: int) -> str:
+    return line[:cell] + "0" + line[cell + 1 :]
+
+
+def test_an_ambiguous_repair_is_refused() -> None:
+    changes = {0: read_as(8, 0.6, [4]), 1: read_as(8, 0.6, [4])}
+    result = _repair.check(make_scan(TWO_WAYS, changes))
+    assert result.result.status == Status.INVALID
+    assert result.result.solutions == ()
+    assert (result.corrections, result.doubtful) == ((), (0, 1))
+    # With only one of the two in play, the same misread can be put right.
+    changes[1] = read_as(8, 0.99, [6, 9])
+    assert _repair.check(make_scan(TWO_WAYS, changes)).corrections == ((0, 8, 4),)
+
+
+def test_a_repair_is_refused_when_there_are_too_many_to_try() -> None:
+    boards = []
+
+    def solver(board: Board) -> SolveResult:
+        boards.append(board)
+        unique = len(boards) == 60  # found early among the pairs, but the rest remain untried
+        status = Status.UNIQUE if unique else Status.UNSOLVABLE
+        return SolveResult(status, (board,) if unique else (), 1)
+
+    diagonal = "".join(str(n % 9 + 1) + "0" * 9 for n in range(9))[:81]
+    read = make_scan(diagonal, {n * 10: read_as(n + 1, 0.5) for n in range(9)})
+    result = _repair.check(read, solver)
+    assert len(boards) == 201, "the board as read, then 200 tries"
+    assert result.result.status == Status.UNSOLVABLE
+    assert result.corrections == ()
+
+
+@pytest.mark.parametrize("wrong", [1, 2])
+@pytest.mark.parametrize("known", [True, False], ids=["true digit likely", "true digit unlikely"])
+@pytest.mark.parametrize("tries", [12, pytest.param(200, marks=pytest.mark.slow)])
+def test_no_change_is_silent(wrong: int, known: bool, tries: int) -> None:
+    rng = random.Random(f"{wrong}{known}")
+    corrected = 0
+    for _ in range(tries):
+        clues = [cell for cell, digit in enumerate(digits(TWO_WAYS)) if digit]
+        changes = {}
+        for cell in rng.sample(clues, wrong):
+            true = digits(TWO_WAYS)[cell]
+            read = rng.choice([digit for digit in range(1, 10) if digit != true])
+            others = [digit for digit in range(1, 10) if digit not in (read, true)]
+            likely = [true] if known else rng.sample(others, 2)
+            changes[cell] = read_as(read, rng.uniform(0.3, 0.99), likely)
+        read_scan = make_scan(TWO_WAYS, changes)
+        result = _repair.check(read_scan)
+        # Applying the corrections to what was read must account for the whole result.
+        board = list(read_scan.board.cells)
+        for cell, before, after in result.corrections:
+            assert board[cell] == before != after
+            board[cell] = after
+        assert result.result == solve(Board(tuple(board)))
+        assert len(result.corrections) <= 2
+        corrected += result.result.solutions == answer(TWO_WAYS) and bool(result.corrections)
+    assert not known or corrected >= tries / 2
+
+
+# Whole images
+
+
+@cache
+def solved(name: str) -> tuple[Image.Image, ScanResult]:
+    with Image.open(DATA / name) as image:
+        image.load()
+    return image, scan_and_solve(image)
+
+
+@pytest.mark.parametrize("name", BOARDS)
+def test_the_answer_is_drawn_where_the_blanks_were(name: str) -> None:
+    image, result = solved(name)
+    truth = answer(BOARDS[name]["cells"])
+    assert result.result.solutions == truth
+    assert result.corrections == ()
+
+    before = image.tobytes()
+    drawn = draw_solution(image, result)
+    assert image.tobytes() == before
+    assert drawn.size == image.size
+
+    changed = np.abs(np.subtract(drawn.convert("RGB"), image.convert("RGB"), dtype=int)).max(axis=2)
+    for cell, digit in enumerate(digits(BOARDS[name]["cells"])):
+        middle = changed[cell_window(BOARDS[name]["corners"], cell)]
+        assert (middle.max() == 0) if digit else ((middle > 60).mean() > 0.03), cell
+    # The reader has never seen the font used, so if it can read the answer, so can a person.
+    # Cells with pencil marks under the answer are not a fair test.
+    if name != "pencil.png":
+        reread = scan(drawn).board.cells
+        assert sum(a != b for a, b in zip(reread, truth[0].cells, strict=True)) <= 1
+
+
+def cell_window(corners: Sequence[Sequence[float]], cell: int) -> tuple[slice, slice]:
+    """Return the middle of a cell. Curved grids are close enough to flat for this."""
+    top_left, top_right, bottom_right, bottom_left = np.array(corners)
+    u, v = (cell % 9 + 0.5) / 9, (cell // 9 + 0.5) / 9
+    x, y = (top_left * (1 - u) + top_right * u) * (1 - v) + (
+        bottom_left * (1 - u) + bottom_right * u
+    ) * v
+    reach = np.linalg.norm(top_right - top_left) / 9 * 0.3
+    return (
+        slice(int(y - reach), int(y + reach) + 1),
+        slice(int(x - reach), int(x + reach) + 1),
+    )
+
+
+def test_corrected_cells_are_not_drawn_over() -> None:
+    image, result = solved("light.png")
+    cells = result.scan.board.cells
+    cell = next(n for n, digit in enumerate(cells) if digit)
+    misread = [*cells]
+    misread[cell] = cells[cell] % 9 + 1
+    pretend = Scan(Board(tuple(misread)), result.scan.reads, result.scan.corners)
+    corrected = ScanResult(pretend, result.result, ((cell, misread[cell], cells[cell]),), ())
+    assert draw_solution(image, corrected).tobytes() == draw_solution(image, result).tobytes()
+
+
+@pytest.mark.parametrize("mode", ["RGBA", "L", "P", "LA", "CMYK"])
+def test_draws_in_colour_on_any_kind_of_image(mode: str) -> None:
+    image, result = solved("light.png")
+    drawn = draw_solution(image.convert("L" if mode == "LA" else mode).convert(mode), result)
+    assert drawn.mode == ("RGBA" if mode in ("RGBA", "LA") else "RGB")
+    pixels = np.asarray(drawn.convert("RGB")).astype(int)
+    assert (pixels[:, :, 2] - pixels[:, :, 0] > 100).sum() > 500, "the answer is blue"
+
+
+def test_drawing_turns_a_sideways_photo_upright() -> None:
+    image, result = solved("curved.jpg")
+    sideways = image.transpose(Image.Transpose.ROTATE_90)
+    sideways.getexif()[0x0112] = 6  # "rotate 90 degrees clockwise to show"
+    drawn = draw_solution(sideways, scan_and_solve(sideways))
+    assert drawn.size == image.size
+    assert drawn.tobytes() == draw_solution(image, result).tobytes()
+
+
+def test_drawing_needs_a_single_answer() -> None:
+    read = make_scan("0" * 81)
+    with pytest.raises(ValueError, match="no single answer"):
+        draw_solution(Image.new("RGB", (100, 100)), _repair.check(read))
+
+
+# The command line
+
+
+def test_the_solve_command_reads_and_draws(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    output = tmp_path / "answer.png"
+    name = "perspective.jpg"
+    assert cli.main(["solve", str(DATA / name), "--json", "-o", str(output)]) == 0
+    shown = json.loads(capsys.readouterr().out)
+    assert shown["read"] == shown["puzzle"] == BOARDS[name]["cells"]
+    assert shown["solution"] == answer(BOARDS[name]["cells"])[0].to_line()
+    assert shown["corrections"] == []
+    with Image.open(output) as drawn, Image.open(DATA / name) as image:
+        assert drawn.size == image.size
