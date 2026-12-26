@@ -10,6 +10,7 @@ const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
 const EXPECTED: Record<Part, number> = { solver: 13_570_000, reader: 14_630_000 };
 const READER_PACKAGES = ["numpy", "pillow", "opencv-python"];
 
+const DOWNLOAD_ATTEMPTS = 3;
 const MOST_ATTEMPTS = 300;
 
 interface Python {
@@ -29,22 +30,32 @@ let loading: Part | null = "solver";
 let done = 0;
 let lastTold = 0;
 
-// Pyodide does its own downloading, so count the bytes on their way through `fetch`.
+// Pyodide does its own downloading through `fetch`. Replacing that lets us show progress, and try
+// again when a connection drops part of the way through, which does happen with files this big.
 const plainFetch = self.fetch.bind(self);
 self.fetch = async (input, init) => {
-  const response = await plainFetch(input, init);
-  if (!response.ok || !response.body) return response;
-  const count = new TransformStream<Uint8Array, Uint8Array>({
-    transform(chunk, controller) {
-      done += chunk.length;
-      report();
-      controller.enqueue(chunk);
-    },
-  });
-  return new Response(response.body.pipeThrough(count), {
-    status: response.status,
-    headers: response.headers,
-  });
+  for (let attempt = 1; ; attempt++) {
+    let received = 0;
+    try {
+      const response = await plainFetch(input, init);
+      if (!response.ok || !response.body) return response;
+      const chunks: Uint8Array<ArrayBuffer>[] = [];
+      const reader = response.body.getReader();
+      for (let part = await reader.read(); !part.done; part = await reader.read()) {
+        chunks.push(part.value);
+        received += part.value.length;
+        done += part.value.length;
+        report();
+      }
+      const { status, headers } = response;
+      return new Response(new Blob(chunks), { status, headers });
+    } catch (error) {
+      done -= received;
+      if (attempt === DOWNLOAD_ATTEMPTS) throw error;
+      console.warn(`Trying a download again after: ${error}`);
+      await new Promise((resolve) => setTimeout(resolve, 500 * attempt));
+    }
+  }
 };
 
 function report() {
@@ -78,16 +89,12 @@ let reader: Promise<void> | undefined;
 
 /** Get the packages that read pictures, the first time that one is added. */
 function loadReader(python: Python): Promise<void> {
-  // One dropped connection should not trouble anyone, so try twice before giving up.
-  reader ??= tryReader(python).catch((error) => {
-    console.warn(`Trying again after: ${error}`);
-    return tryReader(python);
-  });
-  reader.catch(() => (reader = undefined)); // so that the user can try again too
+  reader ??= startReader(python);
+  reader.catch(() => (reader = undefined)); // so that the user can try again
   return reader;
 }
 
-async function tryReader(python: Python) {
+async function startReader(python: Python) {
   loading = "reader";
   done = 0;
   const errors: string[] = [];

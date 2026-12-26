@@ -2,10 +2,11 @@ import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
   testDir: "tests",
-  timeout: 90_000, // the first test in each worker downloads Pyodide
-  expect: { timeout: 45_000 },
+  // The first test in each worker downloads 21 MB, all of them at once.
+  timeout: 120_000,
+  expect: { timeout: 60_000 },
   fullyParallel: true,
-  workers: process.env.CI ? 2 : 6,
+  workers: process.env.CI ? 2 : 4,
   retries: process.env.CI ? 1 : 0, // the CDN is outside our control
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",

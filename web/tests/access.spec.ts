@@ -79,7 +79,7 @@ test("says so when the picture reader cannot be downloaded, and recovers", async
   page.on("request", (request) => (tries += Number(request.url().includes("opencv_python"))));
   await press(page, "Try an example");
   await expect(messages(page)).toContainText("could not be downloaded");
-  expect(tries).toBe(2);
+  expect(tries).toBe(3); // it does not give up at once
   await page.unroute("**/opencv_python*");
   await press(page, "Try again");
   await expect(messages(page)).toContainText("Read and solved");
