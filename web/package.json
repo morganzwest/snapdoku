@@ -1,0 +1,25 @@
+{
+  "name": "snapdoku-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "wheel": "node scripts/build-wheel.mjs",
+    "dev": "npm run wheel && vite",
+    "check": "tsc --noEmit",
+    "build": "npm run wheel && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "playwright test",
+    "measure": "node scripts/measure.mjs",
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@fontsource-variable/azeret-mono": "^6.0.0",
+    "@fontsource-variable/libre-franklin": "^6.0.0",
+    "@fontsource/shantell-sans": "^6.0.0",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

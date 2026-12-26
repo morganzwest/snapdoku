@@ -1,0 +1,109 @@
+{
+  "engine": {
+    "date": "2026-12-26T02:25:29+00:00",
+    "python": "CPython 3.13.14",
+    "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "system": "Windows 11",
+    "commit": "6b3aae710abc",
+    "named": [
+      {
+        "puzzle": "easy",
+        "limit": 1,
+        "nodes": 1,
+        "runs": 50,
+        "median_ms": 0.2119,
+        "min_ms": 0.208,
+        "max_ms": 0.4711
+      },
+      {
+        "puzzle": "easy",
+        "limit": 2,
+        "nodes": 1,
+        "runs": 50,
+        "median_ms": 0.2116,
+        "min_ms": 0.2087,
+        "max_ms": 0.231
+      },
+      {
+        "puzzle": "hardest",
+        "limit": 1,
+        "nodes": 141,
+        "runs": 50,
+        "median_ms": 9.0413,
+        "min_ms": 8.7144,
+        "max_ms": 11.046
+      },
+      {
+        "puzzle": "hardest",
+        "limit": 2,
+        "nodes": 265,
+        "runs": 50,
+        "median_ms": 16.7703,
+        "min_ms": 16.3769,
+        "max_ms": 22.8445
+      },
+      {
+        "puzzle": "clue17",
+        "limit": 1,
+        "nodes": 1,
+        "runs": 50,
+        "median_ms": 0.3486,
+        "min_ms": 0.3375,
+        "max_ms": 0.5211
+      },
+      {
+        "puzzle": "clue17",
+        "limit": 2,
+        "nodes": 1,
+        "runs": 50,
+        "median_ms": 0.3504,
+        "min_ms": 0.3352,
+        "max_ms": 0.6118
+      },
+      {
+        "puzzle": "duplicate",
+        "limit": 1,
+        "nodes": 0,
+        "runs": 50,
+        "median_ms": 0.0294,
+        "min_ms": 0.0285,
+        "max_ms": 0.0462
+      },
+      {
+        "puzzle": "duplicate",
+        "limit": 2,
+        "nodes": 0,
+        "runs": 50,
+        "median_ms": 0.0291,
+        "min_ms": 0.0285,
+        "max_ms": 0.0359
+      }
+    ],
+    "corpus": {
+      "puzzles": 200,
+      "limit": 2,
+      "runs_per_puzzle": 5,
+      "ms": {
+        "min": 0.2105,
+        "p50": 0.361,
+        "p95": 1.1491,
+        "max": 3.2638
+      },
+      "nodes": {
+        "min": 1,
+        "p50": 2.0,
+        "p95": 17,
+        "max": 52
+      }
+    },
+    "generate": {
+      "seeds": 50,
+      "ms": {
+        "min": 17.543,
+        "p50": 21.4783,
+        "p95": 29.564,
+        "max": 31.3887
+      }
+    }
+  }
+}

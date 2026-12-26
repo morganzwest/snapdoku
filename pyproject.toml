@@ -1,0 +1,51 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "snapdoku"
+version = "1.0.0"
+description = "Solve Sudoku from text, screenshots and photos."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Morgan West" }]
+keywords = ["sudoku", "solver", "puzzle", "computer-vision", "cli"]
+dependencies = []
+
+[project.optional-dependencies]
+vision = ["numpy>=2.0", "pillow>=11.0", "opencv-python-headless>=4.10"]
+train = ["snapdoku[vision]", "torch>=2.6"]
+dev = ["pytest>=8.3", "ruff>=0.9", "mypy>=1.14"]
+
+[project.scripts]
+snapdoku = "snapdoku.cli:main"
+
+[project.urls]
+Demo = "https://morganzwest.github.io/snapdoku/"
+Source = "https://github.com/morganzwest/snapdoku"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/snapdoku"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers -m 'not slow'"
+markers = ["slow: takes more than a few seconds; run with -m slow"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
+python_version = "3.11"
+
+[[tool.mypy.overrides]]
+module = ["cv2.*", "numpy.*", "PIL.*"]
+ignore_missing_imports = true

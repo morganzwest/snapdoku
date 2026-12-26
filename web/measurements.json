@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-26",
+  "machine": "13th Gen Intel(R) Core(TM) i7-13700K, win32 10.0.26300",
+  "browser": "Chromium 161.0.8219.4",
+  "download_for_typing": {
+    "page_kB": 277,
+    "cdn_kB": 6243
+  },
+  "download_for_pictures": {
+    "page_kB": 0,
+    "cdn_kB": 14629
+  },
+  "first_visit": {
+    "typed_ms": 616,
+    "solved_ms": 4496,
+    "first_picture_including_download_ms": 4882
+  },
+  "later_visit": {
+    "typed_ms": 1529,
+    "solved_ms": 8066
+  },
+  "picture_to_answer_once_loaded": {
+    "780x1400": {
+      "median_ms": 693,
+      "slowest_ms": 855,
+      "runs": 7
+    },
+    "4000x3000": {
+      "median_ms": 1763,
+      "slowest_ms": 2198,
+      "runs": 7
+    }
+  }
+}
