@@ -56,7 +56,7 @@ def crop_box(
     corners: tuple[tuple[float, float], ...], size: tuple[int, int]
 ) -> tuple[int, int, int, int]:
     xs, ys = [x for x, _ in corners], [y for _, y in corners]
-    pad = 0.08 * (max(ys) - min(ys))
+    pad = 0.02 * (max(ys) - min(ys))
     return (
         max(0, round(min(xs) - pad)),
         max(0, round(min(ys) - pad)),
