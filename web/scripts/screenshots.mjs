@@ -39,7 +39,7 @@ await Promise.all(
     const page = await browser.newPage({
       viewport, colorScheme, deviceScaleFactor: small ? 2 : 1, hasTouch: small, isMobile: small,
     });
-    await page.goto("http://localhost:4176/Sudoku-Solver/");
+    await page.goto("http://localhost:4176/snapdoku/");
     await act(page);
     await page.waitForTimeout(1500); // for the pen to finish, and any scrolling
     await page.mouse.move(0, 0);

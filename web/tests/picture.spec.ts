@@ -18,7 +18,7 @@ function expectNothingSent(requests: Request[]) {
     if (url.startsWith("blob:")) continue; // a picture shown from memory
     expect.soft(request.method(), url).toBe("GET");
     expect.soft(request.postDataBuffer(), url).toBeNull();
-    expect.soft(url.startsWith(CDN) || url.startsWith("http://localhost:4173/Sudoku-Solver/"), url).toBe(true);
+    expect.soft(url.startsWith(CDN) || url.startsWith("http://localhost:4173/snapdoku/"), url).toBe(true);
     expect.soft(new URL(url).search, "nothing hidden in the address").toBe("");
     expect.soft(url.length).toBeLessThan(200);
   }

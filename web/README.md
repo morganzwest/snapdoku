@@ -9,7 +9,7 @@ You need Python 3.11 or later and Node 24. Run these in this folder:
 | Command | What it does |
 |---|---|
 | `npm ci` | Install the build tools |
-| `npm run dev` | Build the wheel and start the page at `/Sudoku-Solver/` |
+| `npm run dev` | Build the wheel and start the page at `/snapdoku/` |
 | `npm run build` | Build the wheel and the page into `dist/` |
 | `npm test` | Test the built page (first run `npx playwright install chromium`) |
 | `npm run measure` | Measure the built page and write `measurements.json` |

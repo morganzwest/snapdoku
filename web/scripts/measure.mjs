@@ -10,7 +10,7 @@ const PUZZLE = "5300700006001950000980000608000600034008030017000200060600002800
 const RUNS = 7;
 
 const server = await preview({ preview: { port: 4175, strictPort: true } });
-const url = "http://localhost:4175/Sudoku-Solver/";
+const url = "http://localhost:4175/snapdoku/";
 const profile = mkdtempSync(join(tmpdir(), "snapdoku-measure-"));
 const context = await chromium.launchPersistentContext(profile, { viewport: { width: 1280, height: 800 } });
 

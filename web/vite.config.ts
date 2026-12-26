@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  base: "/Sudoku-Solver/",
+  base: "/snapdoku/",
   build: { target: "es2022" },
   worker: { format: "es" },
   assetsInclude: ["**/*.whl"],

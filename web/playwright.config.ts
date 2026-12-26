@@ -12,7 +12,7 @@ export default defineConfig({
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   webServer: {
     command: "npx vite preview --port 4173 --strictPort",
-    url: "http://localhost:4173/Sudoku-Solver/",
+    url: "http://localhost:4173/snapdoku/",
     reuseExistingServer: !process.env.CI,
   },
 });

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { type BrowserContext, chromium, expect, type Page, test as base } from "@playwright/test";
 
 export { expect };
-export const URL = "http://localhost:4173/Sudoku-Solver/";
+export const URL = "http://localhost:4173/snapdoku/";
 
 export const EASY = "530070000600195000098000060800060003400803001700020006060000280000419005000080079";
 export const EASY_ANSWER =
