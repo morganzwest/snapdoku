@@ -1,0 +1,889 @@
+/* The page is a sheet of listing paper. Clues are printed on it. Answers are written in pen.
+   Light mode is the paper; dark mode is the same listing on a screen. */
+
+:root {
+  color-scheme: light dark;
+  --desk: light-dark(#dfe5df, #07100d);
+  --paper: light-dark(#fbfcf8, #0d1613);
+  --band: light-dark(#deeee0, #16261f);
+  --rule: light-dark(#a9bdae, #355045);
+  --ink: light-dark(#17211d, #e4ede7);
+  --soft: light-dark(#4d5c54, #a3b5ab);
+  --pen: light-dark(#2038c8, #a9bcff);
+  --pen-fill: light-dark(#2038c8, #b7c6ff);
+  --on-pen: light-dark(#ffffff, #0d1613);
+  --red: light-dark(#c01f28, #ff9a92);
+  --marker: light-dark(#ffe669, #6a5a00);
+  --marker-pale: light-dark(#fff6c4, #302c0c);
+  --print: "Azeret Mono Variable", ui-monospace, monospace;
+  --hand: "Shantell Sans", "Comic Sans MS", cursive;
+  --text: "Libre Franklin Variable", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: var(--desk);
+  color: var(--ink);
+  font: 1rem/1.5 var(--text);
+}
+
+h1,
+h2,
+p,
+dl,
+dd,
+ol {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+h1,
+h2 {
+  font-family: var(--print);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+.small {
+  font-size: 0.875rem;
+  color: var(--soft);
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  left: 0.5rem;
+  top: -4rem;
+  z-index: 3;
+  padding: 0.6rem 1rem;
+  background: var(--ink);
+  color: var(--paper);
+}
+.skip:focus {
+  top: 0.5rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--pen);
+  outline-offset: 2px;
+}
+
+/* The sheet, with its tractor holes where there is room for them */
+
+.sheet {
+  background: var(--paper);
+  padding: 0 0.75rem 2rem;
+}
+
+header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  column-gap: 1.25rem;
+  padding: 0.75rem 0 0.6rem;
+}
+header h1 {
+  font-size: 1.375rem;
+}
+header p {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  font-size: 0.9375rem;
+}
+header a {
+  font-size: 0.875rem;
+  padding: 0.35rem 0;
+}
+
+main {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.puzzle {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  min-width: 0;
+}
+
+.side {
+  display: grid;
+  gap: 1.5rem;
+  align-content: start;
+  min-width: 0;
+}
+
+/* Buttons */
+
+button {
+  font: 600 0.9375rem/1.2 var(--text);
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  padding: 0.55rem 0.85rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:hover {
+  background: var(--band);
+}
+button:active {
+  translate: 0 1px;
+}
+button.strong {
+  background: var(--ink);
+  color: var(--paper);
+}
+button.strong:hover {
+  background: color-mix(in oklab, var(--ink) 85%, var(--paper));
+}
+button.go {
+  background: var(--pen-fill);
+  border-color: var(--pen-fill);
+  color: var(--on-pen);
+}
+button.go:hover {
+  background: color-mix(in oklab, var(--pen-fill) 85%, var(--ink));
+}
+button.quiet {
+  border-color: transparent;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  padding-inline: 0.5rem;
+}
+button:disabled {
+  color: var(--soft);
+  opacity: 0.6;
+  cursor: default;
+  background: none;
+}
+
+.row,
+.act {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.act .gap {
+  flex: 1;
+}
+
+.feed {
+  display: grid;
+  gap: 0.5rem;
+}
+#camera {
+  display: none;
+}
+@media (pointer: coarse) {
+  #camera {
+    display: block;
+  }
+}
+#levels {
+  border-left: 3px solid var(--ink);
+  padding-left: 0.6rem;
+}
+
+/* The board */
+
+.board {
+  --axis: 1.1rem;
+  display: grid;
+  grid-template: var(--axis) auto / var(--axis) minmax(0, 1fr);
+  margin-left: -0.35rem;
+  scroll-margin-top: 0.5rem;
+}
+.axis {
+  display: grid;
+  place-items: center;
+  font: 500 0.6875rem/1 var(--print);
+  color: var(--soft);
+}
+.across {
+  grid-area: 1 / 2;
+  grid-template-columns: repeat(9, 1fr);
+}
+.down {
+  grid-area: 2 / 1;
+  grid-template-rows: repeat(9, 1fr);
+}
+
+#grid {
+  grid-area: 2 / 2;
+  aspect-ratio: 1;
+  display: grid;
+  grid-template: repeat(9, minmax(0, 1fr)) / repeat(9, minmax(0, 1fr));
+  border: 3px solid var(--ink);
+  background: var(--paper);
+  container-type: inline-size;
+  user-select: none;
+  touch-action: manipulation;
+}
+#grid [role="row"] {
+  display: contents;
+}
+
+[role="gridcell"] {
+  position: relative;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border: 0 solid var(--rule);
+  border-width: 0 1px 1px 0;
+  font: 600 6.4cqi/1 var(--print);
+}
+[role="gridcell"].band {
+  background: var(--band);
+}
+[role="gridcell"]:is([data-column="2"], [data-column="5"]) {
+  border-right: 2px solid var(--ink);
+}
+[role="gridcell"]:is([data-row="2"], [data-row="5"]) {
+  border-bottom: 2px solid var(--ink);
+}
+[data-column="8"] {
+  border-right: 0;
+}
+[data-row="8"] {
+  border-bottom: 0;
+}
+
+.answer,
+.solver,
+.pen {
+  color: var(--pen);
+  font-family: var(--hand);
+  font-weight: 500;
+}
+[role="gridcell"]:is(.answer, .solver) {
+  font-size: 7.4cqi;
+}
+/* No one writes every digit at the same angle. */
+[role="gridcell"]:is(.answer, .solver) .digit {
+  rotate: -3deg;
+}
+[role="gridcell"]:is(.answer, .solver):nth-child(3n + 1) .digit {
+  rotate: 4deg;
+}
+
+[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--pen);
+  pointer-events: none;
+  z-index: 1;
+}
+[data-mode="steps"] [aria-selected="true"]:not(:focus)::after {
+  display: none;
+}
+[role="gridcell"]:focus {
+  outline: none;
+}
+[role="gridcell"]:focus::after {
+  border-width: 4px;
+}
+.pointed {
+  box-shadow: inset 0 0 0 4px var(--ink);
+}
+
+/* Highlighter */
+[role="gridcell"]:is(.lit-unit, .lit-same) {
+  background: var(--marker-pale);
+}
+[role="gridcell"]:is(.lit-cell, .lit-target) {
+  background: var(--marker);
+}
+[role="gridcell"].lit-target {
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+.lit-same .digit {
+  border-bottom: 3px solid var(--ink);
+}
+
+/* Marks in the margin of a cell, and rings around its digit */
+.note {
+  position: absolute;
+  right: 0.6cqi;
+  bottom: 0.4cqi;
+  font: 700 max(0.5625rem, 2.1cqi) / 1 var(--text);
+  letter-spacing: -0.03em;
+  color: var(--red);
+  background: var(--paper);
+  padding: 0.12em 0.15em;
+  border-radius: 2px;
+}
+.marked .digit,
+.ring,
+.doubt {
+  position: relative;
+}
+:is(.clash, .corrected, .wrong, .doubtful) .digit::before,
+:is(.ring, .doubt)::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 1.32em;
+  height: 1.25em;
+  translate: -50% -50%;
+  rotate: -8deg;
+  border: 2px solid var(--red);
+  border-radius: 48% 52% 60% 40% / 55% 45% 55% 45%;
+}
+.doubtful .digit::before,
+.doubt::before {
+  border-style: dashed;
+  border-color: var(--ink);
+}
+.doubtful .note {
+  color: var(--ink);
+  font-size: max(0.75rem, 2.8cqi);
+}
+.differs .note {
+  position: static;
+  background: none;
+  font: 500 4.2cqi/1 var(--hand);
+  color: var(--pen);
+}
+.clash:not(.clue, .answer) .note {
+  position: static;
+  background: none;
+  font-size: 5cqi;
+}
+/* Make room for the words underneath */
+:is(.corrected, .wrong) .digit {
+  font-size: 0.8em;
+  translate: 0 -0.3em;
+}
+.guess .digit {
+  outline: 1.5px dashed var(--pen);
+  outline-offset: 0.05em;
+}
+
+.candidates {
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  place-items: center;
+  width: 92%;
+  height: 92%;
+  font: 600 max(0.5625rem, 2.7cqi) / 1 var(--print);
+}
+.candidates s {
+  color: var(--red);
+  text-decoration-thickness: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .written .solver .digit {
+    animation: write 0.25s ease-out backwards;
+    animation-delay: calc(var(--at) * 35ms);
+  }
+  @keyframes write {
+    from {
+      opacity: 0;
+      scale: 1.5;
+    }
+  }
+}
+
+/* Entering digits */
+
+.entry {
+  display: grid;
+  gap: 0.5rem;
+}
+.typing {
+  display: flex;
+  align-items: center;
+  font-size: 0.9375rem;
+}
+#typing-label {
+  margin-right: 0.75rem;
+}
+.typing label {
+  position: relative;
+  cursor: pointer;
+}
+.typing input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.typing label span {
+  display: flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px 0 0 3px;
+  font: 600 0.8125rem/1 var(--print);
+}
+.typing label + label span {
+  border-left: 0;
+  border-radius: 0 3px 3px 0;
+  font: 500 1.0625rem/1 var(--hand);
+}
+.typing :checked + span {
+  background: var(--ink);
+  color: var(--paper);
+}
+.typing :checked + span::before {
+  content: "✓";
+  margin-right: 0.35rem;
+  font: 700 0.875rem/1 var(--text);
+}
+.typing :focus-visible + span {
+  outline: 3px solid var(--pen);
+  outline-offset: 2px;
+}
+
+.pad {
+  display: none;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.375rem;
+}
+.pad button {
+  font: 600 1.375rem/1 var(--print);
+  min-height: 3rem;
+  padding: 0;
+}
+.pad .erase {
+  font: 600 0.9375rem/1 var(--text);
+}
+@media (pointer: coarse), (max-width: 40rem) {
+  .pad {
+    display: grid;
+  }
+}
+[data-mode="steps"] :is(.entry, .act, #engine) {
+  display: none;
+}
+
+#engine {
+  position: relative;
+  padding-top: 0.4rem;
+}
+#engine::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--pen);
+  transform: scaleX(var(--done, 0));
+  transform-origin: left;
+}
+[data-engine="ready"] #engine::before,
+[data-engine="broken"] #engine::before {
+  display: none;
+}
+
+/* The listing: messages, steps and the picture */
+
+#print,
+#working {
+  border-top: 3px solid var(--ink);
+  padding-top: 0.75rem;
+  display: grid;
+  gap: 0.6rem;
+  scroll-margin: 0.75rem;
+}
+#print h2,
+#working h2 {
+  font-size: 1.25rem;
+}
+#print[data-tone="bad"] h2::before,
+#print[data-tone="good"] h2::before {
+  display: inline-block;
+  margin-right: 0.5rem;
+  font-family: var(--hand);
+}
+#print[data-tone="bad"] {
+  border-color: var(--red);
+}
+#print[data-tone="bad"] h2::before {
+  content: "✗";
+  color: var(--red);
+}
+#print[data-tone="good"] {
+  border-color: var(--pen);
+}
+#print[data-tone="good"] h2::before {
+  content: "✓";
+  color: var(--pen);
+}
+
+button.code,
+.code {
+  font: 600 0.875em/1.3 var(--print);
+}
+button.code {
+  min-height: 0;
+  padding: 0.05em 0.25em;
+  border-width: 0 0 1.5px;
+  border-radius: 0;
+  background: var(--band);
+}
+button.code:hover {
+  background: var(--marker);
+}
+
+progress {
+  appearance: none;
+  width: 100%;
+  height: 10px;
+  border: 1.5px solid var(--ink);
+  background: none;
+}
+progress::-webkit-progress-bar {
+  background: none;
+}
+progress::-webkit-progress-value {
+  background: var(--pen);
+}
+progress::-moz-progress-bar {
+  background: var(--pen);
+}
+progress:indeterminate {
+  background: repeating-linear-gradient(-45deg, var(--pen) 0 6px, transparent 6px 14px) 0 0 / 200%;
+}
+progress:indeterminate::-moz-progress-bar {
+  background: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  progress:indeterminate {
+    animation: feed 1s linear infinite;
+  }
+  @keyframes feed {
+    to {
+      background-position: 39.6px 0;
+    }
+  }
+}
+.count {
+  font-size: 0.875rem;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+
+#working .kind {
+  color: var(--soft);
+}
+#working .reason {
+  min-height: 6em;
+}
+#working .next {
+  min-width: 8.5rem;
+}
+details summary {
+  cursor: pointer;
+  padding: 0.6rem 0;
+  font-weight: 600;
+}
+details ol {
+  list-style: none;
+  counter-reset: step;
+  max-height: 22rem;
+  overflow-y: auto;
+  border-block: 1.5px solid var(--ink);
+}
+details li {
+  counter-increment: step;
+}
+details li:nth-child(odd) {
+  background: var(--band);
+}
+details li button {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  width: 100%;
+  min-height: 2.5rem;
+  text-align: left;
+  font-weight: 400;
+  font-size: 0.875rem;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  outline-offset: -3px;
+}
+details li b {
+  font-weight: 600;
+}
+details li button::before {
+  content: counter(step);
+  min-width: 1.6rem;
+  font: 500 0.75rem/1 var(--print);
+  color: var(--soft);
+}
+details li button:hover {
+  background: var(--marker-pale);
+}
+details li button[aria-current="step"] {
+  background: var(--marker);
+  box-shadow: inset 5px 0 0 var(--ink);
+}
+
+#picture {
+  display: grid;
+  gap: 0.6rem;
+}
+#picture h2,
+.key h2 {
+  font-size: 1rem;
+}
+#picture svg {
+  display: block;
+  width: 100%;
+  max-height: 26rem;
+  background: var(--desk);
+}
+#picture path {
+  fill: none;
+  stroke: #d81f2a;
+  stroke-width: 4px;
+  vector-effect: non-scaling-stroke;
+}
+#picture .here {
+  stroke: #2038c8;
+  stroke-width: 3px;
+  paint-order: stroke;
+}
+
+.key dl {
+  margin-top: 0.4rem;
+}
+.key dl div {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  align-items: center;
+  min-height: 2.1rem;
+  font-size: 0.9375rem;
+}
+.key dl div:nth-child(odd) {
+  background: var(--band);
+}
+.key dt {
+  justify-self: center;
+}
+.key i {
+  font-style: normal;
+}
+.key .clue {
+  display: inline-block;
+  font: 600 1.05rem/1 var(--print);
+}
+.key .pen {
+  font-size: 1.25rem;
+}
+.key .lit {
+  display: block;
+  width: 1.5rem;
+  height: 1.4rem;
+  background: var(--marker);
+}
+
+#drop {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  outline: 4px dashed var(--pen);
+  outline-offset: -1rem;
+  font: 700 1.75rem var(--print);
+  pointer-events: none;
+}
+
+dialog {
+  width: min(32rem, calc(100vw - 1.5rem));
+  border: 3px solid var(--ink);
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 1.25rem;
+}
+dialog::backdrop {
+  background: rgb(0 10 5 / 0.55);
+}
+dialog form {
+  display: grid;
+  gap: 0.75rem;
+}
+dialog h2 {
+  font-size: 1.25rem;
+}
+textarea {
+  width: 100%;
+  font: 500 1rem/1.4 var(--print);
+  color: inherit;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  padding: 0.6rem;
+  resize: vertical;
+}
+#paste-error {
+  color: var(--red);
+  font-weight: 600;
+}
+#paste-error:empty {
+  display: none;
+}
+.noscript {
+  padding: 1rem 0;
+  font-weight: 600;
+}
+
+/* On one column, put what the page has to say right under the board. While someone is typing there
+   is nothing new to say, so the digits go there instead. */
+@media (max-width: 63.99rem) {
+  header,
+  main {
+    max-width: 36rem;
+    margin: 0 auto;
+  }
+  main {
+    gap: 0.75rem;
+  }
+  .puzzle,
+  .side {
+    display: contents;
+  }
+  .entry {
+    order: 2;
+  }
+  .act {
+    order: 3;
+  }
+  #engine {
+    order: 4;
+  }
+  #print,
+  #working {
+    order: 5;
+    margin-top: 0.25rem;
+  }
+  #print:is([data-tone="good"], [data-tone="bad"], [data-tone="busy"]),
+  [data-mode="hint"] #print {
+    order: 1;
+  }
+  #picture,
+  .key {
+    order: 6;
+    margin-top: 0.75rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  .feed .row:first-child button,
+  .act button {
+    flex: 1 1 auto;
+  }
+  .feed .row:first-child {
+    gap: 0.375rem;
+  }
+  .feed .row:first-child button {
+    font-size: 0.875rem;
+    padding-inline: 0.3rem;
+  }
+  .act .gap {
+    flex-basis: 100%;
+  }
+  .act {
+    row-gap: 0.25rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .sheet {
+    position: relative;
+    max-width: 76rem;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 0 4.5rem 3rem;
+  }
+  .sheet::before,
+  .sheet::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2.25rem;
+    background: radial-gradient(circle at center, light-dark(#dfe5df, #24372e) 0.36rem, transparent 0.4rem) center 0 /
+      100% 1.75rem;
+  }
+  .sheet::before {
+    left: 0;
+    border-right: 1.5px dashed var(--rule);
+  }
+  .sheet::after {
+    right: 0;
+    border-left: 1.5px dashed var(--rule);
+  }
+  header {
+    grid-template-columns: auto 1fr auto;
+    padding: 1.25rem 0 1rem;
+  }
+  header h1 {
+    font-size: 1.75rem;
+  }
+  header p {
+    grid-row: 1;
+    grid-column: 2;
+    font-size: 1rem;
+  }
+  main {
+    /* Keep the whole board on the screen, along with the buttons around it. */
+    --board: clamp(27rem, 100vh - 18.25rem, 40rem);
+    grid-template-columns: max(var(--board), 35rem) minmax(0, 27rem);
+    justify-content: space-between;
+    gap: 2.5rem;
+  }
+  .board,
+  .entry,
+  .act,
+  #engine {
+    width: var(--board);
+  }
+}
+
+@media (forced-colors: active) {
+  [role="gridcell"]:is(.lit-cell, .lit-target, .lit-unit) {
+    background: Mark;
+    color: MarkText;
+  }
+  [aria-selected="true"]::after {
+    border-color: Highlight;
+  }
+}
