@@ -119,16 +119,19 @@ test("replays the search and ends on the answer", async ({ page }) => {
 });
 
 test("can be stopped when a puzzle takes too long", async ({ page }) => {
-  // Peter Norvig's impossible puzzle. No clues clash, but proving that it has no answer takes a
-  // solver like ours minutes at least.
-  const impossible =
-    ".....5.8....6.1.43..........1.5........1.6...3.......553.....61........4.........";
-  await pasteText(page, impossible);
+  // No known puzzle keeps the solver busy for long, so lose the first request to it instead.
+  await page.evaluate(() => {
+    const send = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (message: { name?: string }) {
+      if (message.name === "solve") Worker.prototype.postMessage = send;
+      else send.call(this, message);
+    };
+  });
+  await pasteText(page, EASY);
   await press(page, "Solve");
   await press(page, "Stop");
   await expect(messages(page)).toContainText("Stopped");
-  expect(await board(page)).toBe(impossible.replaceAll(".", "0"));
-  await pasteText(page, EASY);
+  expect(await board(page)).toBe(EASY);
   await press(page, "Solve");
   await expect(messages(page)).toContainText("Solved in");
   expect(await board(page)).toBe(EASY_ANSWER);

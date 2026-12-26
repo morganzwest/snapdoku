@@ -60,6 +60,13 @@ test("makes a puzzle to play, and can be stopped while it looks", async ({ page 
   expect(puzzle).toContain("0");
   await expect(page.getByRole("radio", { name: "My answers" })).toBeChecked();
 
+  // A hard puzzle can turn up at once, so look for a kind that never does.
+  await page.evaluate(() => {
+    const send = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (message: { name?: string; args?: unknown[] }) {
+      send.call(this, message.name === "generate" ? { ...message, args: ["never"] } : message);
+    };
+  });
   await press(page, "Hard");
   await expect(messages(page)).toContainText("Making a hard puzzle");
   await press(page, "Stop");
