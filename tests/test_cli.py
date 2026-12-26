@@ -675,9 +675,9 @@ def test_bench_gets_its_own_arguments(run: Run, monkeypatch: pytest.MonkeyPatch)
     bench: Any = ModuleType("snapdoku.bench")
     bench.main = bench_main
     monkeypatch.setitem(sys.modules, "snapdoku.bench", bench)
-    assert run("bench", "--check", "--legacy")[0] == 1
+    assert run("bench", "--check", "--nodes-only")[0] == 1
     assert run("bench", "--help")[0] == 1
-    assert seen == [["--check", "--legacy"], ["--help"]]
+    assert seen == [["--check", "--nodes-only"], ["--help"]]
 
 
 def test_help_and_version(run: Run) -> None:

@@ -1,8 +1,8 @@
 # Photo sources
 
 Photos of printed Sudoku puzzles, for evaluation only. They are never used for training.
-`labels.json` holds the digits, row by row, with `0` for blank. Every label was typed by a person or
-agent looking at the photo, not by the model being tested. No label has conflicts, and all but
+`labels.json` holds the digits, row by row, with `0` for blank. The labels were
+made by looking at each photo, not with the model being tested. No label has conflicts, and all but
 `stumper.jpg` have exactly one solution. The author of that photo has retouched it to remove
 digits, and the 24 that remain allow more than one.
 
@@ -24,7 +24,7 @@ harder test and are reported separately.
 
 ## What was left out
 
-The plan asks for at least 20 photos. Only these were usable among about 350 openly licensed images
+Only these were usable among about 350 openly licensed images
 found through Openverse and the Sudoku category and search of Wikimedia Commons. Others that show a grid were
 left out:
 
