@@ -24,6 +24,7 @@ _TRIES = 3  # how many of the best outlines to straighten in each round
 MARGIN = 24  # how far, in flat pixels, a line may stray from its place in the lattice
 _LINE_CONTRAST = 2  # how much darker or lighter a line must be than both its sides
 _STEP = 6  # how different two cells must be for their shared edge to count as a line
+_STEEPEST = 14  # how far a line may move, in flat pixels, from one cell to the next
 _LINE_WIDTH = 6  # how far to either side to look
 
 
@@ -133,13 +134,18 @@ def flatten(grey: Array, quad: Array) -> tuple[Array, Array, float]:
         if np.abs(extra).max() < 2:
             break
     straight_score = lattice_score(flat)
-    if straight_score < score:
+    # Lines already in place need no large correction. One found anyway comes from something else,
+    # such as digits cut off by the edge of the image.
+    u, v = np.meshgrid(np.linspace(0, 1, 10), np.linspace(0, 1, 10))
+    largest = max(float(np.abs(_surface(u, v, shifts)).max()) for shifts in bend)
+    if straight_score < score + (0.02 if largest > 6 else 0):
         flat, bend = roomy, np.zeros_like(bend)
     score = max(score, straight_score)
     if score > _MIN_SCORE and _runs_on(flat, quad, bend, (grey.shape[1], grey.shape[0])):
         score = 0.0
     inside = slice(MARGIN, -MARGIN)
-    return quad, flat[inside, inside], score
+    x, y = _flat_corners().T
+    return _unflatten(x, y, quad, bend), flat[inside, inside], score
 
 
 def _runs_on(roomy: Array, quad: Array, bend: Array, size: tuple[int, int]) -> bool:
@@ -148,12 +154,9 @@ def _runs_on(roomy: Array, quad: Array, bend: Array, size: tuple[int, int]) -> b
     places = np.arange(10, dtype=np.float32) * CELL
     near, far = np.full(10, -MARGIN, np.float32), np.full(10, SIDE + MARGIN, np.float32)
     ends = [(places, near), (places, far), (near, places), (far, places)]
-    back = cv2.getPerspectiveTransform(_flat_corners(), quad.astype(np.float32))
     seen = []
     for x, y in ends:
-        u, v = np.clip(x / SIDE, 0, 1), np.clip(y / SIDE, 0, 1)
-        flat = np.stack([x + _surface(u, v, bend[0]), y + _surface(u, v, bend[1])], axis=1)
-        points = cv2.perspectiveTransform(flat[None].astype(np.float32), back)[0]
+        points = _unflatten(x, y, quad, bend)
         seen.append(((points >= 0) & (points <= np.array(size) - 1)).all(axis=1))
     strips = (slice(0, MARGIN // 2), slice(-MARGIN // 2, None))
     masks = _line_masks(roomy)
@@ -166,6 +169,14 @@ def _runs_on(roomy: Array, quad: Array, bend: Array, size: tuple[int, int]) -> b
             if np.count_nonzero(np.array(on) & visible) - np.count_nonzero(off) >= 5:
                 return True
     return False
+
+
+def _unflatten(x: Array, y: Array, quad: Array, bend: Array) -> Array:
+    """Find where points of the flat grid came from in the image."""
+    u, v = np.clip(x / SIDE, 0, 1), np.clip(y / SIDE, 0, 1)
+    points = np.stack([x + _surface(u, v, bend[0]), y + _surface(u, v, bend[1])], axis=1)
+    back = cv2.getPerspectiveTransform(_flat_corners(), quad.astype(np.float32))
+    return np.asarray(cv2.perspectiveTransform(points[None].astype(np.float32), back)[0])
 
 
 def _rough_score(grey: Array, quad: Array) -> float:
@@ -370,8 +381,9 @@ def _offsets(roomy: Array, reach: int) -> tuple[Array, Array] | None:
             peak = parts.max(axis=2, keepdims=True)
             weight = np.where(parts > 0.7 * peak, parts, 0)
             shift = (weight * np.arange(size)).sum(axis=2) / np.maximum(weight.sum(axis=2), 1e-9)
-            cell, line = np.nonzero(peak[:, :, 0] > 0.45)
-            sets.append(np.stack([line / 9, (cell + 0.5) / 9, shift[cell, line] - reach], axis=1))
+            shift, seen = _follow(shift - reach, peak[:, :, 0] > 0.45)
+            cell, line = np.nonzero(seen)
+            sets.append(np.stack([line / 9, (cell + 0.5) / 9, shift[cell, line]], axis=1))
         count = min(len(s) for s in sets)
         if best is None or count > best[0]:
             best = (count, sets)
@@ -380,6 +392,27 @@ def _offsets(roomy: Array, reach: int) -> tuple[Array, Array] | None:
     if best is None or best[0] < 45:
         return None
     return best[1][0], best[1][1]
+
+
+def _follow(shift: Array, seen: Array) -> tuple[Array, Array]:
+    """Follow each line outwards from its middle, so a steep one is not taken for its neighbour.
+
+    Both arrays have a row for each cell along the lines and a column for each line. A line that
+    has strayed by most of a cell is seen where the next one should be, and is moved back here.
+    """
+    shift, seen = shift.copy(), seen.copy()
+    here = np.where(seen[4], shift[4], 0.0)
+    for order in ((5, 6, 7, 8), (3, 2, 1, 0)):
+        last, gap = here.copy(), np.where(seen[4], 1, 9)
+        for cell in order:
+            moved = shift[cell] - CELL * np.round((shift[cell] - last) / CELL)
+            fits = seen[cell] & (np.abs(moved - last) < _STEEPEST * gap)
+            fresh = gap >= 9  # nothing to follow yet
+            shift[cell] = np.where(fresh, shift[cell], moved)
+            seen[cell] &= fits | fresh
+            last = np.where(seen[cell], shift[cell], last)
+            gap = np.where(seen[cell], 1, np.where(fresh, gap, gap + 1))
+    return shift, seen
 
 
 def _surface(u: Array, v: Array, coefficients: Array) -> Array:
