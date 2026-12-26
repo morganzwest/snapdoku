@@ -24,8 +24,8 @@ harder test and are reported separately.
 
 ## What was left out
 
-The plan asks for at least 20 photos. Only these were usable among about 280 openly licensed images
-found through Openverse and the Sudoku category of Wikimedia Commons. Others that show a grid were
+The plan asks for at least 20 photos. Only these were usable among about 350 openly licensed images
+found through Openverse and the Sudoku category and search of Wikimedia Commons. Others that show a grid were
 left out:
 
 | Reason | Count |

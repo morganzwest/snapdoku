@@ -40,6 +40,8 @@ def load_grey(image: Image.Image) -> tuple[Array, float]:
         grey: Array = np.asarray((values - values.min()) / spread * 255, dtype=np.uint8)
     else:
         grey = np.asarray(image.convert("L"), dtype=np.uint8)
+        if image.mode == "1":  # shades are made of dots, which must be averaged to see them
+            grey = np.asarray(cv2.GaussianBlur(grey, (0, 0), 1.2))
     scale = min(1.0, MAX_SIDE / max(grey.shape))
     if scale < 1:
         size = (max(1, round(grey.shape[1] * scale)), max(1, round(grey.shape[0] * scale)))
@@ -132,9 +134,38 @@ def flatten(grey: Array, quad: Array) -> tuple[Array, Array, float]:
             break
     straight_score = lattice_score(flat)
     if straight_score < score:
-        flat = roomy
+        flat, bend = roomy, np.zeros_like(bend)
+    score = max(score, straight_score)
+    if score > _MIN_SCORE and _runs_on(flat, quad, bend, (grey.shape[1], grey.shape[0])):
+        score = 0.0
     inside = slice(MARGIN, -MARGIN)
-    return quad, flat[inside, inside], max(score, straight_score)
+    return quad, flat[inside, inside], score
+
+
+def _runs_on(roomy: Array, quad: Array, bend: Array, size: tuple[int, int]) -> bool:
+    """Tell whether the lines carry on past the border, as they do inside a larger lattice."""
+    # The margin holds nothing real where it falls outside the image, so leave that out.
+    places = np.arange(10, dtype=np.float32) * CELL
+    near, far = np.full(10, -MARGIN, np.float32), np.full(10, SIDE + MARGIN, np.float32)
+    ends = [(places, near), (places, far), (near, places), (far, places)]
+    back = cv2.getPerspectiveTransform(_flat_corners(), quad.astype(np.float32))
+    seen = []
+    for x, y in ends:
+        u, v = np.clip(x / SIDE, 0, 1), np.clip(y / SIDE, 0, 1)
+        flat = np.stack([x + _surface(u, v, bend[0]), y + _surface(u, v, bend[1])], axis=1)
+        points = cv2.perspectiveTransform(flat[None].astype(np.float32), back)[0]
+        seen.append(((points >= 0) & (points <= np.array(size) - 1)).all(axis=1))
+    strips = (slice(0, MARGIN // 2), slice(-MARGIN // 2, None))
+    masks = _line_masks(roomy)
+    for across, down in (next(masks), next(masks)):  # dark lines, then light ones
+        parts = [down[strip] for strip in strips] + [across[:, strip].T for strip in strips]
+        for part, visible in zip(parts, seen, strict=True):
+            on = [_coverage(part.T, MARGIN + k * CELL, 6) > 0.8 for k in range(10)]
+            # Grain in the paper puts strokes everywhere, not only where the lines would be.
+            off = [_coverage(part.T, MARGIN + k * CELL + CELL // 2, 6) > 0.8 for k in range(9)]
+            if np.count_nonzero(np.array(on) & visible) - np.count_nonzero(off) >= 5:
+                return True
+    return False
 
 
 def _rough_score(grey: Array, quad: Array) -> float:

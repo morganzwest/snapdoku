@@ -30,6 +30,7 @@ from snapdoku.vision import GridNotFound, scan
 
 HERE = Path(__file__).parent
 PHOTO_FOLDER = HERE.parent / "tests/data/vision/photos"
+OBJECTS = {"jigsaw.jpg", "board-game.jpg"}  # the photos of something other than paper
 
 
 @dataclass(frozen=True)
@@ -79,13 +80,16 @@ def photographs(folder: Path = PHOTO_FOLDER) -> list[Outcome]:
     labels = json.loads((folder / "labels.json").read_text(encoding="utf-8"))
     outcomes = []
     for name, line in labels.items():
+        category = "photos of objects" if name in OBJECTS else "photos of paper"
         with Image.open(folder / name) as image:
-            outcomes.append(read_board(name, "photos", image, [int(c) for c in line]))
+            outcomes.append(read_board(name, category, image, [int(c) for c in line]))
     return outcomes
 
 
 def report(outcomes: Sequence[Outcome]) -> dict[str, dict[str, float]]:
     groups = {name: [o for o in outcomes if o.category == name] for name in CATEGORIES}
+    for name in ("photos of paper", "photos of objects"):
+        groups[name] = [o for o in outcomes if o.category == name]
     groups["= clean screenshots"] = [o for o in outcomes if o.category in SCREENSHOTS]
     groups["= damaged"] = [o for o in outcomes if o.category in DAMAGED]
     groups["= photo-like"] = [o for o in outcomes if o.category in PHOTOS]
