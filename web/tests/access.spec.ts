@@ -38,6 +38,13 @@ test("fits a 360 px phone, and works by touch", async ({ page }) => {
   // The explanation belongs on the screen with the board.
   await expect(messages(page).getByRole("heading")).toBeInViewport();
   await expect(cell(page, "R1C1")).toBeInViewport();
+
+  await press(page, "Try an example");
+  await expect(messages(page)).toContainText("Read and solved");
+  await press(page, "Hint");
+  await expect(messages(page)).toContainText("R1C4 must be 2");
+  await expect(cell(page, "R1C4")).toBeInViewport({ ratio: 1 });
+  await expect(messages(page).getByRole("button", { name: "Write in the 2" })).toBeInViewport({ ratio: 1 });
 });
 
 test("reads results out, and moves nothing when motion is off", async ({ page }) => {

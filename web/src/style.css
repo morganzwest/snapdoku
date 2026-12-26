@@ -379,6 +379,11 @@ button:disabled {
   background: none;
   font-size: 5cqi;
 }
+/* Make room for the words underneath */
+:is(.corrected, .wrong) .digit {
+  font-size: 0.8em;
+  translate: 0 -0.3em;
+}
 .guess .digit {
   outline: 1.5px dashed var(--pen);
   outline-offset: 0.05em;
@@ -803,6 +808,13 @@ textarea {
   .feed .row:first-child button,
   .act button {
     flex: 1 1 auto;
+  }
+  .feed .row:first-child {
+    gap: 0.375rem;
+  }
+  .feed .row:first-child button {
+    font-size: 0.875rem;
+    padding-inline: 0.3rem;
   }
   .act .gap {
     flex-basis: 100%;

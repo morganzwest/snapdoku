@@ -580,7 +580,7 @@ function hint() {
     });
     if (target) grid.select(target[0], false);
     render();
-    reveal(printer.element);
+    reveal();
   });
 }
 
@@ -609,7 +609,7 @@ function steps() {
     dropSolution();
     guide = { start, explanation, at: 0, single: false };
     showSteps();
-    reveal($("#working"));
+    reveal();
     $<HTMLButtonElement>("#working .next").focus({ preventScroll: true });
   });
 }
@@ -711,9 +711,10 @@ function closeGuide(refresh = true) {
   button(single ? "hint" : "steps").focus();
 }
 
-/** On a phone, bring a panel into view if it is not. */
-function reveal(element: HTMLElement) {
-  element.scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" });
+/** On a phone, bring the board to the top, so that what is said about it shows just below. */
+function reveal() {
+  if (matchMedia("(min-width: 64rem)").matches) return;
+  $(".board").scrollIntoView({ block: "start", behavior: calm.matches ? "auto" : "smooth" });
 }
 
 button("hint").addEventListener("click", hint);
@@ -757,7 +758,7 @@ function generate(level: Difficulty) {
         },
       ],
     });
-    reveal(printer.element);
+    reveal();
     try {
       const made = await engine.run("generate", level);
       if (!wanted()) return;
@@ -911,7 +912,7 @@ async function scan(file: File) {
     // A second try needs a fresh copy, because the first was handed to the worker.
     const copy = await createImageBitmap(file);
     printer.show({ title: "Reading your picture", tone: "busy", progress: null });
-    reveal(printer.element);
+    reveal();
     try {
       const found = await engine.run("scan", copy);
       if (!wanted()) return;
@@ -967,7 +968,7 @@ async function scan(file: File) {
         });
         render();
       }
-      reveal($(".board"));
+      reveal();
     } catch (error) {
       if (!(error instanceof Refused) || !wanted()) throw error;
       printer.show({
