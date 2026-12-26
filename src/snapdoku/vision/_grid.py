@@ -176,7 +176,7 @@ def _is_larger(roomy: Array, quad: Array, bend: Array, size: tuple[int, int]) ->
     across, down = next(masks)
     if light > dark:
         image, (across, down) = -image, next(masks)
-    if _has_extra_line(across[inner, inner]) and _has_extra_line(down[inner, inner].T):
+    if _count_lines(across.T) > 10 and _count_lines(down) > 10:
         return True
     # The lines of a lattice that was cut off carry on past the border. Turn each to the top.
     views = (image, image[::-1], image.T, image.T[::-1])
@@ -192,11 +192,18 @@ def _is_larger(roomy: Array, quad: Array, bend: Array, size: tuple[int, int]) ->
     return False
 
 
-def _has_extra_line(mask: Array) -> bool:
-    """Tell whether a line crosses the whole grid well away from where the ten should be."""
-    full = cv2.dilate(mask, np.ones((7, 1), np.uint8)).mean(axis=1) > 0.9 * 255
-    place = np.arange(len(full)) % CELL
-    return bool((full & (np.minimum(place, CELL - place) > 14)).any())
+def _count_lines(mask: Array) -> float:
+    """Count the lines running down a mask, as the median over the nine rows of cells."""
+    counts = []
+    for row in range(9):
+        top = MARGIN + row * CELL
+        # Taller than a cell, so that the strokes of digits do not count.
+        strip = mask[top - 12 : top + CELL + 12, MARGIN - 6 : 6 - MARGIN]
+        # Joining what is close together allows for a slope, and makes a double line one line.
+        joined = cv2.dilate(strip, np.ones((1, 13), np.uint8))
+        full = np.concatenate([[False], joined.mean(axis=0) > 0.95 * 255])
+        counts.append(np.count_nonzero(full[1:] & ~full[:-1]))
+    return float(np.median(counts))
 
 
 def _ridges(strip: Array) -> Array:

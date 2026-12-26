@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 np = pytest.importorskip("numpy")
-pytest.importorskip("cv2")
+cv2 = pytest.importorskip("cv2")
 Image = pytest.importorskip("PIL.Image")
 
 from snapdoku.vision import GridNotFound, Scan, _cells, _grid, _model, scan  # noqa: E402
@@ -153,6 +153,8 @@ NO_GRID = {
     * 255,
     "8x8": lattice(8),
     "10x10": lattice(10),
+    "10x10, light on dark": 255 - lattice(10),
+    "10x10, blurred": cv2.GaussianBlur(lattice(10), (0, 0), 2),
     "12x12": lattice(12),
     "tiny": np.zeros((8, 8), np.uint8),
     "thin": np.full((2, 900), 128, np.uint8),
