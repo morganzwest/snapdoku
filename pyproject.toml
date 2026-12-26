@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "snapdoku"
-version = "0.1.0.dev0"
+version = "1.0.0"
 description = "Solve Sudoku from text, screenshots and photos."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -23,7 +23,8 @@ dev = ["pytest>=8.3", "ruff>=0.9", "mypy>=1.14"]
 snapdoku = "snapdoku.cli:main"
 
 [project.urls]
-Source = "https://github.com/morganzwest/Sudoku-Solver"
+Demo = "https://morganzwest.github.io/snapdoku/"
+Source = "https://github.com/morganzwest/snapdoku"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/snapdoku"]

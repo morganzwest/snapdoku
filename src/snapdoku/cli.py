@@ -36,7 +36,7 @@ BAD_INPUT = 2
 BAD_IMAGE = 3
 INTERRUPTED = 130  # what a shell reports for a program stopped by Ctrl+C
 
-VISION_INSTALL = 'pip install "snapdoku[vision] @ git+https://github.com/morganzwest/Sudoku-Solver"'
+VISION_INSTALL = 'pip install "snapdoku[vision] @ git+https://github.com/morganzwest/snapdoku"'
 
 
 class CliError(Exception):
