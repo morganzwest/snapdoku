@@ -102,9 +102,10 @@ def _trace(line):
 
 
 def _attempt(seed):
-    """Make one puzzle and rate it. The page repeats this until it has the difficulty it wants,
+    """Make one puzzle and rate it.
 
-    which is what `generate(difficulty=...)` does, but leaves gaps in which it can be cancelled.
+    The page repeats this until it gets the difficulty it wants. `generate(difficulty=...)` does
+    the same, but this leaves gaps in which the search can be cancelled.
     """
     puzzle = generate(seed=seed)
     return {"line": puzzle.to_line(), "difficulty": explain(puzzle).difficulty}

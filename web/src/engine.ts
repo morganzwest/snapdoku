@@ -11,6 +11,13 @@ export type Problem =
   | { kind: "digit"; digit: number; unit: string; cells: number[] }
   | { kind: "clues"; cells: number[] };
 
+/** RGBA, as in an `ImageData`. */
+export interface Pixels {
+  data: Uint8ClampedArray<ArrayBuffer>;
+  width: number;
+  height: number;
+}
+
 export type Difficulty = "easy" | "medium" | "hard" | "expert";
 
 export interface Solved {
@@ -63,8 +70,8 @@ export interface Commands {
   explain: { in: [line: string]; out: Explanation };
   trace: { in: [line: string]; out: TraceEvent[] };
   generate: { in: [difficulty: Difficulty]; out: { line: string; difficulty: Difficulty } };
-  scan: { in: [picture: ImageBitmap]; out: Scanned };
-  draw: { in: [line: string]; out: Blob };
+  scan: { in: [picture: Pixels]; out: Scanned };
+  draw: { in: [line: string]; out: Pixels };
 }
 
 export type Part = "solver" | "reader";
@@ -141,7 +148,7 @@ export class Engine extends EventTarget {
     const id = this.#next++;
     return new Promise((resolve, reject) => {
       this.#waiting.set(id, { resolve, reject });
-      const moved = args.filter((arg) => arg instanceof ImageBitmap);
+      const moved = args.flatMap((arg) => (typeof arg === "string" ? [] : [arg.data.buffer]));
       this.#worker.postMessage({ id, name, args } satisfies Request, moved);
     });
   }

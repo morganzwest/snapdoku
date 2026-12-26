@@ -2,7 +2,7 @@
 
 import wheelUrl from "../.cache/snapdoku.whl?url";
 import bridge from "./bridge.py?raw";
-import type { Difficulty, Part, Reply, Request } from "./engine";
+import type { Difficulty, Part, Pixels, Reply, Request } from "./engine";
 
 const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
 // The size of each part once decompressed, to show progress. The solver is a 6 MB download and the
@@ -10,8 +10,6 @@ const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
 const EXPECTED: Record<Part, number> = { solver: 13_570_000, reader: 14_630_000 };
 const READER_PACKAGES = ["numpy", "pillow", "opencv-python"];
 
-/** Large pictures are shrunk to this first, to save memory. The package shrinks them further. */
-const LONGEST_SIDE = 3200;
 const MOST_ATTEMPTS = 300;
 
 interface Python {
@@ -80,26 +78,32 @@ let reader: Promise<void> | undefined;
 
 /** Get the packages that read pictures, the first time that one is added. */
 function loadReader(python: Python): Promise<void> {
-  reader ??= (async () => {
-    loading = "reader";
-    done = 0;
-    const errors: string[] = [];
-    await python.loadPackage(READER_PACKAGES, {
-      messageCallback: () => {},
-      errorCallback: (message: string) => errors.push(message),
-    });
-    send({ loading: "reader", done: EXPECTED.reader, total: EXPECTED.reader });
-    try {
-      python.runPython("import cv2, numpy, PIL.Image, snapdoku.vision");
-    } catch (error) {
-      // A failed download is reported without throwing, so this is where it shows.
-      throw new Error([...errors, error].join("\n"));
-    }
-    loading = null;
-    send({ ready: "reader" });
-  })();
-  reader.catch(() => (reader = undefined)); // so that it can be tried again
+  // One dropped connection should not trouble anyone, so try twice before giving up.
+  reader ??= tryReader(python).catch((error) => {
+    console.warn(`Trying again after: ${error}`);
+    return tryReader(python);
+  });
+  reader.catch(() => (reader = undefined)); // so that the user can try again too
   return reader;
+}
+
+async function tryReader(python: Python) {
+  loading = "reader";
+  done = 0;
+  const errors: string[] = [];
+  await python.loadPackage(READER_PACKAGES, {
+    messageCallback: () => {},
+    errorCallback: (message: string) => errors.push(message),
+  });
+  send({ loading: "reader", done: EXPECTED.reader, total: EXPECTED.reader });
+  try {
+    python.runPython("import cv2, numpy, PIL.Image, snapdoku.vision");
+  } catch (error) {
+    // A failed download is reported without throwing, so this is where it shows.
+    throw new Error([...errors, error].join("\n"));
+  }
+  loading = null;
+  send({ ready: "reader" });
 }
 
 const python = startPython();
@@ -127,9 +131,9 @@ self.onmessage = async ({ data }: MessageEvent<Request>) => {
         send({ id, failed: String(error), part: "reader" });
         return;
       }
-      send({ id, ...scan(py, args[0] as ImageBitmap) });
+      send({ id, ...scan(py, args[0] as Pixels) });
     } else if (name === "draw") {
-      send({ id, value: await draw(py, args[0] as string) });
+      send({ id, value: draw(py, args[0] as string) });
     } else if (name === "generate") {
       send({ id, ...(await generate(id, args[0] as Difficulty, ask)) });
     } else {
@@ -142,39 +146,25 @@ self.onmessage = async ({ data }: MessageEvent<Request>) => {
 
 let size = { width: 0, height: 0 };
 
-function scan(py: Python, picture: ImageBitmap) {
-  const scale = Math.min(1, LONGEST_SIDE / Math.max(picture.width, picture.height));
-  size = {
-    width: Math.max(1, Math.round(picture.width * scale)),
-    height: Math.max(1, Math.round(picture.height * scale)),
-  };
-  const canvas = new OffscreenCanvas(size.width, size.height);
-  const context = canvas.getContext("2d")!;
-  context.fillStyle = "#fff"; // behind any transparent parts
-  context.fillRect(0, 0, size.width, size.height);
-  context.drawImage(picture, 0, 0, size.width, size.height);
-  picture.close();
-  const pixels = context.getImageData(0, 0, size.width, size.height).data;
+function scan(py: Python, { data, width, height }: Pixels) {
+  size = { width, height };
   const read = py.globals.get("scan_pixels") as (...args: unknown[]) => string;
-  const reply = JSON.parse(read(pixels, size.width, size.height));
+  const reply = JSON.parse(read(data, width, height));
   // The page shows the picture at its own size, so give the corners as fractions of it.
   if (reply.value) {
     reply.value.corners = reply.value.corners.map(([x, y]: [number, number]) => [
-      x / size.width,
-      y / size.height,
+      x / width,
+      y / height,
     ]);
   }
   return reply;
 }
 
-async function draw(py: Python, line: string): Promise<Blob> {
+function draw(py: Python, line: string): Pixels {
   const drawn = (py.globals.get("draw_answer") as (line: string) => Bytes)(line);
-  const bytes = drawn.toJs();
-  const pixels = new Uint8ClampedArray(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const { buffer, byteOffset, byteLength } = drawn.toJs();
   drawn.destroy();
-  const canvas = new OffscreenCanvas(size.width, size.height);
-  canvas.getContext("2d")!.putImageData(new ImageData(pixels, size.width, size.height), 0, 0);
-  return canvas.convertToBlob({ type: "image/png" });
+  return { data: new Uint8ClampedArray(buffer, byteOffset, byteLength), ...size };
 }
 
 async function generate(id: number, wanted: Difficulty, ask: (...args: [string, number]) => any) {

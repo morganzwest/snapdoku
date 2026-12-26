@@ -28,12 +28,16 @@ export const test = base.extend<{ page: Page }, { profile: BrowserContext }>({
     },
     { scope: "worker" },
   ],
-  page: async ({ profile }, use) => {
+  page: async ({ profile }, use, testInfo) => {
     const page = await profile.newPage();
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(String(error)));
+    const log: string[] = [];
+    page.on("console", (message) => log.push(`${message.type()}: ${message.text()}`));
+    page.on("requestfailed", (request) => log.push(`${request.url()}: ${request.failure()?.errorText}`));
     await page.goto(URL);
     await use(page);
+    if (testInfo.status !== testInfo.expectedStatus) console.log(log.join("\n"));
     await page.close();
     expect(errors).toEqual([]);
   },

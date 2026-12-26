@@ -105,7 +105,31 @@ test("replays the search and ends on the answer", async ({ page }) => {
   const answer = await board(page);
   await press(page, "Watch it solve");
   await expect(messages(page)).toContainText("Solving it again");
-  await expect.poll(async () => (await board(page)).includes("0")).toBe(true);
+  // Digits have to be visible as they come and go, and not waiting for an animation to start.
+  await expect
+    .poll(() =>
+      page
+        .locator("#grid .solver .digit")
+        .evaluateAll((digits) => digits.filter((d) => getComputedStyle(d).opacity === "1").length),
+    )
+    .toBeGreaterThan(5);
+  expect(await board(page)).toContain("0");
   await expect(messages(page)).toContainText(/\d+ guesses, \d+ of them undone/);
   expect(await board(page)).toBe(answer);
+});
+
+test("can be stopped when a puzzle takes too long", async ({ page }) => {
+  // Peter Norvig's impossible puzzle. No clues clash, but proving that it has no answer takes a
+  // solver like ours minutes at least.
+  const impossible =
+    ".....5.8....6.1.43..........1.5........1.6...3.......553.....61........4.........";
+  await pasteText(page, impossible);
+  await press(page, "Solve");
+  await press(page, "Stop");
+  await expect(messages(page)).toContainText("Stopped");
+  expect(await board(page)).toBe(impossible.replaceAll(".", "0"));
+  await pasteText(page, EASY);
+  await press(page, "Solve");
+  await expect(messages(page)).toContainText("Solved in");
+  expect(await board(page)).toBe(EASY_ANSWER);
 });

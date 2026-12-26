@@ -8,6 +8,7 @@ import {
   Engine,
   type Explanation,
   LoadFailed,
+  type Pixels,
   type Reply,
   Refused,
   type Step,
@@ -15,7 +16,7 @@ import {
   type TraceEvent,
 } from "./engine";
 import { type CellView, Grid, type Kind, make } from "./grid";
-import { Picture } from "./picture";
+import { getPixels, Picture, toPng } from "./picture";
 import { type Action, Printer } from "./print";
 import { describeConflicts, describeProblem, describeReading, LEVELS, type Marks } from "./words";
 
@@ -66,6 +67,7 @@ const lineOf = (...kinds: Kind[]) =>
 const clues = () => lineOf("clue");
 
 function render() {
+  grid.element.classList.remove("written"); // only a new answer is written in, not every redraw
   grid.render(replay?.views ?? (guide ? guideViews() : entryViews()));
   document.body.dataset.mode = guide ? (guide.single ? "hint" : "steps") : "edit";
   button("undo").disabled = !history.length;
@@ -161,19 +163,22 @@ function begin(): () => boolean {
 /** Run some work in Python, and deal with everything that can go wrong with it. */
 async function attempt(title: string, work: (wanted: () => boolean) => Promise<void>) {
   const wanted = begin();
-  const waiting = setTimeout(
-    () => {
-      if (!wanted()) return;
-      printer.show({
-        title,
-        tone: "busy",
-        progress: null,
-        lines: engine.state === "loading" ? ["The solver is still loading. This will start as soon as it is ready."] : [],
-        actions: engine.state === "loading" ? [] : [{ label: "Stop", run: stopEverything }],
-      });
-    },
-    engine.state === "loading" ? 0 : 400,
-  );
+  const loading = engine.state === "loading";
+  const show = () => {
+    if (!wanted()) return;
+    printer.show({
+      title,
+      tone: "busy",
+      progress: null,
+      actions: loading ? [] : [{ label: "Stop", run: stopEverything }],
+    });
+    if (loading) {
+      const note = "The solver is still loading. This will start as soon as it is ready.";
+      printer.progress(null, note);
+      printer.say(`${title}. ${note}`);
+    }
+  };
+  const waiting = setTimeout(show, loading ? 0 : 400);
   try {
     await work(wanted);
   } catch (error) {
@@ -439,7 +444,6 @@ function fillIn(
   printer.show({ title, tone: "good", lines, actions });
   render();
   if (!calm.matches) {
-    grid.element.classList.remove("written");
     void grid.element.offsetWidth; // so that the animation starts again
     grid.element.classList.add("written");
   }
@@ -886,9 +890,9 @@ window.addEventListener("drop", (event) => {
 });
 
 async function scan(file: File) {
-  let bitmap: ImageBitmap;
+  let pixels: Pixels | null;
   try {
-    bitmap = await createImageBitmap(file);
+    pixels = await getPixels(file);
   } catch {
     begin();
     printer.show({
@@ -903,18 +907,19 @@ async function scan(file: File) {
   begin();
   closeGuide(false);
   dropPicture();
-  picture = new Picture(URL.createObjectURL(file), bitmap.width, bitmap.height);
+  picture = new Picture(URL.createObjectURL(file), pixels.width, pixels.height);
   pictureName = file.name.replace(/\.[^.]*$/, "") || "sudoku";
   showPicture("Your picture");
   render();
 
   await attempt("Reading your picture", async (wanted) => {
-    // A second try needs a fresh copy, because the first was handed to the worker.
-    const copy = await createImageBitmap(file);
+    // The pixels are handed over to the worker, so trying again needs new ones.
+    const given = pixels ?? (await getPixels(file));
+    pixels = null;
     printer.show({ title: "Reading your picture", tone: "busy", progress: null });
     reveal();
     try {
-      const found = await engine.run("scan", copy);
+      const found = await engine.run("scan", given);
       if (!wanted()) return;
       readable = true;
       picture!.locate(found.corners);
@@ -999,7 +1004,7 @@ function dropPicture() {
 
 async function save(line: string) {
   await attempt("Drawing the answer", async (wanted) => {
-    const blob = await engine.run("draw", line);
+    const blob = await toPng(await engine.run("draw", line));
     if (!wanted()) return;
     const link = make("a");
     link.href = URL.createObjectURL(blob);

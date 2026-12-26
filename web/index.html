@@ -58,11 +58,11 @@
           </p>
 
           <section class="entry" aria-label="Enter digits">
-            <fieldset class="typing">
-              <legend>Digits go in as</legend>
+            <div class="typing" role="radiogroup" aria-labelledby="typing-label">
+              <span id="typing-label">Digits go in as</span>
               <label><input type="radio" name="typing" value="clue" checked /> <span>Clues</span></label>
               <label><input type="radio" name="typing" value="answer" /> <span>My answers</span></label>
-            </fieldset>
+            </div>
             <div class="pad" role="group" aria-label="Digit pad"></div>
           </section>
 

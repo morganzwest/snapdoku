@@ -40,8 +40,7 @@ h2,
 p,
 dl,
 dd,
-ol,
-fieldset {
+ol {
   margin: 0;
   padding: 0;
   border: 0;
@@ -426,9 +425,8 @@ button:disabled {
   align-items: center;
   font-size: 0.9375rem;
 }
-.typing legend {
-  float: left;
-  padding: 0 0.75rem 0 0;
+#typing-label {
+  margin-right: 0.75rem;
 }
 .typing label {
   position: relative;
@@ -441,7 +439,7 @@ button:disabled {
   margin: 0;
   cursor: pointer;
 }
-.typing span {
+.typing label span {
   display: flex;
   align-items: center;
   min-height: 2.25rem;
@@ -770,10 +768,13 @@ textarea {
 /* On one column, put what the page has to say right under the board. While someone is typing there
    is nothing new to say, so the digits go there instead. */
 @media (max-width: 63.99rem) {
+  header,
+  main {
+    max-width: 36rem;
+    margin: 0 auto;
+  }
   main {
     gap: 0.75rem;
-    max-width: 34rem;
-    margin: 0 auto;
   }
   .puzzle,
   .side {

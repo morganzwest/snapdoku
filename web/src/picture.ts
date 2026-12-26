@@ -1,6 +1,10 @@
 /** Shows the picture that was added, cropped to its puzzle, and where each cell is in it. */
 
 import { columnOf, rowOf } from "./board";
+import type { Pixels } from "./engine";
+
+/** Large pictures are shrunk to this first, to save memory. The package shrinks them further. */
+const LONGEST_SIDE = 3200;
 
 type Point = [x: number, y: number];
 
@@ -90,4 +94,28 @@ function fromUnitSquare(corners: Point[]): (x: number, y: number) => Point {
       ((y1 - y0 + g * y1) * x + (y3 - y0 + h * y3) * y + y0) / w,
     ];
   };
+}
+
+/** Open any image that the browser can, turned upright. Fails if it is not an image. */
+export async function getPixels(file: Blob): Promise<Pixels> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, LONGEST_SIDE / Math.max(bitmap.width, bitmap.height));
+  const width = Math.max(1, Math.round(bitmap.width * scale));
+  const height = Math.max(1, Math.round(bitmap.height * scale));
+  const canvas = Object.assign(document.createElement("canvas"), { width, height });
+  const pen = canvas.getContext("2d", { willReadFrequently: true })!;
+  pen.fillStyle = "#fff"; // behind any transparent parts
+  pen.fillRect(0, 0, width, height);
+  pen.drawImage(bitmap, 0, 0, width, height);
+  bitmap.close();
+  const { data } = pen.getImageData(0, 0, width, height);
+  return { data, width, height };
+}
+
+export function toPng({ data, width, height }: Pixels): Promise<Blob> {
+  const canvas = Object.assign(document.createElement("canvas"), { width, height });
+  canvas.getContext("2d")!.putImageData(new ImageData(data, width, height), 0, 0);
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("No image was made.")))),
+  );
 }
