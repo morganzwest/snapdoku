@@ -161,6 +161,18 @@ NO_GRID = {
 }
 
 
+@pytest.mark.parametrize("gap", [8, 14, 25])
+def test_buttons_below_are_not_more_grid(gap: int) -> None:
+    image = np.full((900, 720), 255, np.uint8)
+    image[:720] = lattice(9)
+    for k in range(9):
+        left = 60 + round(k * 600 / 9)
+        image[662 + gap : 730 + gap, left + 3 : left + 64] = 0
+        image[664 + gap : 728 + gap, left + 5 : left + 62] = 255
+    _, flat = _grid.locate(image)
+    assert _grid.lattice_score(np.pad(flat, _grid.MARGIN, mode="edge")) > 0.95
+
+
 @pytest.mark.parametrize("name", NO_GRID)
 def test_no_grid(name: str) -> None:
     with pytest.raises(GridNotFound):

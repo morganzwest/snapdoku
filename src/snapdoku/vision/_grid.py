@@ -182,7 +182,8 @@ def _is_larger(roomy: Array, quad: Array, bend: Array, size: tuple[int, int]) ->
     views = (image, image[::-1], image.T, image.T[::-1])
     strokes = (down, down[::-1], across.T, across.T[::-1])
     for view, stroke, visible in zip(views, strokes, seen, strict=True):
-        outside = _ridges(view[: MARGIN // 2])
+        # A row of buttons can line up with the cells, but there is a gap before it.
+        outside = np.min([_ridges(view[row : row + 4]) for row in range(0, 20, 4)], axis=0)
         inside = _ridges(view[MARGIN + 2 * _LINE_WIDTH : MARGIN + CELL])
         # Grain in the paper makes strokes too, but fainter than the lines of the grid.
         strong = outside[lines] > 0.5 * np.median(inside[lines])
