@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import random
 from collections.abc import Sequence
+from functools import cache
 from pathlib import Path
 
 import pytest
@@ -149,10 +150,11 @@ def test_a_repair_is_refused_when_there_are_too_many_to_try() -> None:
 
 @pytest.mark.parametrize("wrong", [1, 2])
 @pytest.mark.parametrize("known", [True, False], ids=["true digit likely", "true digit unlikely"])
-def test_no_change_is_silent(wrong: int, known: bool) -> None:
+@pytest.mark.parametrize("tries", [12, pytest.param(200, marks=pytest.mark.slow)])
+def test_no_change_is_silent(wrong: int, known: bool, tries: int) -> None:
     rng = random.Random(f"{wrong}{known}")
     corrected = 0
-    for _ in range(40):
+    for _ in range(tries):
         clues = [cell for cell, digit in enumerate(digits(TWO_WAYS)) if digit]
         changes = {}
         for cell in rng.sample(clues, wrong):
@@ -171,12 +173,13 @@ def test_no_change_is_silent(wrong: int, known: bool) -> None:
         assert result.result == solve(Board(tuple(board)))
         assert len(result.corrections) <= 2
         corrected += result.result.solutions == answer(TWO_WAYS) and bool(result.corrections)
-    assert not known or corrected >= 20
+    assert not known or corrected >= tries / 2
 
 
 # Whole images
 
 
+@cache
 def solved(name: str) -> tuple[Image.Image, ScanResult]:
     with Image.open(DATA / name) as image:
         image.load()

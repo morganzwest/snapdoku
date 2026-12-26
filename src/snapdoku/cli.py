@@ -378,7 +378,10 @@ def _solve_image(options: argparse.Namespace, image: Image.Image) -> int:
         _say(line)
     if not solved:
         _say(_problem(result))
-        _say("A digit was probably misread or missed. Compare the grid with the image.")
+        if result.status == Status.MULTIPLE:
+            _say("Compare the grid with the image, in case a digit was missed.")
+        else:
+            _say("A digit was probably misread. Compare the grid with the image.")
         return BAD_IMAGE
     if options.output:
         _save_drawing(options.output, image, outcome)

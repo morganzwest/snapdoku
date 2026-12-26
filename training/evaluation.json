@@ -1,0 +1,359 @@
+{
+  "fonts": "test",
+  "seed": 2,
+  "versions": {
+    "python": "3.13.14",
+    "numpy": "2.5.5",
+    "opencv": "5.1.0"
+  },
+  "rendered": {
+    "reading": {
+      "light": {
+        "boards": 200,
+        "boards_right": 1.0,
+        "cells_right": 1.0,
+        "no_grid": 0
+      },
+      "dark": {
+        "boards": 200,
+        "boards_right": 1.0,
+        "cells_right": 1.0,
+        "no_grid": 0
+      },
+      "coloured": {
+        "boards": 200,
+        "boards_right": 0.995,
+        "cells_right": 0.995,
+        "no_grid": 1
+      },
+      "pencil": {
+        "boards": 200,
+        "boards_right": 0.99,
+        "cells_right": 0.994938,
+        "no_grid": 1
+      },
+      "cropped": {
+        "boards": 200,
+        "boards_right": 0.99,
+        "cells_right": 0.999753,
+        "no_grid": 0
+      },
+      "small": {
+        "boards": 200,
+        "boards_right": 0.995,
+        "cells_right": 0.999815,
+        "no_grid": 0
+      },
+      "jpeg": {
+        "boards": 200,
+        "boards_right": 1.0,
+        "cells_right": 1.0,
+        "no_grid": 0
+      },
+      "blur": {
+        "boards": 200,
+        "boards_right": 0.985,
+        "cells_right": 0.994568,
+        "no_grid": 1
+      },
+      "noise": {
+        "boards": 200,
+        "boards_right": 0.995,
+        "cells_right": 0.999938,
+        "no_grid": 0
+      },
+      "perspective": {
+        "boards": 200,
+        "boards_right": 0.995,
+        "cells_right": 0.999938,
+        "no_grid": 0
+      },
+      "lighting": {
+        "boards": 200,
+        "boards_right": 0.985,
+        "cells_right": 0.999815,
+        "no_grid": 0
+      },
+      "curved": {
+        "boards": 200,
+        "boards_right": 0.99,
+        "cells_right": 0.999815,
+        "no_grid": 0
+      },
+      "clean screenshots": {
+        "boards": 1200,
+        "boards_right": 0.995,
+        "cells_right": 0.998251,
+        "no_grid": 2
+      },
+      "damaged": {
+        "boards": 600,
+        "boards_right": 0.99333,
+        "cells_right": 0.998169,
+        "no_grid": 1
+      },
+      "photo-like": {
+        "boards": 600,
+        "boards_right": 0.99,
+        "cells_right": 0.999856,
+        "no_grid": 0
+      },
+      "all": {
+        "boards": 2400,
+        "boards_right": 0.99333,
+        "cells_right": 0.998632,
+        "no_grid": 3
+      }
+    },
+    "answers": {
+      "light": {
+        "right": 200,
+        "right, corrected": 0,
+        "refused": 0,
+        "wrong, flagged": 0,
+        "wrong, silent": 0
+      },
+      "dark": {
+        "right": 200,
+        "right, corrected": 0,
+        "refused": 0,
+        "wrong, flagged": 0,
+        "wrong, silent": 0
+      },
+      "coloured": {
+        "right": 199,
+        "right, corrected": 0,
+        "refused": 1,
+        "wrong, flagged": 0,
+        "wrong, silent": 0
+      },
+      "pencil": {
+        "right": 198,
+        "right, corrected": 1,
+        "refused": 1,
+        "wrong, flagged": 0,
+        "wrong, silent": 0
+      },
+      "cropped": {
+        "right": 198,
+        "right, corrected": 1,
+        "refused": 1,
+        "wrong, flagged": 0,
+        "wrong, silent": 0
+      },
+      "small": {
+        "right": 199,
+        "right, corrected": 0,
+        "refused": 1,
+        "wrong, flagged": 0,
+        "wrong, silent": 0
+      },
+      "jpeg": {
+        "right": 200,
+        "right, corrected": 0,
+        "refused": 0,
+        "wrong, flagged": 0,
+        "wrong, silent": 0
+      },
+      "blur": {
+        "right": 197,
+        "right, corrected": 1,
+        "refused": 2,
+        "wrong, flagged": 0,
+        "wrong, silent": 0
+      },
+      "noise": {
+        "right": 200,
+        "right, corrected": 0,
+        "refused": 0,
+        "wrong, flagged": 0,
+        "wrong, silent": 0
+      },
+      "perspective": {
+        "right": 200,
+        "right, corrected": 0,
+        "refused": 0,
+        "wrong, flagged": 0,
+        "wrong, silent": 0
+      },
+      "lighting": {
+        "right": 198,
+        "right, corrected": 1,
+        "refused": 1,
+        "wrong, flagged": 0,
+        "wrong, silent": 0
+      },
+      "curved": {
+        "right": 199,
+        "right, corrected": 1,
+        "refused": 0,
+        "wrong, flagged": 0,
+        "wrong, silent": 0
+      },
+      "clean screenshots": {
+        "right": 1194,
+        "right, corrected": 2,
+        "refused": 4,
+        "wrong, flagged": 0,
+        "wrong, silent": 0
+      },
+      "damaged": {
+        "right": 597,
+        "right, corrected": 1,
+        "refused": 2,
+        "wrong, flagged": 0,
+        "wrong, silent": 0
+      },
+      "photo-like": {
+        "right": 597,
+        "right, corrected": 2,
+        "refused": 1,
+        "wrong, flagged": 0,
+        "wrong, silent": 0
+      },
+      "all": {
+        "right": 2388,
+        "right, corrected": 5,
+        "refused": 7,
+        "wrong, flagged": 0,
+        "wrong, silent": 0
+      }
+    },
+    "confidence": [
+      {
+        "from": 0,
+        "reads": 0,
+        "wrong": 0
+      },
+      {
+        "from": 0.5,
+        "reads": 169,
+        "wrong": 5
+      },
+      {
+        "from": 0.7,
+        "reads": 668,
+        "wrong": 13
+      },
+      {
+        "from": 0.9,
+        "reads": 7183,
+        "wrong": 0
+      },
+      {
+        "from": 0.99,
+        "reads": 3419,
+        "wrong": 1
+      },
+      {
+        "from": 0.999,
+        "reads": 182718,
+        "wrong": 4
+      }
+    ],
+    "not_right": [
+      "noise-20: right, unique; read R1C7 7 as 0 (0.65)",
+      "blur-259: refused, multiple; read R1C5 7 as 0 (0.89), R3C7 7 as 0 (0.82), R3C9 4 as 0 (0.55), R4C1 7 as 0 (0.82), 2 more",
+      "lighting-370: right, corrected, unique; read R4C8 0 as 1 (0.76); corrected R4C8 1 to 0",
+      "lighting-466: refused, multiple; read R5C4 2 as 0 (1.00)",
+      "blur-487: right, corrected, unique; read R1C1 8 as 5 (1.00); corrected R1C1 5 to 0",
+      "curved-707: right, unique; read R1C1 9 as 0 (0.99)",
+      "pencil-723: refused, no grid found",
+      "small-1157: refused, multiple; read R2C8 4 as 0 (0.74), R7C6 4 as 0 (0.82), R9C2 4 as 0 (0.69)",
+      "pencil-1299: right, corrected, unique; read R2C5 8 as 9 (0.67); corrected R2C5 9 to 0",
+      "cropped-1336: refused, multiple; read R4C5 7 as 0 (0.83), R7C3 7 as 0 (0.81)",
+      "blur-1363: refused, no grid found",
+      "perspective-1497: right, unique; read R2C1 7 as 0 (0.71)",
+      "curved-1715: right, corrected, unique; read R1C2 0 as 1 (0.89), R1C9 0 as 1 (0.68); corrected R1C2 1 to 0",
+      "lighting-1918: right, unique; read R2C6 8 as 0 (1.00)",
+      "coloured-2126: refused, no grid found",
+      "cropped-2380: right, corrected, unique; read R8C9 8 as 6 (0.70), R9C9 9 as 0 (1.00); corner off by 0.44 cells; corrected R8C9 6 to 8"
+    ]
+  },
+  "photos": {
+    "reading": {
+      "photos of paper": {
+        "boards": 4,
+        "boards_right": 1.0,
+        "cells_right": 1.0,
+        "no_grid": 0
+      },
+      "photos of objects": {
+        "boards": 2,
+        "boards_right": 0.0,
+        "cells_right": 0.493827,
+        "no_grid": 1
+      },
+      "all": {
+        "boards": 6,
+        "boards_right": 0.66667,
+        "cells_right": 0.831276,
+        "no_grid": 1
+      }
+    },
+    "answers": {
+      "photos of paper": {
+        "right": 3,
+        "right, corrected": 0,
+        "refused": 1,
+        "wrong, flagged": 0,
+        "wrong, silent": 0
+      },
+      "photos of objects": {
+        "right": 0,
+        "right, corrected": 1,
+        "refused": 1,
+        "wrong, flagged": 0,
+        "wrong, silent": 0
+      },
+      "all": {
+        "right": 3,
+        "right, corrected": 1,
+        "refused": 2,
+        "wrong, flagged": 0,
+        "wrong, silent": 0
+      }
+    },
+    "confidence": [
+      {
+        "from": 0,
+        "reads": 1,
+        "wrong": 1
+      },
+      {
+        "from": 0.5,
+        "reads": 1,
+        "wrong": 0
+      },
+      {
+        "from": 0.7,
+        "reads": 3,
+        "wrong": 0
+      },
+      {
+        "from": 0.9,
+        "reads": 19,
+        "wrong": 0
+      },
+      {
+        "from": 0.99,
+        "reads": 14,
+        "wrong": 0
+      },
+      {
+        "from": 0.999,
+        "reads": 367,
+        "wrong": 0
+      }
+    ],
+    "not_right": [
+      "jigsaw.jpg: refused, no grid found",
+      "board-game.jpg: right, corrected, unique; read R5C4 0 as 7 (0.33); corrected R5C4 7 to 0"
+    ]
+  },
+  "timing": {
+    "images": 96,
+    "median_ms": 272,
+    "p95_ms": 573
+  }
+}
