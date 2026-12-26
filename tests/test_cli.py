@@ -455,7 +455,7 @@ def test_a_read_without_one_solution_exits_3(
     image.scans(make_scan(INVALID if status == Status.INVALID else EASY, status))
     code, out, err = run("solve", "-o", "out.png", image.path)
     assert (code, out) == (3, "")
-    assert "misread or missed" in err
+    assert ("in case a digit was missed" if status == Status.MULTIPLE else "misread") in err
     assert "+-------+" in err  # the digits that were read
     assert image.fake.saved == []
     assert run("solve", "--json", image.path)[0] == 3
