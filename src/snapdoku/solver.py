@@ -108,14 +108,13 @@ def _solve_cells(cells: tuple[int, ...], limit: int) -> tuple[list[tuple[int, ..
         nodes += 1
         if not _fill_hidden_singles(candidates):
             return
-        cell = _most_constrained(candidates)
-        if cell is None:
+        guesses = _guesses(candidates)
+        if not guesses:
             solutions.append(tuple(left.bit_length() for left in candidates))
             return
-        left = candidates[cell]
-        while left and len(solutions) < limit:
-            bit = left & -left
-            left ^= bit
+        for cell, bit in guesses:
+            if len(solutions) == limit:
+                return
             branch = candidates[:]
             if _place(branch, cell, bit):
                 search(branch)
@@ -184,6 +183,29 @@ def _most_constrained(candidates: list[int]) -> int | None:
     return best
 
 
+def _guesses(candidates: list[int]) -> list[tuple[int, int]]:
+    """List the cells and digits to try next, one of which must be right. Empty when solved.
+
+    These are the digits of the cell with the fewest. If it has more than two, a digit with only
+    two places left in a unit is better. Without that, some impossible puzzles take hours.
+    """
+    cell = _most_constrained(candidates)
+    if cell is None:
+        return []
+    left = candidates[cell]
+    if left.bit_count() > 2:
+        for unit in _UNITS:
+            once = twice = more = 0
+            for other in unit:
+                more |= twice & candidates[other]
+                twice |= once & candidates[other]
+                once |= candidates[other]
+            if two := twice & ~more:
+                bit = two & -two
+                return [(other, bit) for other in unit if candidates[other] & bit]
+    return [(cell, 1 << i) for i in range(9) if left >> i & 1]
+
+
 def _trace_place(
     candidates: list[int], shown: list[int], cell: int, bit: int
 ) -> Generator[TraceEvent, None, bool]:
@@ -239,14 +261,11 @@ def _trace_search(candidates: list[int], shown: list[int]) -> Generator[TraceEve
     """Search as `_solve_cells` does. Returns True once a solution has been yielded."""
     if not (yield from _trace_hidden_singles(candidates, shown)):
         return False
-    cell = _most_constrained(candidates)
-    if cell is None:
+    guesses = _guesses(candidates)
+    if not guesses:
         yield TraceEvent("solved", tuple(shown), None, None)
         return True
-    left = candidates[cell]
-    while left:
-        bit = left & -left
-        left ^= bit
+    for cell, bit in guesses:
         digit = bit.bit_length()
         branch, branch_shown = candidates[:], shown[:]
         branch_shown[cell] = digit

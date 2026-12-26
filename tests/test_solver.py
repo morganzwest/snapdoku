@@ -80,6 +80,14 @@ def test_duplicate_givens_are_invalid_without_searching(limit: int) -> None:
     assert result.conflicts == puzzle.conflicts() != ()
 
 
+def test_impossible_puzzle_is_refused_quickly() -> None:
+    # Always choosing the cell with the fewest digits takes hours to rule this one out.
+    puzzle = "000005080000601043000000000010500000000106000300000005530000061000000004000000000"
+    result = solve(Board.parse(puzzle))
+    assert result.status is Status.UNSOLVABLE
+    assert result.nodes < 5000
+
+
 @pytest.mark.parametrize("limit", [1, 2])
 def test_unsolvable_is_not_reported_as_invalid(limit: int) -> None:
     puzzle = Board.parse(UNSOLVABLE)
