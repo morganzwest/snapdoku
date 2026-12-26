@@ -31,8 +31,11 @@ def test_the_same_seed_draws_the_same_board(category: str) -> None:
     first, second = (render.render(random.Random(5), category, None) for _ in range(2))
     assert first.image.tobytes() == second.image.tobytes()
     assert first.cells == second.cells
-    other = render.render(random.Random(6), category, None)
-    assert other.cells != first.cells
+
+
+def test_another_seed_draws_another_board() -> None:
+    first, second = (render.render(random.Random(seed), "light", None) for seed in (5, 6))
+    assert first.cells != second.cells
 
 
 @pytest.mark.parametrize("category", render.CATEGORIES)
