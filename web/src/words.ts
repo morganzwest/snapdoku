@@ -68,7 +68,7 @@ export function describeProblem(line: string, result: Solved): { message: Messag
         (others.length <= 5
           ? `${names(others)} would change with it.`
           : `${others.length} other squares would change with it.`),
-      "A proper puzzle has one answer, so a clue is probably missing.",
+      "A proper puzzle has one answer, so a clue may be missing.",
     ];
     return { message: { title: "More than one answer fits", tone: "bad", lines }, marks };
   }
@@ -120,7 +120,7 @@ export function describeReading(scan: Scanned): { lines: string[]; marks: Marks 
     marks.set(cell, {
       type: "corrected",
       note: read ? `was ${read}` : "new",
-      say: `corrected from ${digit(read)}`,
+      say: read ? `was ${read}, corrected` : "new, read as blank",
     });
   }
 

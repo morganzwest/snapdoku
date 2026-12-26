@@ -147,16 +147,17 @@ export class Grid {
         for (const { digit, out } of candidates) {
           const small = make(out ? "s" : "span", "", String(digit));
           small.style.gridArea = `${Math.ceil(digit / 3)} / ${((digit - 1) % 3) + 1}`;
-          box.append(small);
+          box.append(small, " ");
         }
         parts.push(box);
       }
-      if (mark?.note) parts.push(make("span", "note", mark.note));
+      if (mark?.note) parts.push(make("span", "note", ` ${mark.note}`));
       // The name below says all of this in words.
       for (const part of parts) part.setAttribute("aria-hidden", "true");
       element.replaceChildren(...parts);
 
       let label = `${cellName(cell)}, ${digit ? `${KIND_NAMES[kind]} ${digit}` : "blank"}`;
+      if (!digit && candidates) label += `, could be ${candidates.map(({ digit }) => digit).join(" ")}`;
       if (mark) label += `, ${mark.say}`;
       if (light === "target") label += ", this step";
       else if (light === "cell") label += ", used in this step";

@@ -16,7 +16,6 @@ const MOST_ATTEMPTS = 300;
 
 interface Python {
   loadPackage(names: string[], options: object): Promise<unknown>;
-  loadedPackages: Record<string, string>;
   unpackArchive(archive: ArrayBuffer, format: string): void;
   runPython(code: string): unknown;
   globals: { get(name: string): never };
@@ -89,12 +88,13 @@ function loadReader(python: Python): Promise<void> {
       messageCallback: () => {},
       errorCallback: (message: string) => errors.push(message),
     });
-    // It reports a failed download without throwing.
-    if (!READER_PACKAGES.every((name) => name in python.loadedPackages)) {
-      throw new Error(errors.join("\n") || "The image packages did not load.");
-    }
     send({ loading: "reader", done: EXPECTED.reader, total: EXPECTED.reader });
-    python.runPython("import cv2, numpy, PIL.Image, snapdoku.vision");
+    try {
+      python.runPython("import cv2, numpy, PIL.Image, snapdoku.vision");
+    } catch (error) {
+      // A failed download is reported without throwing, so this is where it shows.
+      throw new Error([...errors, error].join("\n"));
+    }
     loading = null;
     send({ ready: "reader" });
   })();

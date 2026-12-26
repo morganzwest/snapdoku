@@ -393,7 +393,7 @@ function solve() {
       marks = found;
       if (result.status === "multiple") {
         message.actions = [
-          { label: "Fill in one of them", run: () => fillIn(result.solutions[0]!, "One of the answers") },
+          { label: "Fill in one of them", run: () => fillIn(result.solutions[0]!, "One of several answers", [], new Map(), false) },
         ];
       }
       printer.show(message);
@@ -406,7 +406,13 @@ function solve() {
 }
 
 /** Write an answer into the blanks. */
-function fillIn(solution: string, title: string, lines: string[] = [], keep: Marks = new Map()) {
+function fillIn(
+  solution: string,
+  title: string,
+  lines: string[] = [],
+  keep: Marks = new Map(),
+  unique = true,
+) {
   const line = clues();
   const wrong = CELLS.filter((cell) => {
     const { digit, kind } = entries[cell]!;
@@ -416,7 +422,7 @@ function fillIn(solution: string, title: string, lines: string[] = [], keep: Mar
   marks = new Map(keep);
   for (const cell of wrong) {
     const was = entries[cell]!.digit;
-    marks.set(cell, { type: "wrong", note: `not ${was}`, say: `you had ${was}` });
+    marks.set(cell, { type: "wrong", note: `not ${was}`, say: `not ${was}, as you had` });
   }
   if (wrong.length) {
     const said = wrong.length > 5 ? `${wrong.length} of your answers were` : `Your ${wrong.length > 1 ? "answers" : "answer"} in ${list(wrong.map(cellName))} ${wrong.length > 1 ? "were" : "was"}`;
@@ -429,7 +435,7 @@ function fillIn(solution: string, title: string, lines: string[] = [], keep: Mar
   );
   const actions: Action[] = [];
   if (line !== solution) actions.push({ label: "Watch it solve", run: () => void watch(line) });
-  if (picture && readable) actions.push({ label: "Save the solved picture", run: () => void save(line) });
+  if (picture && readable && unique) actions.push({ label: "Save the solved picture", run: () => void save(line) });
   printer.show({ title, tone: "good", lines, actions });
   render();
   if (!calm.matches) {
@@ -928,6 +934,23 @@ async function scan(file: File) {
           ? reading.lines
           : ["Every digit read clearly. Compare the clues with your picture to be sure."];
         fillIn(found.solutions[0]!, title, [...lines, LEVELS[found.difficulty!]], reading.marks);
+      } else if (found.status === "multiple") {
+        // Nothing shows that a digit was misread: the puzzle itself may have several answers.
+        const { message, marks: problem } = describeProblem(found.line, found);
+        marks = new Map([...problem, ...reading.marks]);
+        printer.show({
+          title: "Read, but more than one answer fits",
+          tone: "bad",
+          lines: [
+            message.lines![0]!,
+            ...reading.lines,
+            "Compare the grid with your picture. If a clue is missing, add it and press Solve. If they match, the puzzle itself has several answers.",
+          ],
+          actions: [
+            { label: "Fill in one of them", run: () => fillIn(found.solutions[0]!, "One of several answers", [], new Map(), false) },
+          ],
+        });
+        render();
       } else {
         const { message, marks: problem } = describeProblem(found.line, found);
         marks = new Map([...problem, ...reading.marks]);

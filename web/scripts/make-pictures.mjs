@@ -54,6 +54,8 @@ const pictures = {
   }),
   // Three digits swapped for others, so there is no telling what was meant.
   "tests/pictures/hopeless.png": grid(swap(swap(swap(PUZZLE, 7, "1"), 20, "7"), 80, "6")),
+  // Three clues left out. Every digit is right, but there are several answers.
+  "tests/pictures/several.png": grid(swap(swap(swap(PUZZLE, 4, "0"), 60, "0"), 80, "0")),
   "tests/pictures/no-grid.png": `<div style="padding: 40px; font-size: 20px; width: 600px">
     <h1>Shopping</h1><p>Flour, 2 lemons, 500 g of butter, 6 eggs</p></div>`,
 };

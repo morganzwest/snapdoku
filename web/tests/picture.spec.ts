@@ -65,7 +65,7 @@ test("says what it corrected, and marks it", async ({ page }) => {
   await choose(page, "misprint.png");
   await expect(messages(page)).toContainText("Solved, after a correction");
   await expect(messages(page)).toContainText("Read R8C9 as 8, corrected to 3.");
-  await expect(cell(page, "R8C9")).toHaveAccessibleName("R8C9, clue 3, corrected from 8");
+  await expect(cell(page, "R8C9")).toHaveAccessibleName("R8C9, clue 3, was 8, corrected");
   await expect(cell(page, "R8C9")).toContainText("was 8");
   expect(await board(page)).toBe(EXAMPLE_ANSWER);
 });
@@ -91,6 +91,40 @@ test("shows a refused read, so that it can be fixed and solved", async ({ page }
   await expect.poll(() => board(page)).toBe(EXAMPLE);
   await press(page, "Solve");
   await expect(messages(page)).toContainText("Solved in");
+  expect(await board(page)).toBe(EXAMPLE_ANSWER);
+  const download = page.waitForEvent("download");
+  await press(page, "Save the solved picture");
+  await download;
+});
+
+test("does not blame the reading when a picture has several answers", async ({ page }) => {
+  await choose(page, "several.png");
+  await expect(messages(page)).toContainText("Read, but more than one answer fits");
+  await expect(messages(page)).toContainText("the puzzle itself has several answers");
+  await expect(messages(page)).not.toContainText("wrong");
+  await press(page, "Fill in one of them");
+  await expect(messages(page)).toContainText("One of several answers");
+  await expect(page.getByRole("button", { name: "Save the solved picture" })).toBeHidden();
+});
+
+test("reads a 12 megapixel picture taken at an angle", async ({ page }) => {
+  const picture = `data:image/png;base64,${readFileSync("public/example.png").toString("base64")}`;
+  await page.evaluate(async (picture) => {
+    const example = await createImageBitmap(await (await fetch(picture)).blob());
+    const canvas = new OffscreenCanvas(4000, 3000);
+    const context = canvas.getContext("2d")!;
+    context.fillStyle = "#6b5a48";
+    context.fillRect(0, 0, 4000, 3000);
+    context.translate(2000, 1500);
+    context.rotate(0.07);
+    context.drawImage(example, -780, -1400, 1560, 2800);
+    const data = new DataTransfer();
+    const blob = await canvas.convertToBlob({ type: "image/jpeg", quality: 0.85 });
+    data.items.add(new File([blob], "phone.jpg", { type: "image/jpeg" }));
+    document.body.dispatchEvent(new DragEvent("drop", { bubbles: true, dataTransfer: data }));
+  }, picture);
+  await expect(messages(page)).toContainText("Reading your picture");
+  await expect(messages(page)).toContainText("Read and solved");
   expect(await board(page)).toBe(EXAMPLE_ANSWER);
   const download = page.waitForEvent("download");
   await press(page, "Save the solved picture");
