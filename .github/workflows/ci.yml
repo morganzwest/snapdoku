@@ -31,3 +31,4 @@ jobs:
       - run: ruff format --check .
       - run: mypy
       - run: pytest
+      - run: python -m snapdoku.bench --nodes-only

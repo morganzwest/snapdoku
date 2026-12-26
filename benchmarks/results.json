@@ -1,0 +1,168 @@
+{
+  "engine": {
+    "date": "2026-12-25T23:10:19+00:00",
+    "python": "CPython 3.13.14",
+    "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "system": "Windows 11",
+    "commit": "bc7e33b222b8",
+    "named": [
+      {
+        "puzzle": "easy",
+        "limit": 1,
+        "nodes": 1,
+        "runs": 50,
+        "median_ms": 0.436,
+        "min_ms": 0.4022,
+        "max_ms": 0.7051
+      },
+      {
+        "puzzle": "easy",
+        "limit": 2,
+        "nodes": 1,
+        "runs": 50,
+        "median_ms": 0.4154,
+        "min_ms": 0.3951,
+        "max_ms": 0.5466
+      },
+      {
+        "puzzle": "hardest",
+        "limit": 1,
+        "nodes": 141,
+        "runs": 50,
+        "median_ms": 9.8077,
+        "min_ms": 9.1707,
+        "max_ms": 16.3274
+      },
+      {
+        "puzzle": "hardest",
+        "limit": 2,
+        "nodes": 265,
+        "runs": 50,
+        "median_ms": 18.0443,
+        "min_ms": 16.4632,
+        "max_ms": 32.1334
+      },
+      {
+        "puzzle": "clue17",
+        "limit": 1,
+        "nodes": 1,
+        "runs": 50,
+        "median_ms": 0.5253,
+        "min_ms": 0.4903,
+        "max_ms": 0.8552
+      },
+      {
+        "puzzle": "clue17",
+        "limit": 2,
+        "nodes": 1,
+        "runs": 50,
+        "median_ms": 0.5277,
+        "min_ms": 0.4897,
+        "max_ms": 0.8475
+      },
+      {
+        "puzzle": "duplicate",
+        "limit": 1,
+        "nodes": 0,
+        "runs": 50,
+        "median_ms": 0.167,
+        "min_ms": 0.158,
+        "max_ms": 0.371
+      },
+      {
+        "puzzle": "duplicate",
+        "limit": 2,
+        "nodes": 0,
+        "runs": 50,
+        "median_ms": 0.1726,
+        "min_ms": 0.1586,
+        "max_ms": 0.2767
+      }
+    ],
+    "corpus": {
+      "puzzles": 200,
+      "limit": 2,
+      "runs_per_puzzle": 5,
+      "ms": {
+        "min": 0.4434,
+        "p50": 0.7317,
+        "p95": 1.7575,
+        "max": 4.7169
+      },
+      "nodes": {
+        "min": 1,
+        "p50": 2.0,
+        "p95": 17,
+        "max": 52
+      }
+    },
+    "generate": null
+  },
+  "legacy": {
+    "date": "2026-12-25T23:11:13+00:00",
+    "python": "CPython 3.13.14",
+    "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "system": "Windows 11",
+    "commit": "bc7e33b222b8",
+    "revision": "2020-original",
+    "cases": [
+      {
+        "puzzle": "easy",
+        "strategy": "A+0",
+        "solved": true,
+        "limit_s": 30.0,
+        "runs": 5,
+        "median_ms": 60.9626,
+        "min_ms": 49.964,
+        "max_ms": 72.694
+      },
+      {
+        "puzzle": "easy",
+        "strategy": "E+3",
+        "solved": true,
+        "limit_s": 30.0,
+        "runs": 5,
+        "median_ms": 5.9447,
+        "min_ms": 5.8724,
+        "max_ms": 8.8783
+      },
+      {
+        "puzzle": "hardest",
+        "strategy": "A+0",
+        "solved": true,
+        "limit_s": 30.0,
+        "runs": 5,
+        "median_ms": 607.9219,
+        "min_ms": 574.2605,
+        "max_ms": 763.091
+      },
+      {
+        "puzzle": "hardest",
+        "strategy": "E+3",
+        "solved": true,
+        "limit_s": 30.0,
+        "runs": 5,
+        "median_ms": 58.3363,
+        "min_ms": 56.0214,
+        "max_ms": 59.7611
+      },
+      {
+        "puzzle": "clue17",
+        "strategy": "A+0",
+        "solved": false,
+        "limit_s": 30.0,
+        "runs": 1
+      },
+      {
+        "puzzle": "clue17",
+        "strategy": "E+3",
+        "solved": true,
+        "limit_s": 30.0,
+        "runs": 5,
+        "median_ms": 2509.6464,
+        "min_ms": 2453.9181,
+        "max_ms": 2929.9554
+      }
+    ]
+  }
+}
