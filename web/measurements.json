@@ -11,23 +11,23 @@
     "cdn_kB": 14629
   },
   "first_visit": {
-    "typed_ms": 435,
-    "solved_ms": 4313,
-    "first_picture_including_download_ms": 5698
+    "typed_ms": 616,
+    "solved_ms": 4496,
+    "first_picture_including_download_ms": 4882
   },
   "later_visit": {
-    "typed_ms": 742,
-    "solved_ms": 5139
+    "typed_ms": 1529,
+    "solved_ms": 8066
   },
   "picture_to_answer_once_loaded": {
     "780x1400": {
-      "median_ms": 601,
-      "slowest_ms": 919,
+      "median_ms": 693,
+      "slowest_ms": 855,
       "runs": 7
     },
     "4000x3000": {
-      "median_ms": 955,
-      "slowest_ms": 1054,
+      "median_ms": 1763,
+      "slowest_ms": 2198,
       "runs": 7
     }
   }
