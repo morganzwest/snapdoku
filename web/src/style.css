@@ -127,6 +127,7 @@ main {
 .puzzle {
   display: grid;
   gap: 0.75rem;
+  align-content: start;
   min-width: 0;
 }
 
@@ -301,6 +302,9 @@ button:disabled {
   pointer-events: none;
   z-index: 1;
 }
+[data-mode="steps"] [aria-selected="true"]:not(:focus)::after {
+  display: none;
+}
 [role="gridcell"]:focus {
   outline: none;
 }
@@ -333,6 +337,9 @@ button:disabled {
   font: 700 max(0.5625rem, 2.1cqi) / 1 var(--text);
   letter-spacing: -0.03em;
   color: var(--red);
+  background: var(--paper);
+  padding: 0.12em 0.15em;
+  border-radius: 2px;
 }
 .marked .digit,
 .ring,
@@ -363,11 +370,13 @@ button:disabled {
 }
 .differs .note {
   position: static;
+  background: none;
   font: 500 4.2cqi/1 var(--hand);
   color: var(--pen);
 }
 .clash:not(.clue, .answer) .note {
   position: static;
+  background: none;
   font-size: 5cqi;
 }
 .guess .digit {
@@ -753,19 +762,57 @@ textarea {
   font-weight: 600;
 }
 
-@media (max-width: 40rem) {
-  .feed .row:first-child button {
-    flex: 1 1 auto;
+/* On one column, put what the page has to say right under the board. While someone is typing there
+   is nothing new to say, so the digits go there instead. */
+@media (max-width: 63.99rem) {
+  main {
+    gap: 0.75rem;
+    max-width: 34rem;
+    margin: 0 auto;
   }
+  .puzzle,
+  .side {
+    display: contents;
+  }
+  .entry {
+    order: 2;
+  }
+  .act {
+    order: 3;
+  }
+  #engine {
+    order: 4;
+  }
+  #print,
+  #working {
+    order: 5;
+    margin-top: 0.25rem;
+  }
+  #print:is([data-tone="good"], [data-tone="bad"], [data-tone="busy"]),
+  [data-mode="hint"] #print {
+    order: 1;
+  }
+  #picture,
+  .key {
+    order: 6;
+    margin-top: 0.75rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  .feed .row:first-child button,
   .act button {
     flex: 1 1 auto;
   }
   .act .gap {
-    display: none;
+    flex-basis: 100%;
+  }
+  .act {
+    row-gap: 0.25rem;
   }
 }
 
-@media (min-width: 60rem) {
+@media (min-width: 64rem) {
   .sheet {
     position: relative;
     max-width: 76rem;
@@ -780,7 +827,7 @@ textarea {
     top: 0;
     bottom: 0;
     width: 2.25rem;
-    background: radial-gradient(circle at center, var(--desk) 0.36rem, transparent 0.4rem) center 0 /
+    background: radial-gradient(circle at center, light-dark(#dfe5df, #24372e) 0.36rem, transparent 0.4rem) center 0 /
       100% 1.75rem;
   }
   .sheet::before {
@@ -804,14 +851,17 @@ textarea {
     font-size: 1rem;
   }
   main {
-    grid-template-columns: minmax(0, 1fr) minmax(20rem, 25rem);
-    gap: 2.75rem;
+    /* Keep the whole board on the screen, along with the buttons around it. */
+    --board: clamp(27rem, 100vh - 18.25rem, 40rem);
+    grid-template-columns: max(var(--board), 35rem) minmax(0, 27rem);
+    justify-content: space-between;
+    gap: 2.5rem;
   }
-  .puzzle {
-    /* Keep the whole board on the screen, along with the buttons under it. */
-    width: 100%;
-    max-width: max(26rem, min(38rem, 100vh - 20.5rem));
-    justify-self: center;
+  .board,
+  .entry,
+  .act,
+  #engine {
+    width: var(--board);
   }
 }
 

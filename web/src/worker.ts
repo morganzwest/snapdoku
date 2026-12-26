@@ -15,7 +15,8 @@ const LONGEST_SIDE = 3200;
 const MOST_ATTEMPTS = 300;
 
 interface Python {
-  loadPackage(names: string[], options: object): Promise<{ name: string }[]>;
+  loadPackage(names: string[], options: object): Promise<unknown>;
+  loadedPackages: Record<string, string>;
   unpackArchive(archive: ArrayBuffer, format: string): void;
   runPython(code: string): unknown;
   globals: { get(name: string): never };
@@ -71,9 +72,6 @@ async function startPython(): Promise<Python> {
   // Unpacking ignores dependencies, which is what we want: Pyodide has OpenCV under another name.
   python.unpackArchive(wheel, "wheel");
   python.runPython(bridge);
-  if (import.meta.env.MODE === "test") {
-    python.runPython((await import("../tests/fake_vision.py?raw")).default);
-  }
   loading = null;
   send({ ready: "solver" });
   return python;
@@ -87,11 +85,12 @@ function loadReader(python: Python): Promise<void> {
     loading = "reader";
     done = 0;
     const errors: string[] = [];
-    const loaded = await python.loadPackage(READER_PACKAGES, {
+    await python.loadPackage(READER_PACKAGES, {
       messageCallback: () => {},
       errorCallback: (message: string) => errors.push(message),
     });
-    if (loaded.length < READER_PACKAGES.length) {
+    // It reports a failed download without throwing.
+    if (!READER_PACKAGES.every((name) => name in python.loadedPackages)) {
       throw new Error(errors.join("\n") || "The image packages did not load.");
     }
     send({ loading: "reader", done: EXPECTED.reader, total: EXPECTED.reader });

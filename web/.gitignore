@@ -1,4 +1,3 @@
 .cache/
-dist-test/
 test-results/
 playwright-report/

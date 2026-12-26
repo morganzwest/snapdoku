@@ -138,7 +138,7 @@ export function describeReading(scan: Scanned): { lines: string[]; marks: Marks 
     lines.push(`Not certain about ${list(each)}. Check ${digits.length > 1 ? "them" : "it"} against your picture.`);
   }
   if (blanks.length) {
-    lines.push(`Something is printed in ${names(blanks)}, but no digit could be read there.`);
+    lines.push(`Read ${names(blanks)} as blank, but not with certainty.`);
   }
   return { lines, marks };
 }

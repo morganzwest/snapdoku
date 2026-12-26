@@ -326,9 +326,9 @@ printer.onpoint = (cell) => {
 };
 
 for (const digit of [1, 2, 3, 4, 5, 6, 7, 8, 9, 0]) {
-  const key = make("button", digit ? "" : "erase", digit ? String(digit) : "Clear");
+  const key = make("button", digit ? "" : "erase", digit ? String(digit) : "Erase");
   key.type = "button";
-  if (!digit) key.setAttribute("aria-label", "Clear this square");
+  if (!digit) key.setAttribute("aria-label", "Erase this square");
   key.addEventListener("click", () => {
     put(grid.selected, digit);
     grid.select(grid.selected, false);
@@ -428,8 +428,8 @@ function fillIn(solution: string, title: string, lines: string[] = [], keep: Mar
       : { digit: Number(solution[cell]), kind: kind === "answer" && !wrong.includes(cell) && digit ? kind : "solver" },
   );
   const actions: Action[] = [];
-  if (line !== solution) actions.push({ label: "Watch it being solved", run: () => void watch(line) });
-  if (picture && readable) actions.push({ label: "Save the picture with the answer", run: () => void save(line) });
+  if (line !== solution) actions.push({ label: "Watch it solve", run: () => void watch(line) });
+  if (picture && readable) actions.push({ label: "Save the solved picture", run: () => void save(line) });
   printer.show({ title, tone: "good", lines, actions });
   render();
   if (!calm.matches) {
@@ -572,6 +572,7 @@ function hint() {
         ? [{ label: `Write in the ${target[1]}`, main: true, run: () => writeIn(step) }, close]
         : [{ label: "Show the steps from here", main: true, run: steps }, close],
     });
+    if (target) grid.select(target[0], false);
     render();
     reveal(printer.element);
   });
@@ -636,7 +637,7 @@ function showSteps() {
     return make("li", "", jump);
   });
   const all = make("details", "", make("summary", "", `All ${steps.length} steps`), make("ol", "", ...items));
-  all.open = matchMedia("(min-width: 60rem)").matches;
+  all.open = matchMedia("(min-width: 64rem)").matches;
 
   const go = (at: number) => {
     guide!.at = Math.max(0, Math.min(steps.length, at));
@@ -649,6 +650,8 @@ function showSteps() {
     }
     back.disabled = guide!.at === 0;
     if (step) {
+      const [cell] = step.placements[0] ?? step.eliminations[0]!;
+      grid.select(cell, false); // so that the picture shows it too
       heading.textContent = `Step ${guide!.at + 1} of ${steps.length}`;
       kind.textContent = `${capital(step.technique)}, ${step.level}`;
       reason.replaceChildren(printer.text(step.reason));
@@ -933,7 +936,8 @@ async function scan(file: File) {
           title: "Read, but some digits look wrong",
           tone: "bad",
           lines: [
-            `${message.title}. ${message.lines![0]}`,
+            `${message.title}.`,
+            ...message.lines!.slice(0, 3),
             ...reading.lines,
             "Compare the grid with your picture, fix what is wrong, then press Solve.",
           ],

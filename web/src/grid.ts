@@ -152,6 +152,8 @@ export class Grid {
         parts.push(box);
       }
       if (mark?.note) parts.push(make("span", "note", mark.note));
+      // The name below says all of this in words.
+      for (const part of parts) part.setAttribute("aria-hidden", "true");
       element.replaceChildren(...parts);
 
       let label = `${cellName(cell)}, ${digit ? `${KIND_NAMES[kind]} ${digit}` : "blank"}`;

@@ -36,7 +36,7 @@ export class Picture {
     const top = Math.min(...ys);
     const width = Math.max(...xs) - left;
     const height = Math.max(...ys) - top;
-    const margin = 0.05 * Math.max(width, height);
+    const margin = 0.03 * Math.max(width, height);
     this.#view(left - margin, top - margin, width + 2 * margin, height + 2 * margin);
     this.element.setAttribute("aria-label", "The picture you added, cropped to its puzzle");
 
