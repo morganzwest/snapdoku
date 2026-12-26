@@ -13,6 +13,7 @@ import io
 import json
 import os
 import sys
+import warnings
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager, suppress
 from dataclasses import dataclass
@@ -275,13 +276,19 @@ def _open_image(given: _Input) -> Image.Image:
     with _needs_vision():
         from PIL import Image
     try:
-        image = Image.open(io.BytesIO(given.data))
-        image.load()
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", Image.DecompressionBombWarning)
+            image = Image.open(io.BytesIO(given.data))
+            image.load()
+    except Image.DecompressionBombError:
+        raise CliError(f"{given.name} is too large. Shrink or crop it and try again.") from None
     except Exception:  # Pillow raises many kinds of error for damaged files
         raise CliError(
             f"Cannot open {given.name} as an image. It may be damaged, or of a kind Pillow does "
             "not support, such as HEIC."
         ) from None
+    if image.mode == "LAB":
+        raise CliError(f"{given.name} uses LAB colour. Save it as a PNG or JPEG and try again.")
     return image
 
 
@@ -320,7 +327,7 @@ def _solve(options: argparse.Namespace) -> int:
         return _solve_image(options, _clipboard_image())
     if options.source is None and sys.stdin.isatty():
         raise CliError("Give a file, an image, a puzzle, - for stdin, or --clipboard.")
-    given = _read_input(options.source or "-")
+    given = _read_input("-" if options.source is None else options.source)
     if given.is_image():
         return _solve_image(options, _open_image(given))
     if options.output:
@@ -380,6 +387,10 @@ def _solve_image(options: argparse.Namespace, image: Image.Image) -> int:
         _say(_problem(result))
         if result.status == Status.MULTIPLE:
             _say("Compare the grid with the image, in case a digit was missed.")
+        elif not outcome.doubtful:
+            _say("Every digit was read clearly, so the puzzle itself may have a mistake.")
+            _say("Compare the grid with the image to be sure.")
+            return NOT_SOLVED
         else:
             _say("A digit was probably misread. Compare the grid with the image.")
         return BAD_IMAGE

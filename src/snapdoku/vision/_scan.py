@@ -1,4 +1,4 @@
-"""Reading a whole image: steps 1 to 6 put together."""
+"""Reading every digit in an image."""
 
 from __future__ import annotations
 

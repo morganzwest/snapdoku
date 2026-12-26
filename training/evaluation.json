@@ -157,8 +157,8 @@
       },
       "blur": {
         "right": 197,
-        "right, corrected": 1,
-        "refused": 2,
+        "right, corrected": 0,
+        "refused": 3,
         "wrong, flagged": 0,
         "wrong, silent": 0
       },
@@ -199,8 +199,8 @@
       },
       "damaged": {
         "right": 597,
-        "right, corrected": 1,
-        "refused": 2,
+        "right, corrected": 0,
+        "refused": 3,
         "wrong, flagged": 0,
         "wrong, silent": 0
       },
@@ -213,8 +213,8 @@
       },
       "all": {
         "right": 2388,
-        "right, corrected": 5,
-        "refused": 7,
+        "right, corrected": 4,
+        "refused": 8,
         "wrong, flagged": 0,
         "wrong, silent": 0
       }
@@ -256,7 +256,7 @@
       "blur-259: refused, multiple; read R1C5 7 as 0 (0.89), R3C7 7 as 0 (0.82), R3C9 4 as 0 (0.55), R4C1 7 as 0 (0.82), 2 more",
       "lighting-370: right, corrected, unique; read R4C8 0 as 1 (0.76); corrected R4C8 1 to 0",
       "lighting-466: refused, multiple; read R5C4 2 as 0 (1.00)",
-      "blur-487: right, corrected, unique; read R1C1 8 as 5 (1.00); corrected R1C1 5 to 0",
+      "blur-487: refused, invalid; read R1C1 8 as 5 (1.00)",
       "curved-707: right, unique; read R1C1 9 as 0 (0.99)",
       "pencil-723: refused, no grid found",
       "small-1157: refused, multiple; read R2C8 4 as 0 (0.74), R7C6 4 as 0 (0.82), R9C2 4 as 0 (0.69)",
@@ -353,7 +353,7 @@
   },
   "timing": {
     "images": 96,
-    "median_ms": 272,
-    "p95_ms": 573
+    "median_ms": 229,
+    "p95_ms": 443
   }
 }

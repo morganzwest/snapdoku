@@ -153,7 +153,9 @@ def draw_answer(line):
         for read, digit in zip(_scanned.scan.reads, board.cells, strict=True)
     )
     scan = replace(_scanned.scan, board=board, reads=reads)
-    fixed = replace(_scanned, scan=scan, result=solve(board), corrections=(), doubtful=())
+    # Corrections that the user kept are still outlined.
+    kept = tuple(change for change in _scanned.corrections if board.cells[change[0]] == change[2])
+    fixed = replace(_scanned, scan=scan, result=solve(board), corrections=kept, doubtful=())
     return vision.draw_solution(_picture, fixed).convert("RGBA").tobytes()
 
 

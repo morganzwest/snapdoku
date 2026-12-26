@@ -1,4 +1,4 @@
-"""Using the solver to catch misread digits (step 7)."""
+"""Using the solver to catch misread digits."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from snapdoku.board import Board
 from snapdoku.solver import SolveResult, Status, solve
 from snapdoku.vision import CellRead, Scan, ScanResult
 
-SURE = 0.90  # reads below this confidence are reported as doubtful
+SURE = 0.90  # reads below this confidence are doubtful, and only those may be corrected
 _SUSPECTS = 12  # how many cells to try changing
 _CHOICES = 2  # how many other digits to try in each
 _MAX_SOLVES = 200
@@ -18,7 +18,11 @@ Change = tuple[tuple[int, int], ...]  # (cell, new digit) for each cell changed
 
 
 def check(scan: Scan, solver: Callable[[Board], SolveResult] = solve) -> ScanResult:
-    """Solve the board that was read, correcting it if there is exactly one way to."""
+    """Solve the board that was read, correcting doubtful digits if there is exactly one way to.
+
+    Digits that were read clearly are never changed. If they have no solution, the puzzle itself is
+    wrong, and changing one would give the answer to a different puzzle.
+    """
     result = solver(scan.board)
     change: Change = ()
     if result.status in (Status.INVALID, Status.UNSOLVABLE):
@@ -72,11 +76,10 @@ def _find_repair(
 
 
 def _suspects(scan: Scan, result: SolveResult) -> list[int]:
-    """List the cells most likely to be wrong: those in conflicts, then the least confident."""
+    """List the doubtful cells, starting with those in conflicts and then the least confident."""
     clashing = {cell for conflict in result.conflicts for cell in conflict.cells}
     reads = scan.reads
-    # An empty cell has no other choices, so there is nothing to try there.
-    cells = [cell for cell in range(81) if reads[cell].digit or reads[cell].alternatives]
+    cells = [cell for cell, read in enumerate(reads) if read.confidence < SURE]
     cells.sort(key=lambda cell: (cell not in clashing, reads[cell].confidence))
     return cells[:_SUSPECTS]
 

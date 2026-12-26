@@ -21,7 +21,7 @@ const shots = {
     await page.locator("#working li button", { hasText: "Claiming" }).first().click();
   }],
   "phone-light-corrected": [phone, "light", async (page) => {
-    await page.locator("#file").setInputFiles("tests/pictures/misprint.png");
+    await page.locator("#file").setInputFiles("tests/pictures/blot.png");
     await heading(page, "after a correction");
   }],
   "phone-dark-hint": [phone, "dark", async (page) => {

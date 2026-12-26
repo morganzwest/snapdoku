@@ -1,4 +1,4 @@
-"""The digit classifier in plain NumPy (step 6). Trained by `training/train.py`."""
+"""The digit classifier in plain NumPy. Trained by `training/train.py`."""
 
 from __future__ import annotations
 

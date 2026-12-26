@@ -62,8 +62,9 @@ def scan(image: Image.Image) -> Scan:
 def scan_and_solve(image: Image.Image) -> ScanResult:
     """Read a puzzle from an image and solve it.
 
-    If the digits as read have no solution, one or two of them are corrected, but only when
-    exactly one correction leads to a single answer. `corrections` always lists what was changed.
+    If the digits as read have no solution, one or two doubtful ones are corrected, but only when
+    exactly one correction leads to a single answer. Digits that were read clearly are never
+    changed. `corrections` always lists what was.
     `result` is for the corrected board, while `scan.board` keeps the digits as they were read.
     `doubtful` lists the other cells read with less than 90% confidence.
 
@@ -76,6 +77,8 @@ def scan_and_solve(image: Image.Image) -> ScanResult:
 
 def draw_solution(image: Image.Image, result: ScanResult) -> Image.Image:
     """Return a copy of the image, turned upright, with the answer written in the blank cells.
+
+    Cells that were corrected are outlined.
 
     Raises `ValueError` if there is no single answer to draw.
     """

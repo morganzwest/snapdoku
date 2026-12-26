@@ -961,14 +961,17 @@ async function scan(file: File) {
         const { message, marks: problem } = describeProblem(found.line, found);
         marks = new Map([...problem, ...reading.marks]);
         for (const [cell, mark] of problem) if (mark.type === "clash") marks.set(cell, mark);
+        const clear = !found.doubtful.length;
         printer.show({
-          title: "Read, but some digits look wrong",
+          title: clear ? "Read, but the puzzle has no answer" : "Read, but some digits look wrong",
           tone: "bad",
           lines: [
             `${message.title}.`,
             ...message.lines!.slice(0, 3),
             ...reading.lines,
-            "Compare the grid with your picture, fix what is wrong, then press Solve.",
+            clear
+              ? "Every digit was read clearly, so the puzzle itself may have a mistake. Compare the grid with your picture to be sure."
+              : "Compare the grid with your picture, fix what is wrong, then press Solve.",
           ],
         });
         render();

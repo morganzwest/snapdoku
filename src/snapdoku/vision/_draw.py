@@ -1,4 +1,4 @@
-"""Writing the answer onto the image (step 8)."""
+"""Writing the answer onto the image."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ Array = np.ndarray[Any, np.dtype[Any]]
 
 _ON_LIGHT = (0, 84, 214)
 _ON_DARK = (120, 210, 255)
+_CORRECTED = (232, 119, 0)
 _DIGIT = 0.62  # height of a digit, as a fraction of its cell
 _TILE = 128  # digits are drawn at this size, then shrunk or stretched into place
 
@@ -26,7 +27,8 @@ def draw(image: Image.Image, result: ScanResult) -> Image.Image:
         raise ValueError("There is no single answer to draw.")
     answer = result.result.solutions[0].cells
     given = list(result.scan.board.cells)
-    for cell, _, digit in result.corrections:
+    corrected = {cell: digit for cell, _, digit in result.corrections}
+    for cell, digit in corrected.items():
         given[cell] = digit
 
     grey, scale = load_grey(image)
@@ -35,11 +37,15 @@ def draw(image: Image.Image, result: ScanResult) -> Image.Image:
     clear = image.mode in ("RGBA", "LA", "PA") or "transparency" in image.info
     canvas = np.array(image.convert("RGBA" if clear else "RGB"))
     for cell, digit in enumerate(answer):
-        if given[cell]:
+        if given[cell] and cell not in corrected:
             continue
         top, left = cell // 9 * CELL, cell % 9 * CELL
         x = np.array([left, left + CELL, left + CELL, left], dtype=np.float32)
         y = np.array([top, top, top + CELL, top + CELL], dtype=np.float32)
+        if cell in corrected:
+            _outline(canvas, unflatten(x, y, quad, bend) / scale)
+        if given[cell]:
+            continue
         inside = flat[top + 8 : top + CELL - 8, left + 8 : left + CELL - 8]
         colour = _ON_LIGHT if np.median(inside) > 127 else _ON_DARK
         _stamp(canvas, digit, unflatten(x, y, quad, bend) / scale, colour)
@@ -56,6 +62,14 @@ def _place(grey: Array, corners: Array) -> tuple[Array, Array, Array]:
         # The corners are what the caller was shown, so they win if the two disagree.
         return corners, np.zeros_like(bend), flat
     return quad, bend, flat
+
+
+def _outline(canvas: Array, corners: Array) -> None:
+    """Draw a border just inside the four-cornered cell of the canvas."""
+    inside = corners + (corners.mean(axis=0) - corners) * 0.12
+    width = max(1, round(float(np.sqrt(cv2.contourArea(corners))) / 18))
+    colour = (*_CORRECTED, 255)[: canvas.shape[2]]
+    cv2.polylines(canvas, [np.round(inside).astype(np.int32)], True, colour, width, cv2.LINE_AA)
 
 
 def _stamp(canvas: Array, digit: int, corners: Array, colour: tuple[int, int, int]) -> None:

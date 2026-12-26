@@ -4,6 +4,7 @@ import io
 import json
 import subprocess
 import sys
+import warnings
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from functools import partial
@@ -359,7 +360,11 @@ def image(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> SimpleNamespace:
     """Replace Pillow and the vision package, and write a file that looks like an image."""
     fake = FakeImage()
     pillow: Any = ModuleType("PIL")
-    pillow.Image = SimpleNamespace(open=lambda file: fake)
+    pillow.Image = SimpleNamespace(
+        open=lambda file: fake,
+        DecompressionBombWarning=RuntimeWarning,
+        DecompressionBombError=RuntimeError,
+    )
     pillow.ImageGrab = SimpleNamespace(grabclipboard=lambda: None)
     monkeypatch.setitem(sys.modules, "PIL", pillow)
     path = tmp_path / "screenshot"  # with no extension, so only the content can tell
@@ -452,7 +457,8 @@ def test_corrected_and_doubtful_cells_stand_out(
 def test_a_read_without_one_solution_exits_3(
     run: Run, image: SimpleNamespace, status: Status
 ) -> None:
-    image.scans(make_scan(INVALID if status == Status.INVALID else EASY, status))
+    read = INVALID if status == Status.INVALID else EASY
+    image.scans(make_scan(read, status, doubtful=(80,)))
     code, out, err = run("solve", "-o", "out.png", image.path)
     assert (code, out) == (3, "")
     assert ("in case a digit was missed" if status == Status.MULTIPLE else "misread") in err
@@ -523,10 +529,52 @@ def test_a_damaged_image_exits_2(run: Run, image: SimpleNamespace) -> None:
     def fail(file: object) -> None:
         raise SyntaxError("broken PNG file")
 
-    image.pillow.Image = SimpleNamespace(open=fail)
+    image.pillow.Image.open = fail
     code, _, err = run("solve", image.path)
     assert code == 2
     assert "may be damaged" in err
+
+
+def test_images_that_are_too_large_or_in_lab_colour_exit_2(
+    run: Run, image: SimpleNamespace
+) -> None:
+    def fail(file: object) -> None:
+        raise image.pillow.Image.DecompressionBombError("decompression bomb")
+
+    image.fake.mode = "LAB"
+    code, _, err = run("solve", image.path)
+    assert code == 2
+    assert "LAB colour" in err
+    image.pillow.Image.open = fail
+    code, _, err = run("solve", image.path)
+    assert code == 2
+    assert "too large" in err
+
+
+def test_a_large_image_opens_without_a_warning(
+    run: Run, image: SimpleNamespace, recwarn: pytest.WarningsRecorder
+) -> None:
+    def warn(file: object) -> FakeImage:
+        warnings.warn("could be a decompression bomb", RuntimeWarning, stacklevel=1)
+        return image.fake
+
+    image.pillow.Image.open = warn
+    assert run("solve", image.path)[0] == 0
+    assert not recwarn.list
+
+
+def test_a_mistake_in_a_clearly_read_puzzle_exits_1(run: Run, image: SimpleNamespace) -> None:
+    image.scans(make_scan(INVALID, Status.INVALID))
+    code, out, err = run("solve", image.path)
+    assert (code, out) == (1, "")
+    assert "the puzzle itself may have a mistake" in err
+    assert "misread" not in err
+
+
+def test_empty_text_is_not_stdin(run: Run, monkeypatch: pytest.MonkeyPatch) -> None:
+    give_stdin(monkeypatch, EASY.encode())
+    code, out, _ = run("solve", "")
+    assert (code, out) == (2, "")
 
 
 def test_other_commands_send_images_to_solve(run: Run, image: SimpleNamespace) -> None:

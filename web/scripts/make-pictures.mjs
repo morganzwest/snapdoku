@@ -36,6 +36,10 @@ const grid = (line, edit = {}) =>
   `<div class="grid">${[...line].map((digit, cell) => `<div>${edit[cell] ?? (digit === "0" ? "" : digit)}</div>`).join("")}</div>`;
 const swap = (line, cell, digit) => line.slice(0, cell) + digit + line.slice(cell + 1);
 
+// A 3 with a mark across its open side, which reads as an 8, though not for sure.
+const BLOT = `<span style="grid-area: 1/1">3</span><span style="grid-area: 1/1; width: 3px; height: 9px;
+  translate: -3.5px 3px; background: #222b3a; border-radius: 2px"></span>`;
+
 const screenshot = `<div class="phone">
   <div class="bar"><span>9:41</span><span>100%</span></div><h1>Daily puzzle</h1>
   <div class="facts"><span>Medium</span><span>Mistakes 0 of 3</span><span>00:07</span></div>
@@ -45,15 +49,17 @@ const screenshot = `<div class="phone">
 
 const pictures = {
   "public/example.png": screenshot,
-  // A 3 printed as an 8, next to another 8 in its row: the solver can tell what it should be.
+  // There is another 8 in the row, so the solver can tell that it is not one.
+  "tests/pictures/blot.png": grid(PUZZLE, { 71: BLOT }),
+  // The same 3 clearly printed as an 8. The mistake is in the puzzle, not in the reading.
   "tests/pictures/misprint.png": grid(swap(PUZZLE, 71, "8")),
   // A 3 or an 8? Part of it is missing, so it cannot be read for sure.
   "tests/pictures/smudge.png": grid(PUZZLE, {
     71: `<span style="grid-area: 1/1">8</span><span style="grid-area: 1/1; place-self: start; width: 22%;
       height: 23%; translate: 90.9% 167.4%; background: #fff"></span>`,
   }),
-  // Three digits swapped for others, so there is no telling what was meant.
-  "tests/pictures/hopeless.png": grid(swap(swap(swap(PUZZLE, 7, "1"), 20, "7"), 80, "6")),
+  // The mark again, and three digits swapped for others, so there is no telling what was meant.
+  "tests/pictures/hopeless.png": grid(swap(swap(swap(PUZZLE, 7, "1"), 20, "7"), 80, "6"), { 71: BLOT }),
   // Three clues left out. Every digit is right, but there are several answers.
   "tests/pictures/several.png": grid(swap(swap(swap(PUZZLE, 4, "0"), 60, "0"), 80, "0")),
   "tests/pictures/no-grid.png": `<div style="padding: 40px; font-size: 20px; width: 600px">

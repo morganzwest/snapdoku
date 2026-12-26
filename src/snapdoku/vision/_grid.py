@@ -1,4 +1,4 @@
-"""Finding the grid in an image and flattening it (steps 1 to 3)."""
+"""Finding the grid in an image and flattening it."""
 
 from __future__ import annotations
 

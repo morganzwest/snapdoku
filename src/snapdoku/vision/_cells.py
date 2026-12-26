@@ -1,4 +1,4 @@
-"""Cutting the digits out of a flattened grid (steps 4 and 5)."""
+"""Cutting the digits out of a flattened grid."""
 
 from __future__ import annotations
 

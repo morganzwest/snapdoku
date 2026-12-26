@@ -91,6 +91,15 @@ def test_one_wrong_digit_is_corrected_and_reported() -> None:
     assert result.scan is read, "the scan keeps what was read"
 
 
+def test_a_clear_digit_is_never_corrected() -> None:
+    # A misprint, or a slip by whoever filled it in. Changing another digit would solve it too.
+    wrong = "8" + EASY[1:]
+    read = make_scan(wrong, {0: read_as(8, 0.90, [5]), 1: read_as(3, 0.95, [4])})
+    result = _repair.check(read)
+    assert result.result.status == Status.INVALID
+    assert (result.corrections, result.doubtful) == ((), ())
+
+
 def test_a_mark_read_as_a_digit_is_cleared() -> None:
     result = _repair.check(make_scan(EASY, {2: read_as(7, 0.5, [0, 1, 2])}))
     assert result.result.solutions == answer(EASY)
@@ -162,7 +171,7 @@ def test_no_change_is_silent(wrong: int, known: bool, tries: int) -> None:
             read = rng.choice([digit for digit in range(1, 10) if digit != true])
             others = [digit for digit in range(1, 10) if digit not in (read, true)]
             likely = [true] if known else rng.sample(others, 2)
-            changes[cell] = read_as(read, rng.uniform(0.3, 0.99), likely)
+            changes[cell] = read_as(read, rng.uniform(0.3, 0.89), likely)
         read_scan = make_scan(TWO_WAYS, changes)
         result = _repair.check(read_scan)
         # Applying the corrections to what was read must account for the whole result.
@@ -223,7 +232,7 @@ def cell_window(corners: Sequence[Sequence[float]], cell: int) -> tuple[slice, s
     )
 
 
-def test_corrected_cells_are_not_drawn_over() -> None:
+def test_corrected_cells_are_outlined_and_not_drawn_over() -> None:
     image, result = solved("light.png")
     cells = result.scan.board.cells
     cell = next(n for n, digit in enumerate(cells) if digit)
@@ -231,7 +240,13 @@ def test_corrected_cells_are_not_drawn_over() -> None:
     misread[cell] = cells[cell] % 9 + 1
     pretend = Scan(Board(tuple(misread)), result.scan.reads, result.scan.corners)
     corrected = ScanResult(pretend, result.result, ((cell, misread[cell], cells[cell]),), ())
-    assert draw_solution(image, corrected).tobytes() == draw_solution(image, result).tobytes()
+    plain, marked = (np.asarray(draw_solution(image, r)).astype(int) for r in (result, corrected))
+    changed = np.abs(marked - plain).max(axis=2) > 0
+    corners = BOARDS["light.png"]["corners"]
+    assert not changed[cell_window(corners, cell)].any(), "the digit can still be seen"
+    assert changed.any()
+    for other in range(81):
+        assert other == cell or not changed[cell_window(corners, other)].any()
 
 
 @pytest.mark.parametrize("mode", ["RGBA", "L", "P", "LA", "CMYK"])

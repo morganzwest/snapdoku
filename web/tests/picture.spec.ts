@@ -62,12 +62,21 @@ test("reads a picture with the network cut off", async ({ page }) => {
 });
 
 test("says what it corrected, and marks it", async ({ page }) => {
-  await choose(page, "misprint.png");
+  await choose(page, "blot.png");
   await expect(messages(page)).toContainText("Solved, after a correction");
   await expect(messages(page)).toContainText("Read R8C9 as 8, corrected to 3.");
   await expect(cell(page, "R8C9")).toHaveAccessibleName("R8C9, clue 3, was 8, corrected");
   await expect(cell(page, "R8C9")).toContainText("was 8");
   expect(await board(page)).toBe(EXAMPLE_ANSWER);
+});
+
+test("never corrects a digit that is clearly printed", async ({ page }) => {
+  await choose(page, "misprint.png");
+  await expect(messages(page)).toContainText("Read, but the puzzle has no answer");
+  await expect(messages(page)).toContainText("8 appears twice in row 8");
+  await expect(messages(page)).toContainText("the puzzle itself may have a mistake");
+  await expect(cell(page, "R8C9")).toHaveAccessibleName(/clue 8/);
+  expect(await kinds(page, "answer")).toBe(0);
 });
 
 test("says what it doubts, and marks it", async ({ page }) => {
@@ -84,7 +93,7 @@ test("shows a refused read, so that it can be fixed and solved", async ({ page }
   await expect(messages(page)).toContainText("Read, but some digits look wrong");
   await expect(messages(page)).toContainText("1 appears twice in row 1: R1C5 and R1C8.");
   expect(await kinds(page, "answer")).toBe(0);
-  for (const [name, digit] of [["R1C8", "4"], ["R3C3", "1"], ["R9C9", "4"]] as const) {
+  for (const [name, digit] of [["R1C8", "4"], ["R3C3", "1"], ["R8C9", "3"], ["R9C9", "4"]] as const) {
     await cell(page, name).click();
     await page.keyboard.type(digit);
   }

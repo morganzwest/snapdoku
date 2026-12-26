@@ -11,7 +11,7 @@ for (const colorScheme of ["light", "dark"] as const) {
   test(`has no accessibility faults that axe can find, in ${colorScheme} mode`, async ({ page }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     await expectAccessible(page);
-    await choose(page, "misprint.png");
+    await choose(page, "blot.png");
     await expect(messages(page)).toContainText("Solved, after a correction");
     await expectAccessible(page);
     await press(page, "Show steps");
