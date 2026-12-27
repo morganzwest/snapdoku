@@ -20,6 +20,12 @@ const shots = {
     await page.locator("#steps").click();
     await page.locator("#working li button", { hasText: "Claiming" }).first().click();
   }],
+  "desktop-light-performance": [desktop, "light", async (page) => {
+    await page.locator("#example").click();
+    await heading(page, "Read and solved");
+    await page.locator("[aria-controls=performance]").click();
+    await page.locator("#performance .figures").first().waitFor();
+  }],
   "phone-light-corrected": [phone, "light", async (page) => {
     await page.locator("#file").setInputFiles("tests/pictures/blot.png");
     await heading(page, "after a correction");

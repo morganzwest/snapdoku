@@ -13,7 +13,7 @@ np = pytest.importorskip("numpy")
 cv2 = pytest.importorskip("cv2")
 Image = pytest.importorskip("PIL.Image")
 
-from snapdoku.vision import GridNotFound, Scan, _cells, _grid, _model, scan  # noqa: E402
+from snapdoku.vision import GridNotFound, Scan, _cells, _grid, _model, _scan, scan  # noqa: E402
 
 DATA = Path(__file__).parent / "data/vision"
 BOARDS = json.loads((DATA / "boards/labels.json").read_text(encoding="utf-8"))
@@ -47,6 +47,13 @@ def test_scan_describes_each_cell() -> None:
             assert cell.confidence + sum(chances) == pytest.approx(1, abs=1e-4)
             assert cell.ink > 0
     assert any(cell.ink > 0 for cell in result.reads if not cell.digit), "pencil marks are ink"
+
+
+def test_scan_reports_each_stage_without_changing_the_result() -> None:
+    stages: list[str] = []
+    with Image.open(DATA / "boards/light.png") as image:
+        assert _scan.scan(image, stages.append) == scan(image)
+    assert stages == ["find", "cut", "read"]
 
 
 def test_exif_rotation_is_applied_and_the_image_is_not_changed() -> None:

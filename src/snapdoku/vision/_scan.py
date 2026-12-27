@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 import numpy as np
@@ -14,15 +15,22 @@ from snapdoku.vision._grid import load_grey, locate
 from snapdoku.vision._model import CLASSES, classify
 
 Array = np.ndarray[Any, np.dtype[Any]]
+Lap = Callable[[str], None]
 
 
-def scan(image: Image.Image) -> Scan:
+def _no_lap(stage: str) -> None:
+    pass
+
+
+def scan(image: Image.Image, lap: Lap = _no_lap) -> Scan:
+    """Read an image, calling `lap` with `find`, `cut` and `read` as each of those stages ends."""
     grey, scale = load_grey(image)
     found = locate(grey)
     if found is None:
         raise GridNotFound("No 9x9 grid was found in the image.")
+    lap("find")
     corners, flat = found
-    reads = read_cells(flat)
+    reads = read_cells(flat, lap)
     return Scan(
         board=Board(tuple(read.digit for read in reads)),
         reads=reads,
@@ -30,12 +38,15 @@ def scan(image: Image.Image) -> Scan:
     )
 
 
-def read_cells(flat: Array) -> tuple[CellRead, ...]:
+def read_cells(flat: Array, lap: Lap = _no_lap) -> tuple[CellRead, ...]:
     """Read the 81 cells of a flattened grid."""
     cells = cut_cells(flat)
+    lap("cut")
     glyphs = [cell.glyph for cell in cells if cell.glyph is not None]
     rows = iter(classify(np.stack(glyphs)) if glyphs else ())
-    return tuple(_blank(cell) if cell.glyph is None else _read(cell, next(rows)) for cell in cells)
+    reads = tuple(_blank(cell) if cell.glyph is None else _read(cell, next(rows)) for cell in cells)
+    lap("read")
+    return reads
 
 
 def _blank(cell: Cell) -> CellRead:

@@ -20,5 +20,7 @@ You need Python 3.11 or later and Node 24. Run these in this folder:
 - **`src/worker.ts`** loads Pyodide in a worker: the solver first, and NumPy, Pillow and OpenCV only
   when a picture is added.
 - **`src/main.ts`** holds the state of the page.
+- **`src/performance.ts`** draws the panel behind "Show performance". Its figures are measured only when
+  it is opened, and it compares them with `../benchmarks/results.json`.
 
 The fonts are Azeret Mono, Libre Franklin and Shantell Sans, all under the SIL Open Font License.

@@ -9,6 +9,8 @@ Give it a screenshot of a Sudoku and it writes in the answer.
 
 **[Try it in your browser](https://morganzwest.github.io/snapdoku/)**. There is nothing to install, and your pictures stay on your device.
 
+After a solve, **Show performance** breaks down how long each part took and what the solver had to do.
+
 It is also a command-line tool and a Python library. It solves, explains each step in plain English, rates difficulty and makes new puzzles.
 
 ## Install
