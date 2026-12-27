@@ -5,8 +5,10 @@ import { make } from "./grid";
 
 export interface Action {
   label: string;
-  run(): void;
+  run(button: HTMLButtonElement): void;
   main?: boolean;
+  /** The id of something that this opens and closes. */
+  controls?: string;
 }
 
 export interface Message {
@@ -22,12 +24,14 @@ export interface Message {
 export class Printer {
   onselect: (cell: number) => void = () => {};
   onpoint: (cell: number | null) => void = () => {};
+  onshow: () => void = () => {};
   #live = document.querySelector<HTMLElement>("#live")!;
   #bar: HTMLProgressElement | null = null;
 
   constructor(readonly element: HTMLElement) {}
 
   show(message: Message) {
+    this.onshow();
     const { title, tone = "plain", lines = [], actions = [], progress } = message;
     this.element.dataset.tone = tone;
     const parts: Node[] = [make("h2", "", title)];
@@ -40,10 +44,14 @@ export class Printer {
     for (const line of lines) parts.push(this.text(line));
     if (actions.length) {
       const row = make("div", "row");
-      for (const { label, run, main } of actions) {
+      for (const { label, run, main, controls } of actions) {
         const button = make("button", main ? "strong" : "", label);
         button.type = "button";
-        button.addEventListener("click", run);
+        if (controls) {
+          button.setAttribute("aria-controls", controls);
+          button.setAttribute("aria-expanded", "false");
+        }
+        button.addEventListener("click", () => run(button));
         row.append(button);
       }
       parts.push(row);

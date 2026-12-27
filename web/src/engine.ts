@@ -39,6 +39,31 @@ export interface Scanned extends Solved {
   corners: [number, number][];
   corrections: [cell: number, read: number, corrected: number][];
   doubtful: number[];
+  /** How long each part of the reading took, in milliseconds. */
+  stages: { find: number; cut: number; read: number; check: number };
+}
+
+/** What a solve cost. Times are in milliseconds. */
+export interface Performance {
+  /** Finding the answer and proving that it is the only one, timed over and over. */
+  solve: { runs: number; typical: number; fastest: number; slowest: number };
+  /** Only finding it. */
+  first: number;
+  rate: number;
+  nodes: number;
+  first_nodes: number;
+  techniques: [name: string, count: number][];
+  finished: boolean;
+  given: number;
+  /** Squares filled in before the first guess. */
+  before: number;
+  guesses: number;
+  undone: number;
+  /** The most guesses standing at one time. */
+  most: number;
+  /** Digits written, including those rubbed out again. */
+  written: number;
+  curve: [move: number, filled: number][];
 }
 
 export interface Step {
@@ -69,6 +94,7 @@ export interface Commands {
   hint: { in: [line: string]; out: Step | null };
   explain: { in: [line: string]; out: Explanation };
   trace: { in: [line: string]; out: TraceEvent[] };
+  performance: { in: [line: string]; out: Performance };
   generate: { in: [difficulty: Difficulty]; out: { line: string; difficulty: Difficulty } };
   scan: { in: [picture: Pixels]; out: Scanned };
   draw: { in: [line: string]; out: Pixels };

@@ -5,13 +5,16 @@ strings. Everything about Sudoku comes from the package; this only gathers and n
 """
 
 import json
+import statistics
 import time
+from collections import Counter
 from dataclasses import asdict, replace
 from itertools import islice
 
 from snapdoku import Board, Status, explain, generate, hint, solve, solve_trace
 
 _LONGEST_TRACE = 20_000
+_CURVE_PARTS = 150  # how finely to draw a long search
 _picture = None  # the last image scanned, and what was read from it
 _scanned = None
 
@@ -101,6 +104,101 @@ def _trace(line):
     ]
 
 
+def _performance(line):
+    """Time a solve properly, and count what the solver did. The board must have one answer."""
+    board = Board.parse(line)
+    first = solve(board, limit=1)
+    both = solve(board)
+    explanation = explain(board)
+    [rate] = _time(lambda: explain(board))
+    # The browser speeds code up as it runs, so let that happen before timing the solver.
+    _time(lambda: solve(board))
+    whole, search = _time(lambda: solve(board), lambda: solve(board, limit=1))
+    return {
+        "solve": whole,
+        "first": search["typical"],
+        "rate": rate["typical"],
+        "nodes": both.nodes,
+        "first_nodes": first.nodes,
+        "techniques": Counter(step.technique for step in explanation.steps).most_common(),
+        "finished": explanation.finished,
+        **_follow(board),
+    }
+
+
+def _time(*works, budget=0.3, fewest=3):
+    """Time some work in milliseconds, over as many runs as fit in the budget.
+
+    A browser's clock only ticks every 0.1 ms, so quick work is timed several runs at a time.
+    Works to be compared take turns, so that anything slowing the browser down affects them all.
+    """
+    clock = time.perf_counter
+    start = clock()
+    for work in works:
+        work()
+    once = max(clock() - start, 0.0001)
+    group = int(0.01 / once) + 1
+    times = [[] for _ in works]
+    start = clock()
+    while not times[0] or clock() - start < budget or (len(times[0]) < fewest and once < 1):
+        for work, taken in zip(works, times, strict=True):
+            lap = clock()
+            for _ in range(group):
+                work()
+            taken.append((clock() - lap) * 1000 / group)
+    return [
+        {
+            "runs": len(taken) * group,
+            "typical": statistics.median(taken),
+            "fastest": min(taken),
+            "slowest": max(taken),
+        }
+        for taken in times
+    ]
+
+
+def _follow(board):
+    """Go through the search for the answer, counting what happens."""
+    given = 81 - board.cells.count(0)
+    filled = [given]
+    kinds = Counter()
+    before = 81 - given
+    held = most = 0
+    for event in solve_trace(board):
+        if event.kind in ("given", "solved"):
+            continue
+        if event.kind == "guess":
+            if not kinds["guess"]:
+                before = filled[-1] - given
+            held += 1
+            most = max(most, held)
+        elif event.kind == "backtrack":
+            held -= 1
+        kinds[event.kind] += 1
+        filled.append(81 - event.cells.count(0))
+    return {
+        "given": given,
+        "before": before,
+        "guesses": kinds["guess"],
+        "undone": kinds["backtrack"],
+        "most": most,
+        "written": kinds["single"] + kinds["guess"],
+        "curve": _thin(list(enumerate(filled))),
+    }
+
+
+def _thin(points):
+    """Keep the highest and lowest of each part of a long line, so that it looks the same."""
+    if len(points) <= 2 * _CURVE_PARTS:
+        return points
+    kept = {points[0], points[-1]}
+    for part in range(_CURVE_PARTS):
+        start, end = (len(points) * n // _CURVE_PARTS for n in (part, part + 1))
+        kept.add(min(points[start:end], key=lambda point: point[1]))
+        kept.add(max(points[start:end], key=lambda point: point[1]))
+    return sorted(kept)
+
+
 def _attempt(seed):
     """Make one puzzle and rate it.
 
@@ -117,13 +215,25 @@ def scan_pixels(pixels, width, height):
     from PIL import Image
 
     from snapdoku import vision
+    from snapdoku.vision._repair import check
+    from snapdoku.vision._scan import scan
 
     _picture = _scanned = None
     image = Image.frombytes("RGBA", (width, height), pixels.to_bytes()).convert("RGB")
+    stages = {}
+    last = time.perf_counter()
+
+    def lap(stage):
+        nonlocal last
+        now = time.perf_counter()
+        stages[stage] = (now - last) * 1000
+        last = now
+
     try:
-        found = vision.scan_and_solve(image)
+        found = check(scan(image, lap))
     except vision.GridNotFound as error:
         return json.dumps({"refused": "GridNotFound", "message": str(error)})
+    lap("check")
     _picture, _scanned = image, found
     cells = list(found.scan.board.cells)
     for cell, _, corrected in found.corrections:
@@ -138,6 +248,7 @@ def scan_pixels(pixels, width, height):
         "corners": found.scan.corners,
         "corrections": found.corrections,
         "doubtful": found.doubtful,
+        "stages": stages,
     }
     return json.dumps({"value": value})
 
@@ -166,5 +277,6 @@ _COMMANDS = {
     "hint": _hint,
     "explain": _explain,
     "trace": _trace,
+    "performance": _performance,
     "attempt": _attempt,
 }

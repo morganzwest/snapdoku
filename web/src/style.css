@@ -653,6 +653,170 @@ details li button[aria-current="step"] {
   box-shadow: inset 5px 0 0 var(--ink);
 }
 
+/* The figures about a solve */
+
+#performance {
+  border-top: 3px solid var(--ink);
+  padding-top: 0.75rem;
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  min-width: 0;
+  scroll-margin: 0.75rem;
+}
+#performance[data-busy] {
+  min-height: 70vh; /* so that it can scroll to the top before there is anything in it */
+}
+#performance .title {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 1rem;
+}
+#performance h2 {
+  font-size: 1.25rem;
+}
+#performance .total {
+  font: 600 1rem/1.25 var(--print);
+}
+#performance .title button {
+  grid-area: 1 / 2 / span 2;
+}
+#performance h3 {
+  margin: 0;
+  font: 700 1rem/1.25 var(--print);
+  letter-spacing: -0.03em;
+}
+#performance section,
+.figures {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  min-width: 0;
+}
+.figures {
+  gap: 1.5rem;
+}
+#performance dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.9375rem;
+}
+#performance dl:not(.bars) > div:nth-child(odd) {
+  background: var(--band);
+}
+#performance dd {
+  font: 600 0.8125rem/1.6 var(--print);
+  text-align: right;
+}
+#performance .bars {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.35rem 0.75rem;
+}
+#performance .bars > div {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  padding: 0;
+}
+#performance .bars dd {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: left;
+  white-space: nowrap;
+}
+.bars i {
+  /* The longest bar still leaves room for its figure. */
+  width: calc((100% - 5rem) * var(--part));
+  min-width: 2px;
+  height: 0.875rem;
+  border-radius: 0 4px 4px 0;
+  background: var(--pen);
+}
+.against > div:not(:first-child) i {
+  background: color-mix(in oklab, var(--soft) 65%, var(--paper));
+}
+.against > div:first-child dt {
+  font-weight: 700;
+}
+
+.plot {
+  position: relative;
+  height: 11rem;
+  margin: 0.4rem 0 0 1.75rem;
+}
+.plot svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.plot path {
+  fill: none;
+}
+.plot .line {
+  stroke: var(--pen);
+  stroke-width: 1.75px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.plot .under {
+  fill: var(--pen);
+  opacity: 0.1;
+}
+.tick {
+  position: absolute;
+  right: 0;
+  left: -1.75rem;
+  bottom: calc(100% * var(--up));
+  font: 500 0.6875rem/1 var(--print);
+  color: var(--soft);
+  translate: 0 50%;
+  pointer-events: none;
+}
+.tick::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 1.75rem;
+  right: 0;
+  border-top: 1px solid var(--rule);
+  opacity: 0.6;
+}
+.cursor {
+  position: absolute;
+  inset-block: 0;
+  left: calc(100% * var(--at));
+  border-left: 1px solid var(--ink);
+  pointer-events: none;
+}
+.tip {
+  position: absolute;
+  top: 0;
+  left: calc(100% * var(--at));
+  translate: calc(-100% * var(--at)) 0;
+  padding: 0.2rem 0.5rem;
+  border-radius: 3px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ends {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.4rem 0 0 1.75rem;
+  font: 500 0.6875rem/1.4 var(--print);
+  color: var(--soft);
+}
+
 #picture {
   display: grid;
   gap: 0.6rem;
@@ -798,6 +962,10 @@ textarea {
   [data-mode="hint"] #print {
     order: 1;
   }
+  #performance {
+    order: 1;
+    margin-block: 0.5rem;
+  }
   #picture,
   .key {
     order: 6;
@@ -875,6 +1043,14 @@ textarea {
   .act,
   #engine {
     width: var(--board);
+  }
+  #performance,
+  #performance .wide {
+    grid-column: 1 / -1;
+  }
+  .figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 2.5rem;
   }
 }
 

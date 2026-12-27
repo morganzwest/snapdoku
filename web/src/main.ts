@@ -10,12 +10,14 @@ import {
   LoadFailed,
   type Pixels,
   type Reply,
+  type Scanned,
   Refused,
   type Step,
   Stopped,
   type TraceEvent,
 } from "./engine";
 import { type CellView, Grid, type Kind, make } from "./grid";
+import { PerformancePanel } from "./performance";
 import { getPixels, Picture, toPng } from "./picture";
 import { type Action, Printer } from "./print";
 import { describeConflicts, describeProblem, describeReading, LEVELS, type Marks } from "./words";
@@ -34,6 +36,7 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const engine = new Engine();
 const grid = new Grid($("#grid"));
 const printer = new Printer($("#print"));
+const performancePanel = new PerformancePanel($("#performance"));
 
 // ---------------------------------------------------------------------------------------------
 // What is on the page
@@ -51,6 +54,7 @@ let replay: { views: CellView[]; timer: number } | null = null;
 let picture: Picture | null = null;
 let pictureName = "sudoku";
 let readable = false; // whether the picture was read, so that an answer can be drawn on it
+let scanned: Scanned | null = null;
 
 /** Goes up whenever the user starts something, so that late results can be ignored. */
 let job = 0;
@@ -67,6 +71,7 @@ const lineOf = (...kinds: Kind[]) =>
 const clues = () => lineOf("clue");
 
 function render() {
+  performancePanel.close(); // it is about the answer that was on the board
   grid.element.classList.remove("written"); // only a new answer is written in, not every redraw
   grid.render(replay?.views ?? (guide ? guideViews() : entryViews()));
   document.body.dataset.mode = guide ? (guide.single ? "hint" : "steps") : "edit";
@@ -441,6 +446,13 @@ function fillIn(
   const actions: Action[] = [];
   if (line !== solution) actions.push({ label: "Watch it solve", run: () => void watch(line) });
   if (picture && readable && unique) actions.push({ label: "Save the solved picture", run: () => void save(line) });
+  if (unique && line !== solution) {
+    actions.push({
+      label: SHOW_PERFORMANCE,
+      controls: "performance",
+      run: (toggle) => void showPerformance(line, toggle),
+    });
+  }
   printer.show({ title, tone: "good", lines, actions });
   render();
   if (!calm.matches) {
@@ -450,6 +462,42 @@ function fillIn(
 }
 
 button("solve").addEventListener("click", solve);
+
+const SHOW_PERFORMANCE = "Show performance";
+printer.onshow = () => performancePanel.close();
+
+/** Open or close the figures about a solve. They are only worked out when asked for. */
+async function showPerformance(line: string, toggle: HTMLButtonElement) {
+  if (performancePanel.isOpen) return performancePanel.close();
+  const wanted = performancePanel.open(() => {
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.textContent = SHOW_PERFORMANCE;
+  }, toggle);
+  toggle.setAttribute("aria-expanded", "true");
+  toggle.textContent = "Hide performance";
+  printer.say("Measuring the performance");
+  performancePanel.element.scrollIntoView({
+    block: "start",
+    behavior: calm.matches ? "auto" : "smooth",
+  });
+  try {
+    const found = await engine.run("performance", line);
+    if (!wanted()) return;
+    // Someone may have changed the clues since the picture was read.
+    const total = performancePanel.fill(found, scanned?.line === line ? scanned : null);
+    printer.say(`Performance. ${total}.`);
+  } catch (error) {
+    if (!wanted()) return;
+    performancePanel.close();
+    if (error instanceof Stopped) return;
+    console.error(error);
+    printer.show({
+      title: "The solve could not be measured",
+      tone: "bad",
+      lines: ["The answer is still on the grid. Press Solve to try again."],
+    });
+  }
+}
 
 async function watch(line: string) {
   const solved = entries;
@@ -922,6 +970,7 @@ async function scan(file: File) {
       const found = await engine.run("scan", given);
       if (!wanted()) return;
       readable = true;
+      scanned = found;
       picture!.locate(found.corners);
       showPicture("Your picture, to check against");
       const reading = describeReading(found);
@@ -1001,6 +1050,7 @@ function dropPicture() {
   if (picture) URL.revokeObjectURL(picture.url);
   picture = null;
   readable = false;
+  scanned = null;
   $("#picture").hidden = true;
   $("#picture").replaceChildren();
 }

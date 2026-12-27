@@ -107,7 +107,7 @@ export function describeProblem(line: string, result: Solved): { message: Messag
   return { message: { title: "No answer fits these clues", tone: "bad", lines }, marks };
 }
 
-const percent = (chance: number) => `${Math.floor(chance * 100)}%`;
+export const percent = (chance: number) => `${Math.floor(chance * 100)}%`;
 
 /** Say what was changed or is in doubt in a picture, and mark those cells. */
 export function describeReading(scan: Scanned): { lines: string[]; marks: Marks } {
