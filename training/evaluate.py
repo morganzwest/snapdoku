@@ -40,7 +40,7 @@ from render import CATEGORIES, DAMAGED, PHOTOS, SCREENSHOTS, random_puzzle, rend
 
 from snapdoku.board import Board, cell_name
 from snapdoku.solver import Status, solve
-from snapdoku.vision import GridNotFound, scan_and_solve
+from snapdoku.vision import IMAGE_FORMATS, GridNotFound, scan_and_solve
 
 HERE = Path(__file__).parent
 PHOTO_FOLDER = HERE.parent / "tests/data/vision/photos"
@@ -115,7 +115,7 @@ def photographs(folder: Path = PHOTO_FOLDER) -> list[Outcome]:
     outcomes = []
     for name, line in labels.items():
         category = "photos of objects" if name in OBJECTS else "photos of paper"
-        with Image.open(folder / name) as image:
+        with Image.open(folder / name, formats=IMAGE_FORMATS) as image:
             outcomes.append(read_board(name, category, image, [int(c) for c in line]))
     return outcomes
 

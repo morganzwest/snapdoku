@@ -12,6 +12,8 @@ import importlib
 import io
 import json
 import os
+import shutil
+import subprocess
 import sys
 import warnings
 from collections.abc import Callable, Iterator, Sequence
@@ -209,7 +211,7 @@ class _Input:
         return (
             head.startswith(_IMAGE_STARTS)
             or (head[:4] == b"RIFF" and head[8:] == b"WEBP")
-            or head[4:8] == b"ftyp"  # HEIC and AVIF
+            or (head[:2] == b"\0\0" and head[4:8] == b"ftyp")  # HEIC and AVIF, after a length
         )
 
     def board(self) -> Board:
@@ -275,27 +277,56 @@ def _needs_vision() -> Iterator[None]:
 def _open_image(given: _Input) -> Image.Image:
     with _needs_vision():
         from PIL import Image
+
+        from snapdoku.vision import IMAGE_FORMATS
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", Image.DecompressionBombWarning)
-            image = Image.open(io.BytesIO(given.data))
+            image = Image.open(io.BytesIO(given.data), formats=IMAGE_FORMATS)
             image.load()
     except Image.DecompressionBombError:
         raise CliError(f"{given.name} is too large. Shrink or crop it and try again.") from None
     except Exception:  # Pillow raises many kinds of error for damaged files
-        raise CliError(
-            f"Cannot open {given.name} as an image. It may be damaged, or of a kind Pillow does "
-            "not support, such as HEIC."
-        ) from None
+        raise _cannot_open(given.name) from None
     if image.mode == "LAB":
         raise CliError(f"{given.name} uses LAB colour. Save it as a PNG or JPEG and try again.")
     return image
 
 
+def _cannot_open(name: str) -> CliError:
+    return CliError(
+        f"Cannot open {name} as an image. It may be damaged, or of a kind that is not supported, "
+        "such as HEIC."
+    )
+
+
+def _clipboard_command() -> list[str] | None:
+    """The command that prints a copied image, or None to leave it to Pillow.
+
+    On Linux, Pillow runs the same commands but opens every kind of image it knows.
+    """
+    if sys.platform in ("win32", "darwin"):
+        return None
+    wayland, x11 = bool(os.getenv("WAYLAND_DISPLAY")), bool(os.getenv("DISPLAY"))
+    if (wayland or not x11) and shutil.which("wl-paste"):
+        return ["wl-paste", "-t", "image"]
+    if not wayland and shutil.which("xclip"):
+        return ["xclip", "-selection", "clipboard", "-t", "image/png", "-o"]
+    return None  # Pillow says what to install
+
+
 def _clipboard_image() -> Image.Image:
     with _needs_vision():
         from PIL import ImageGrab
+
+        from snapdoku.vision import IMAGE_FORMATS
     try:
+        if command := _clipboard_command():
+            done = subprocess.run(command, capture_output=True)
+            if done.returncode:
+                reason = done.stderr.decode(errors="replace").strip()
+                raise CliError(f"There is no image on the clipboard. {reason}".rstrip())
+            return _open_image(_Input("the clipboard", done.stdout))
         found = ImageGrab.grabclipboard()
     except (NotImplementedError, OSError) as error:
         raise CliError(
@@ -310,6 +341,8 @@ def _clipboard_image() -> Image.Image:
         raise CliError("The files on the clipboard are not images.")
     if found is None:
         raise CliError("There is no image on the clipboard.")
+    if found.format not in (*IMAGE_FORMATS, "DIB"):  # DIB is how Windows copies a bitmap
+        raise _cannot_open("the clipboard")
     return found
 
 
