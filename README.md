@@ -83,7 +83,7 @@ Each cell keeps its remaining options as nine bits in one integer. Placing a dig
 
 ### Reading images
 
-[OpenCV](https://opencv.org/) finds the grid and flattens it, even if the page is tilted or curved. A small neural network then reads the digits. It has 27,562 weights, takes up 112 KB, and was trained on [Google Fonts](https://github.com/google/fonts) digits drawn with blur, shadows, noise and pencil marks. It runs in plain NumPy, which is why the same code works in the browser.
+[OpenCV](https://opencv.org/) finds the grid and flattens it, even if the page is tilted or curved. A small neural network then reads the digits. If they don't make a puzzle with one answer and some are in doubt, it tries the grid sideways and upside down too, and tells you if it had to turn the picture. The network has 27,562 weights, takes up 112 KB, and was trained on [Google Fonts](https://github.com/google/fonts) digits drawn with blur, shadows, noise and pencil marks. It runs in plain NumPy, which is why the same code works in the browser.
 
 A misread digit usually makes a puzzle impossible, so the solver doubles as a proofreader. It tries changing one or two of the digits it was least sure of. If exactly one change gives a single answer, snapdoku makes it, outlines the cell and tells you: `Read R5C4 as 7, corrected to blank.` It never changes a digit it read clearly. If those don't add up, it says the puzzle itself may have a mistake.
 

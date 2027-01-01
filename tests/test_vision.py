@@ -15,7 +15,7 @@ cv2 = pytest.importorskip("cv2")
 Image = pytest.importorskip("PIL.Image")
 ImageOps = pytest.importorskip("PIL.ImageOps")
 
-from snapdoku.vision import GridNotFound, Scan, _cells, _grid, _model, _scan, scan  # noqa: E402
+from snapdoku.vision import CellRead, GridNotFound, Scan, _cells, _grid, _model, _scan, scan  # noqa: E402
 
 DATA = Path(__file__).parent / "data/vision"
 BOARDS = json.loads((DATA / "boards/labels.json").read_text(encoding="utf-8"))
@@ -33,6 +33,71 @@ def test_reads_every_cell_of_a_rendered_board(name: str) -> None:
     side = np.linalg.norm(np.subtract(*BOARDS[name]["corners"][:2]))
     off = np.linalg.norm(np.subtract(result.corners, BOARDS[name]["corners"]), axis=1)
     assert off.max() < 0.25 * side / 9
+
+
+# How to turn an image clockwise, by how many degrees.
+CLOCKWISE = {
+    90: Image.Transpose.ROTATE_270,
+    180: Image.Transpose.ROTATE_180,
+    270: Image.Transpose.ROTATE_90,
+}
+
+
+@pytest.mark.parametrize("degrees", CLOCKWISE)
+@pytest.mark.parametrize("name", BOARDS)
+def test_reads_a_board_that_is_sideways_or_upside_down(name: str, degrees: int) -> None:
+    with Image.open(DATA / "boards" / name) as image:
+        width, height = image.size
+        result = scan(image.transpose(CLOCKWISE[degrees]))
+    assert result.board.to_line() == BOARDS[name]["cells"]
+    assert result.turned == degrees
+    x, y = np.transpose(BOARDS[name]["corners"])
+    moved = {90: (height - y, x), 180: (width - x, height - y), 270: (y, width - x)}[degrees]
+    expected = np.transpose(moved)
+    side = np.linalg.norm(expected[1] - expected[0])
+    off = np.linalg.norm(result.corners - expected, axis=1)
+    assert off.max() < 0.25 * side / 9, "the corners start at the top left of the puzzle"
+
+
+@pytest.mark.parametrize("name", BOARDS)
+def test_an_upright_board_is_read_only_once(name: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    flats = []
+
+    def cut(flat: np.ndarray) -> list[_cells.Cell]:
+        flats.append(flat)
+        return _cells.cut_cells(flat)
+
+    monkeypatch.setattr(_scan, "cut_cells", cut)
+    assert read(name).turned == 0
+    assert len(flats) == 1
+
+
+def reading(*confidences: float) -> tuple[CellRead, ...]:
+    """Digits read with these confidences, in a grid that is blank after them."""
+    digits = [CellRead(1, confidence, (), 0.1) for confidence in confidences]
+    return (*digits, *[CellRead(0, 1.0, (), 0.0)] * (81 - len(digits)))
+
+
+def test_a_turn_is_used_only_if_its_digits_are_clearly_surer() -> None:
+    poor, fair, good = (reading(*[sure] * 30) for sure in (0.7, 0.9, 0.99))
+    assert _scan._pick_turn([poor, poor, good, poor]) == 2
+    assert _scan._pick_turn([good, poor, fair, poor]) == 0
+    assert _scan._pick_turn([fair, poor, reading(*[0.94] * 30), poor]) == 0, "close to upright"
+    assert _scan._pick_turn([poor, good, poor, good]) == 0, "nothing shows which turn is right"
+    assert _scan._pick_turn([good] * 4) == 0
+
+
+def test_digits_that_are_missing_from_a_reading_count_against_it() -> None:
+    poor, fair = (reading(*[sure] * 30) for sure in (0.7, 0.9))
+    few = reading(*[0.999] * 8)
+    assert _scan._pick_turn([fair, few, poor, few]) == 0
+    assert _scan._pick_turn([few, fair, few, poor]) == 1
+    assert _scan._pick_turn([reading(), fair, reading(), poor]) == 1
+
+
+def test_a_few_digits_are_too_little_to_turn_a_picture_for() -> None:
+    poor, good = (reading(*[sure] * 16) for sure in (0.7, 0.99))
+    assert _scan._pick_turn([poor, poor, good, poor]) == 0
 
 
 def test_scan_describes_each_cell() -> None:

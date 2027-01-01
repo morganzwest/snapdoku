@@ -486,12 +486,16 @@ def _problem(result: SolveResult) -> str:
 
 
 def _scan_notes(outcome: ScanResult) -> list[str]:
-    """Report every corrected or doubtful cell, and faint marks when a clue seems missing."""
+    """Report a turned picture, corrected and doubtful cells, and marks that may be a clue."""
 
     def named(digit: int) -> str:
         return str(digit) if digit else "blank"
 
-    notes = [
+    notes = []
+    if outcome.scan.turned:
+        way = "upside down" if outcome.scan.turned == 180 else "on its side"
+        notes.append(f"The picture is {way}, so it was turned to read the puzzle.")
+    notes += [
         f"Read {cell_name(cell)} as {named(read)}, corrected to {named(corrected)}."
         for cell, read, corrected in outcome.corrections
     ]
@@ -540,6 +544,7 @@ def _describe_scan(outcome: ScanResult) -> dict[str, Any]:
     # NumPy numbers are not JSON, so convert whatever came from the reader.
     return {
         "read": outcome.scan.board.to_line(),
+        "turned": outcome.scan.turned,
         "corrections": [
             {"cell": cell_name(cell), "read": int(read), "corrected": int(corrected)}
             for cell, read, corrected in outcome.corrections

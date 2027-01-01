@@ -342,6 +342,7 @@ def make_scan(
     status: Status = Status.UNIQUE,
     corrections: tuple[tuple[int, int, int], ...] = (),
     doubtful: tuple[int, ...] = (),
+    turned: int = 0,
 ) -> ScanResult:
     board = Board.parse(read)
     reads = tuple(
@@ -353,7 +354,7 @@ def make_scan(
         Status.MULTIPLE: (Board.parse(SOLVED), Board.parse(OTHER)),
     }.get(status, ())
     result = SolveResult(status, solutions, 1, board.conflicts())
-    return ScanResult(Scan(board, reads, ()), result, corrections, doubtful)
+    return ScanResult(Scan(board, reads, (), turned), result, corrections, doubtful)
 
 
 @pytest.fixture
@@ -452,6 +453,27 @@ def test_corrected_and_doubtful_cells_are_always_reported(run: Run, image: Simpl
         {"cell": "R1C3", "read": 0, "corrected": 4},
     ]
     assert found["doubtful"] == [{"cell": "R1C5", "read": 7, "confidence": 0.71}]
+
+
+@pytest.mark.parametrize(
+    ("turned", "way"), [(90, "on its side"), (180, "upside down"), (270, "on its side")]
+)
+def test_a_turned_picture_is_always_reported(
+    run: Run, image: SimpleNamespace, turned: int, way: str
+) -> None:
+    note = f"The picture is {way}, so it was turned to read the puzzle."
+    image.scans(make_scan(turned=turned))
+    code, out, err = run("solve", image.path)
+    assert (code, two_grids(out), err.splitlines()) == (0, (EASY, SOLVED), [note])
+    code, out, err = run("solve", "--json", image.path)
+    assert (code, json.loads(out)["turned"], err.splitlines()) == (0, turned, [note])
+
+    image.scans(make_scan(INVALID, Status.INVALID, doubtful=(0,), turned=turned))
+    assert note in run("solve", image.path)[2].splitlines()
+
+    image.scans(make_scan())
+    _, out, err = run("solve", "--json", image.path)
+    assert (json.loads(out)["turned"], err) == (0, "")
 
 
 def test_corrected_and_doubtful_cells_stand_out(
