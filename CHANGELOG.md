@@ -33,6 +33,9 @@
   and is now saved that way too.
 - 16-bit greyscale pictures with a transparent colour, and floating point pictures with values that
   are not finite, can now be read.
+- Reading and saving large pictures takes much less memory. For a picture of 25 megapixels, reading
+  now adds about 30 MB to what opening it takes, where it used to add 170 MB to 290 MB. Saving the
+  answer holds one full-size copy of the picture, the one that is saved.
 
 ## 1.1.0 (2026-12-27)
 

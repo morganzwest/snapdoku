@@ -7,11 +7,24 @@ from typing import Any
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageFont
 
 from snapdoku.solver import Status
 from snapdoku.vision import ScanResult
-from snapdoku.vision._grid import CELL, SIDE, is_deep, load_grey, to_8bit, trace, unflatten
+from snapdoku.vision._grid import (
+    CELL,
+    SIDE,
+    cut_rows,
+    find_levels,
+    find_orientation,
+    is_deep,
+    load_grey,
+    strips,
+    to_8bit,
+    trace,
+    turn,
+    unflatten,
+)
 
 Array = np.ndarray[Any, np.dtype[Any]]
 
@@ -33,11 +46,7 @@ def draw(image: Image.Image, result: ScanResult) -> Image.Image:
 
     grey, scale = load_grey(image)
     quad, bend, flat = _place(grey, np.array(result.scan.corners, dtype=np.float32) * scale)
-    image = ImageOps.exif_transpose(image)
-    if is_deep(image):
-        image = to_8bit(image)
-    clear = image.mode in ("RGBA", "LA", "PA") or "transparency" in image.info
-    canvas = np.array(image.convert("RGBA" if clear else "RGB"))
+    canvas = _copy(image)
     for cell, digit in enumerate(answer):
         if given[cell] and cell not in corrected:
             continue
@@ -51,7 +60,28 @@ def draw(image: Image.Image, result: ScanResult) -> Image.Image:
         inside = flat[top + 8 : top + CELL - 8, left + 8 : left + CELL - 8]
         colour = _ON_LIGHT if np.median(inside) > 127 else _ON_DARK
         _stamp(canvas, digit, unflatten(x, y, quad, bend) / scale, colour)
-    return Image.fromarray(canvas)
+    return canvas
+
+
+def _copy(image: Image.Image) -> Image.Image:
+    """Return an upright copy in RGB, or in RGBA if any of it can be transparent.
+
+    The copy is filled in strip by strip, so there is never another one of the same size.
+    """
+    orientation = find_orientation(image)
+    levels = find_levels(image) if is_deep(image) else None
+    clear = image.mode in ("RGBA", "LA", "PA") or "transparency" in image.info
+    sideways = orientation >= 5
+    canvas = Image.new("RGBA" if clear else "RGB", image.size[::-1] if sideways else image.size)
+    for top, bottom in strips(image):
+        strip = cut_rows(image, top, bottom)
+        if levels:
+            strip = to_8bit(strip, levels)
+        # With these tags, the first row belongs at the bottom or on the right.
+        place = image.height - bottom if orientation in (3, 4, 6, 7) else top
+        strip = turn(strip.convert(canvas.mode), orientation)
+        canvas.paste(strip, (place, 0) if sideways else (0, place))
+    return canvas
 
 
 def _place(grey: Array, corners: Array) -> tuple[Array, Array, Array]:
@@ -66,19 +96,30 @@ def _place(grey: Array, corners: Array) -> tuple[Array, Array, Array]:
     return quad, bend, flat
 
 
-def _outline(canvas: Array, corners: Array) -> None:
+def _find_box(canvas: Image.Image, points: Array, around: int = 0) -> tuple[int, int, int, int]:
+    """Return the left, top, right and bottom of the part of the canvas that holds the points."""
+    x0, y0 = np.maximum(np.floor(points.min(axis=0)).astype(int) - around, 0)
+    x1, y1 = np.minimum(np.ceil(points.max(axis=0)).astype(int) + 1 + around, canvas.size)
+    return int(x0), int(y0), int(x1), int(y1)
+
+
+def _outline(canvas: Image.Image, corners: Array) -> None:
     """Draw a border just inside the four-cornered cell of the canvas."""
     inside = corners + (corners.mean(axis=0) - corners) * 0.12
     width = max(1, round(float(np.sqrt(cv2.contourArea(corners))) / 18))
-    colour = (*_CORRECTED, 255)[: canvas.shape[2]]
-    cv2.polylines(canvas, [np.round(inside).astype(np.int32)], True, colour, width, cv2.LINE_AA)
+    x0, y0, x1, y1 = box = _find_box(canvas, inside, width + 2)
+    if x1 <= x0 or y1 <= y0:
+        return
+    patch = np.array(canvas.crop(box))
+    points = np.round(inside).astype(np.int32) - (x0, y0)
+    colour = (*_CORRECTED, 255)[: patch.shape[2]]
+    cv2.polylines(patch, [points.astype(np.int32)], True, colour, width, cv2.LINE_AA)
+    canvas.paste(Image.fromarray(patch), box)
 
 
-def _stamp(canvas: Array, digit: int, corners: Array, colour: tuple[int, int, int]) -> None:
+def _stamp(canvas: Image.Image, digit: int, corners: Array, colour: tuple[int, int, int]) -> None:
     """Blend a digit into the four-cornered cell of the canvas."""
-    height, width = canvas.shape[:2]
-    x0, y0 = np.maximum(np.floor(corners.min(axis=0)).astype(int), 0)
-    x1, y1 = np.minimum(np.ceil(corners.max(axis=0)).astype(int) + 1, (width, height))
+    x0, y0, x1, y1 = box = _find_box(canvas, corners)
     if x1 <= x0 or y1 <= y0:
         return
     tile = _digit(digit)
@@ -87,11 +128,12 @@ def _stamp(canvas: Array, digit: int, corners: Array, colour: tuple[int, int, in
     tile = cv2.resize(tile, (size, size), interpolation=cv2.INTER_AREA)
     square = np.array([[0, 0], [size, 0], [size, size], [0, size]], dtype=np.float32)
     matrix = cv2.getPerspectiveTransform(square, (corners - (x0, y0)).astype(np.float32))
-    mask = cv2.warpPerspective(tile, matrix, (int(x1 - x0), int(y1 - y0)), flags=cv2.INTER_AREA)
+    mask = cv2.warpPerspective(tile, matrix, (x1 - x0, y1 - y0), flags=cv2.INTER_AREA)
     share = mask[:, :, None].astype(np.float32) / 255
-    paint = np.array((*colour, 255)[: canvas.shape[2]], dtype=np.float32)
-    patch = canvas[y0:y1, x0:x1]
-    patch[:] = np.round(patch * (1 - share) + paint * share).astype(np.uint8)
+    patch: Array = np.asarray(canvas.crop(box))
+    paint = np.array((*colour, 255)[: patch.shape[2]], dtype=np.float32)
+    blend = np.round(patch * (1 - share) + paint * share).astype(np.uint8)
+    canvas.paste(Image.fromarray(blend), box)
 
 
 @cache

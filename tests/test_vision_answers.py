@@ -13,6 +13,7 @@ import pytest
 np = pytest.importorskip("numpy")
 pytest.importorskip("cv2")
 Image = pytest.importorskip("PIL.Image")
+ImageOps = pytest.importorskip("PIL.ImageOps")
 
 from snapdoku import cli  # noqa: E402
 from snapdoku.board import Board  # noqa: E402
@@ -21,6 +22,8 @@ from snapdoku.vision import (  # noqa: E402
     CellRead,
     Scan,
     ScanResult,
+    _draw,
+    _grid,
     _repair,
     draw_solution,
     scan,
@@ -313,6 +316,27 @@ def test_drawing_turns_a_sideways_photo_upright() -> None:
     drawn = draw_solution(sideways, scan_and_solve(sideways))
     assert drawn.size == image.size
     assert drawn.tobytes() == draw_solution(image, result).tobytes()
+
+
+@pytest.mark.parametrize("orientation", range(1, 9))
+@pytest.mark.parametrize("mode", ["RGB", "LA", "I;16"])
+def test_drawing_turns_every_part_of_the_picture(mode: str, orientation: int) -> None:
+    image, _ = solved("light.png")
+    given = deepen(image, mode) if mode in DEEP else image.convert(mode)
+    given.getexif()[0x0112] = orientation
+    upright = ImageOps.exif_transpose(given)
+    if mode in DEEP:
+        upright = _grid.to_8bit(upright)
+    drawn = _draw._copy(given)
+    assert drawn.mode == ("RGBA" if mode == "LA" else "RGB")
+    assert np.array_equal(drawn, upright.convert(drawn.mode))
+
+
+def test_the_drawn_picture_has_no_metadata() -> None:
+    image, result = solved("light.png")
+    given = image.copy()
+    given.info["comment"] = "private"
+    assert draw_solution(given, result).info == {}
 
 
 def test_drawing_needs_a_single_answer() -> None:

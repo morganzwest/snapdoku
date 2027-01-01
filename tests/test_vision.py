@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import json
 import random
+import tracemalloc
 from pathlib import Path
 
 import pytest
@@ -12,6 +13,7 @@ import pytest
 np = pytest.importorskip("numpy")
 cv2 = pytest.importorskip("cv2")
 Image = pytest.importorskip("PIL.Image")
+ImageOps = pytest.importorskip("PIL.ImageOps")
 
 from snapdoku.vision import GridNotFound, Scan, _cells, _grid, _model, _scan, scan  # noqa: E402
 
@@ -162,6 +164,70 @@ def test_a_large_image_keeps_its_own_corner_coordinates() -> None:
     expected = np.multiply(BOARDS["light.png"]["corners"], 4)
     cell = np.linalg.norm(expected[1] - expected[0]) / 9
     assert np.abs(np.subtract(result.corners, expected)).max() < 0.25 * cell
+
+
+def in_mode(rgb: Image.Image, kind: str) -> Image.Image:
+    """Change the mode of an image. Some kinds hide a dark colour where it is transparent."""
+    grey = np.asarray(rgb.convert("L"))
+    if kind in ("RGBA", "LA"):
+        ink = Image.fromarray(grey).convert(kind)
+        ink.putalpha(Image.fromarray(grey // 2))
+        return ink
+    if kind == "P, transparent":
+        image = rgb.quantize(16)
+        image.info["transparency"] = bytes(0 if n % 3 == 0 else 255 for n in range(16))
+        return image
+    if kind == "I;16":
+        image = Image.fromarray(grey.astype(np.uint16) * 257)
+        image.info["transparency"] = 65535
+        return image
+    if kind == "F":
+        values = grey / np.float32(255)
+        values[::97, ::89], values[1::97, ::89] = np.nan, np.inf
+        return Image.fromarray(values)
+    return rgb.convert(kind)
+
+
+KINDS = ["RGB", "L", "1", "CMYK", "RGBA", "LA", "P, transparent", "I;16", "F"]
+
+
+@pytest.mark.parametrize("kind", KINDS)
+@pytest.mark.parametrize("size", [(3200, 2400), (1700, 2311), (5003, 300)])
+def test_a_large_image_shrinks_as_if_it_were_made_grey_first(
+    size: tuple[int, int], kind: str
+) -> None:
+    with Image.open(DATA / "boards/light.png") as image:
+        given = in_mode(image.convert("RGB").resize(size), kind)
+    grey, scale = _grid.load_grey(given)
+    assert max(grey.shape) == _grid.MAX_SIDE
+    assert scale == _grid.MAX_SIDE / max(size)
+    levels = _grid.find_levels(given) if _grid.is_deep(given) else None
+    whole = _grid._to_grey(given, levels)
+    expected = cv2.resize(whole, grey.shape[::-1], interpolation=cv2.INTER_AREA)
+    assert np.abs(np.subtract(grey, expected, dtype=int)).max() <= 1
+
+
+@pytest.mark.parametrize("orientation", range(1, 9))
+def test_a_large_image_is_turned_upright(orientation: int) -> None:
+    with Image.open(DATA / "boards/light.png") as image:
+        given = image.convert("RGB").resize((2400, 1800))
+    given.getexif()[0x0112] = orientation
+    grey, _ = _grid.load_grey(given)
+    upright, _ = _grid.load_grey(ImageOps.exif_transpose(given))
+    assert np.abs(np.subtract(grey, upright, dtype=int)).max() <= 1
+
+
+def test_a_large_image_is_read_without_a_full_size_copy() -> None:
+    with Image.open(DATA / "boards/light.png") as image:
+        big = image.convert("L").resize((5000, 5000))
+    tracemalloc.start()  # this counts arrays, but not the memory that Pillow and OpenCV use
+    try:
+        grey, _ = _grid.load_grey(big)
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+    assert grey.shape == (1600, 1600)
+    assert peak < 25_000_000
 
 
 # Images with no grid

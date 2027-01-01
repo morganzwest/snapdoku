@@ -7,7 +7,7 @@ from typing import Any
 
 import cv2
 import numpy as np
-from PIL import Image, ImageOps
+from PIL import ExifTags, Image
 
 Array = np.ndarray[Any, np.dtype[Any]]
 
@@ -15,6 +15,10 @@ MAX_SIDE = 1600
 CELL = 64
 SIDE = 9 * CELL
 
+_STRIP_PIXELS = 1 << 20  # a large picture is worked on in strips of at most this many pixels,
+_STRIP_ROWS = 256  # and this many rows
+_DOTS = 1.2  # how much to blur a picture made of black and white dots,
+_DOTS_REACH = 8  # and more rows than that blur can reach
 _WHITES = (1.0, 255.0, 65535.0)  # what white can be in a deep picture, where black is 0
 _LEAST_RANGE = 1 / 8  # a deep picture that uses less of its range than this is stretched
 _WORK_SIDE = 1000  # contours are searched at about this size, whatever the image size
@@ -31,6 +35,41 @@ _STEEPEST = 14  # how far a line may move, in flat pixels, from one cell to the 
 _LINE_WIDTH = 6  # how far to either side to look
 
 
+# How to turn a picture upright, for each orientation tag that asks for it.
+_TURNS = {
+    2: Image.Transpose.FLIP_LEFT_RIGHT,
+    3: Image.Transpose.ROTATE_180,
+    4: Image.Transpose.FLIP_TOP_BOTTOM,
+    5: Image.Transpose.TRANSPOSE,
+    6: Image.Transpose.ROTATE_270,
+    7: Image.Transpose.TRANSVERSE,
+    8: Image.Transpose.ROTATE_90,
+}
+
+
+def find_orientation(image: Image.Image) -> int:
+    """Return the orientation tag of an image: 1 if it is upright, or up to 8."""
+    image.load()  # some kinds of file have the tag after the pixels
+    orientation = image.getexif().get(ExifTags.Base.Orientation, 1)
+    return orientation if orientation in _TURNS else 1
+
+
+def turn(image: Image.Image, orientation: int) -> Image.Image:
+    """Turn an image upright."""
+    return image.transpose(_TURNS[orientation]) if orientation in _TURNS else image
+
+
+def strips(image: Image.Image) -> Iterator[tuple[int, int]]:
+    """Divide the rows of an image into ranges that are small enough to copy one at a time."""
+    rows = min(_STRIP_ROWS, max(1, _STRIP_PIXELS // max(1, image.width)))
+    for top in range(0, image.height, rows):
+        yield top, min(top + rows, image.height)
+
+
+def cut_rows(image: Image.Image, top: int, bottom: int) -> Image.Image:
+    return image.crop((0, top, image.width, bottom))
+
+
 def is_deep(image: Image.Image) -> bool:
     """Say whether this is greyscale with more than 8 bits to a pixel: `I;16`, `I` or `F`."""
     return image.mode.startswith("I") or image.mode == "F"
@@ -42,10 +81,12 @@ def find_levels(image: Image.Image) -> tuple[float, float]:
     An image that uses very little of its range, such as 12-bit values in a 16-bit file, is
     stretched instead, or 8 bits would not hold its detail. Only finite values count.
     """
-    values: Array = np.asarray(image, dtype=np.float32)
-    finite = np.isfinite(values)
-    low = float(values.min(where=finite, initial=np.inf))
-    high = float(values.max(where=finite, initial=-np.inf))
+    low, high = np.inf, -np.inf
+    for top, bottom in strips(image):
+        values: Array = np.asarray(cut_rows(image, top, bottom), dtype=np.float32)
+        finite = np.isfinite(values)
+        low = min(low, float(values.min(where=finite, initial=np.inf)))
+        high = max(high, float(values.max(where=finite, initial=-np.inf)))
     white = next((white for white in _WHITES if high <= white), _WHITES[-1])
     if low >= high or (low >= 0 and white >= high >= low + white * _LEAST_RANGE):
         return 0.0, white
@@ -74,22 +115,56 @@ def to_8bit(image: Image.Image, levels: tuple[float, float] | None = None) -> Im
 
 def load_grey(image: Image.Image) -> tuple[Array, float]:
     """Return the upright greyscale image and how much it was scaled by."""
-    image = ImageOps.exif_transpose(image)
+    orientation = find_orientation(image)
+    levels = find_levels(image) if is_deep(image) else None
+    scale = min(1.0, MAX_SIDE / max(image.size))
+    grey = _to_grey(image, levels) if scale == 1 else _shrink(image, scale, levels)
+    if orientation != 1:
+        grey = np.asarray(turn(Image.fromarray(grey), orientation))
+    return grey, scale
+
+
+def _shrink(image: Image.Image, scale: float, levels: tuple[float, float] | None) -> Array:
+    """Return a smaller greyscale copy, without a full-size one on the way.
+
+    Each pixel is the average of the area that it covers, as with `cv2.INTER_AREA`. Every strip is
+    made grey before it is averaged, so that transparent colours and palettes come out right.
+    """
+    width, height = (max(1, round(side * scale)) for side in image.size)
+    ratio = image.height / height
+    edges = np.arange(height + 1) * ratio  # where each row of the copy starts in the image
+    total = np.zeros((height, width), np.float32)
+    around = _DOTS_REACH if image.mode == "1" else 0
+    for top, bottom in strips(image):
+        above, below = max(0, top - around), min(image.height, bottom + around)
+        grey = _to_grey(cut_rows(image, above, below), levels)[top - above : bottom - above]
+        narrow = cv2.resize(
+            grey.astype(np.float32), (width, bottom - top), interpolation=cv2.INTER_AREA
+        )
+        first, last = int(top / ratio), min(height, int(np.ceil(bottom / ratio)))
+        rows = np.arange(top, bottom)
+        ends = np.minimum(edges[first + 1 : last + 1, None], rows + 1)
+        share = np.maximum(ends - np.maximum(edges[first:last, None], rows), 0) / ratio
+        total[first:last] += share.astype(np.float32) @ narrow.reshape(bottom - top, width)
+    # Like OpenCV, round halves up in an image of exactly half the size, and to even in any other.
+    if image.size == (2 * width, 2 * height):
+        np.floor(total + 0.5, out=total)
+    return np.asarray(np.rint(total, out=total).astype(np.uint8))
+
+
+def _to_grey(image: Image.Image, levels: tuple[float, float] | None) -> Array:
+    """Return an image, or some rows of it, in greyscale. `levels` are for a deep image."""
     if is_deep(image):
         # Only one value is transparent, and it still shows what was there, so read it as it is.
-        image = to_8bit(image).getchannel("L")
+        image = to_8bit(image, levels).getchannel("L")
     elif image.mode in ("RGBA", "LA", "PA") or "transparency" in image.info:
         image = image.convert("RGBA")
         paper = Image.new("RGBA", image.size, "white")
         image = Image.alpha_composite(paper, image)
     grey: Array = np.asarray(image.convert("L"), dtype=np.uint8)
     if image.mode == "1":  # shades are made of dots, which must be averaged to see them
-        grey = np.asarray(cv2.GaussianBlur(grey, (0, 0), 1.2))
-    scale = min(1.0, MAX_SIDE / max(grey.shape))
-    if scale < 1:
-        size = (max(1, round(grey.shape[1] * scale)), max(1, round(grey.shape[0] * scale)))
-        grey = np.asarray(cv2.resize(grey, size, interpolation=cv2.INTER_AREA))
-    return grey, scale
+        grey = np.asarray(cv2.GaussianBlur(grey, (0, 0), _DOTS))
+    return grey
 
 
 def locate(grey: Array) -> tuple[Array, Array] | None:
