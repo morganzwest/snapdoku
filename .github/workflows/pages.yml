@@ -1,4 +1,4 @@
-name: Pages
+name: Test and publish
 
 on:
   push:
@@ -8,47 +8,62 @@ on:
 permissions:
   contents: read
 
-# Let a deployment that has started finish, and then only run the newest one waiting.
+# One run at a time, in order, so that a deployment is never cut off or overtaken. With the default
+# queue, a new run cancels the one that is waiting, which could be the newest commit if an old run
+# is started again.
 concurrency:
   group: pages
   cancel-in-progress: false
+  queue: max
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    defaults:
-      run:
-        working-directory: web
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.13"
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run build
-      - run: npm test
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: playwright-report
-          path: web/playwright-report
-          retention-days: 7
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: web/dist
+  checks:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
 
-  deploy:
-    needs: build
+  # Running an old run again must not put an old page back.
+  newest:
+    needs: checks
     if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      deployments: read
+    outputs:
+      publish: ${{ steps.compare.outputs.publish }}
+    steps:
+      - id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          live=$(gh api graphql -f owner="$GITHUB_REPOSITORY_OWNER" -f name="${GITHUB_REPOSITORY#*/}" -f query='
+            query($owner: String!, $name: String!) {
+              repository(owner: $owner, name: $name) {
+                deployments(environments: ["github-pages"], first: 100,
+                            orderBy: {field: CREATED_AT, direction: DESC}) {
+                  nodes { commitOid state }
+                }
+              }
+            }' --jq '[.data.repository.deployments.nodes[] | select(.state == "ACTIVE")][0].commitOid // ""')
+          status=none
+          if [ -n "$live" ]; then
+            status=$(gh api "repos/$GITHUB_REPOSITORY/compare/$live...$GITHUB_SHA" --jq .status)
+          fi
+          echo "Published commit: ${live:-none}. Compared with it, this one is: $status"
+          if [ "$status" = behind ]; then
+            echo "::notice::Not published, because a newer commit already is."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  # A job that fails, is cancelled or is skipped also skips the jobs that need it. Keep status
+  # functions such as always() out of these conditions, because they turn that off.
+  deploy:
+    needs: [checks, newest]
+    if: github.ref == 'refs/heads/master' && needs.newest.outputs.publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
