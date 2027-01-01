@@ -15,6 +15,8 @@ MAX_SIDE = 1600
 CELL = 64
 SIDE = 9 * CELL
 
+_WHITES = (1.0, 255.0, 65535.0)  # what white can be in a deep picture, where black is 0
+_LEAST_RANGE = 1 / 8  # a deep picture that uses less of its range than this is stretched
 _WORK_SIDE = 1000  # contours are searched at about this size, whatever the image size
 _MIN_AREA = 0.015  # smallest grid worth trying, as a fraction of the image
 _GOOD_SCORE = 0.93  # stop looking
@@ -29,21 +31,60 @@ _STEEPEST = 14  # how far a line may move, in flat pixels, from one cell to the 
 _LINE_WIDTH = 6  # how far to either side to look
 
 
+def is_deep(image: Image.Image) -> bool:
+    """Say whether this is greyscale with more than 8 bits to a pixel: `I;16`, `I` or `F`."""
+    return image.mode.startswith("I") or image.mode == "F"
+
+
+def find_levels(image: Image.Image) -> tuple[float, float]:
+    """Return the values that stand for black and white in a deep image.
+
+    An image that uses very little of its range, such as 12-bit values in a 16-bit file, is
+    stretched instead, or 8 bits would not hold its detail. Only finite values count.
+    """
+    values: Array = np.asarray(image, dtype=np.float32)
+    finite = np.isfinite(values)
+    low = float(values.min(where=finite, initial=np.inf))
+    high = float(values.max(where=finite, initial=-np.inf))
+    white = next((white for white in _WHITES if high <= white), _WHITES[-1])
+    if low >= high or (low >= 0 and white >= high >= low + white * _LEAST_RANGE):
+        return 0.0, white
+    return low, high
+
+
+def to_8bit(image: Image.Image, levels: tuple[float, float] | None = None) -> Image.Image:
+    """Return a deep image as `L`, or as `LA` if it has a transparent colour.
+
+    Pillow's own conversion cuts every value off at 255. For a part of an image, or a smaller copy,
+    pass the `levels` of the whole image, so that each value gets the same brightness everywhere.
+    """
+    low, high = levels or find_levels(image)
+    values: Array = np.array(image, dtype=np.float32)
+    clear = values == image.info["transparency"] if "transparency" in image.info else None
+    # A pixel with no value (NaN) becomes white, like blank paper.
+    np.nan_to_num(values, copy=False, nan=high, posinf=high, neginf=low)
+    np.clip(values, low, high, out=values)
+    values -= low
+    values *= 255 / (high - low)
+    grey = Image.fromarray(np.rint(values, out=values).astype(np.uint8))
+    if clear is not None:
+        grey.putalpha(Image.fromarray(np.where(clear, 0, 255).astype(np.uint8)))
+    return grey
+
+
 def load_grey(image: Image.Image) -> tuple[Array, float]:
     """Return the upright greyscale image and how much it was scaled by."""
     image = ImageOps.exif_transpose(image)
-    if image.mode in ("RGBA", "LA", "PA") or "transparency" in image.info:
+    if is_deep(image):
+        # Only one value is transparent, and it still shows what was there, so read it as it is.
+        image = to_8bit(image).getchannel("L")
+    elif image.mode in ("RGBA", "LA", "PA") or "transparency" in image.info:
         image = image.convert("RGBA")
         paper = Image.new("RGBA", image.size, "white")
         image = Image.alpha_composite(paper, image)
-    if image.mode.startswith("I;16") or image.mode in ("I", "F"):
-        values: Array = np.asarray(image, dtype=np.float32)
-        spread = float(np.ptp(values)) or 1.0
-        grey: Array = np.asarray((values - values.min()) / spread * 255, dtype=np.uint8)
-    else:
-        grey = np.asarray(image.convert("L"), dtype=np.uint8)
-        if image.mode == "1":  # shades are made of dots, which must be averaged to see them
-            grey = np.asarray(cv2.GaussianBlur(grey, (0, 0), 1.2))
+    grey: Array = np.asarray(image.convert("L"), dtype=np.uint8)
+    if image.mode == "1":  # shades are made of dots, which must be averaged to see them
+        grey = np.asarray(cv2.GaussianBlur(grey, (0, 0), 1.2))
     scale = min(1.0, MAX_SIDE / max(grey.shape))
     if scale < 1:
         size = (max(1, round(grey.shape[1] * scale)), max(1, round(grey.shape[0] * scale)))

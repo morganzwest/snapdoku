@@ -70,14 +70,80 @@ def test_exif_rotation_is_applied_and_the_image_is_not_changed() -> None:
     assert sideways.tobytes() == before
 
 
-@pytest.mark.parametrize("mode", ["1", "L", "P", "RGBA", "LA", "CMYK", "I;16", "F"])
+@pytest.mark.parametrize("mode", ["1", "L", "P", "RGBA", "LA", "CMYK", "I;16", "I;16B", "I", "F"])
 def test_accepts_other_image_modes(mode: str) -> None:
     with Image.open(DATA / "boards/light.png") as image:
-        if mode == "I;16":
-            image = Image.fromarray(np.asarray(image.convert("L")).astype(np.uint16) * 257)
+        if mode.startswith("I"):
+            kind = {"I;16": "<u2", "I;16B": ">u2", "I": np.int32}[mode]
+            values = np.asarray(image.convert("L")).astype(np.int32) * 257
+            image = Image.fromarray(values.astype(kind))
         else:
             image = image.convert("RGB").convert("L" if mode in ("LA", "F") else mode).convert(mode)
+    assert image.mode == mode
     assert scan(image).board.to_line() == BOARDS["light.png"]["cells"]
+
+
+@pytest.mark.parametrize("mode", ["I;16", "I;16B", "I", "F"])
+def test_deep_images_become_the_same_8_bit_image(mode: str) -> None:
+    grey = np.arange(20, 220, dtype=np.uint8).reshape(10, 20)
+    kinds = {"I;16": "<u2", "I;16B": ">u2", "I": np.int32, "F": np.float32}
+    for white in (255, 65535) if mode != "F" else (1, 255, 65535):
+        image = Image.fromarray((grey * (white / 255)).astype(kinds[mode]))
+        assert image.mode == mode
+        small = _grid.to_8bit(image)
+        assert small.mode == "L"
+        assert np.array_equal(np.asarray(small), grey)
+        # A part of the image looks the same as it does in the whole.
+        part = _grid.to_8bit(image.crop((3, 2, 5, 4)), _grid.find_levels(image))
+        assert np.array_equal(np.asarray(part), grey[2:4, 3:5])
+
+
+def test_deep_images_that_use_little_of_their_range_are_stretched() -> None:
+    twelve_bit = Image.fromarray(np.array([[0, 1365, 4095]], np.uint16))
+    assert np.asarray(_grid.to_8bit(twelve_bit)).tolist() == [[0, 85, 255]]
+    signed = Image.fromarray(np.array([[-100, 0, 100]], np.int32))
+    assert np.asarray(_grid.to_8bit(signed)).tolist() == [[0, 128, 255]]
+
+
+@pytest.mark.parametrize(
+    ("value", "kind", "shade"),
+    [
+        (0, np.uint16, 0),
+        (32896, np.uint16, 128),
+        (65535, np.uint16, 255),
+        (0, np.float32, 0),
+        (1, np.float32, 255),
+        (100, np.float32, 100),
+        (-5, np.int32, 0),
+        (100_000, np.int32, 255),
+        (np.nan, np.float32, 255),
+    ],
+)
+def test_a_deep_image_of_one_value_keeps_its_brightness(
+    value: float, kind: type, shade: int
+) -> None:
+    image = _grid.to_8bit(Image.fromarray(np.full((2, 3), value, kind)))
+    assert np.asarray(image).tolist() == [[shade] * 3] * 2
+
+
+def test_values_that_are_not_finite_do_not_change_the_rest() -> None:
+    with Image.open(DATA / "boards/light.png") as image:
+        values = np.asarray(image.convert("L")) / np.float32(255)
+    values[0, :3] = np.nan, np.inf, -np.inf
+    image = Image.fromarray(values)
+    assert np.asarray(_grid.to_8bit(image))[0, :3].tolist() == [255, 255, 0]
+    assert scan(image).board.to_line() == BOARDS["light.png"]["cells"]
+
+
+@pytest.mark.parametrize("colour", [0, 5, 65535])
+def test_a_16_bit_image_with_a_transparent_colour_is_read_like_one_without(colour: int) -> None:
+    with Image.open(DATA / "boards/light.png") as image:
+        deep = Image.fromarray(np.asarray(image.convert("L")).astype(np.uint16) * 257)
+    file = io.BytesIO()
+    deep.save(file, "PNG", transparency=colour)
+    with Image.open(file) as image:
+        assert (image.mode, image.info["transparency"]) == ("I;16", colour)
+        assert scan(image) == scan(deep)
 
 
 def test_transparent_paper_is_white() -> None:

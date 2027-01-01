@@ -249,13 +249,61 @@ def test_corrected_cells_are_outlined_and_not_drawn_over() -> None:
         assert other == cell or not changed[cell_window(corners, other)].any()
 
 
-@pytest.mark.parametrize("mode", ["RGBA", "L", "P", "LA", "CMYK"])
+# The kind of number in each deep mode, and its value for white.
+DEEP = {"I;16": ("<u2", 65535), "I;16B": (">u2", 65535), "I": ("i4", 65535), "F": ("f4", 1)}
+
+
+def deepen(image: Image.Image, mode: str) -> Image.Image:
+    kind, white = DEEP[mode]
+    deep = Image.fromarray((np.asarray(image.convert("L")) * (white / 255)).astype(kind))
+    assert deep.mode == mode
+    return deep
+
+
+@pytest.mark.parametrize("mode", ["RGBA", "L", "P", "LA", "CMYK", *DEEP])
 def test_draws_in_colour_on_any_kind_of_image(mode: str) -> None:
     image, result = solved("light.png")
-    drawn = draw_solution(image.convert("L" if mode == "LA" else mode).convert(mode), result)
+    if mode in DEEP:
+        given = deepen(image, mode)
+    else:
+        given = image.convert("L" if mode == "LA" else mode).convert(mode)
+    drawn = draw_solution(given, result)
     assert drawn.mode == ("RGBA" if mode in ("RGBA", "LA") else "RGB")
     pixels = np.asarray(drawn.convert("RGB")).astype(int)
     assert (pixels[:, :, 2] - pixels[:, :, 0] > 100).sum() > 500, "the answer is blue"
+    # The paper and the printed digits keep their brightness.
+    shades = pixels.mean(axis=2)
+    expected = np.asarray(image.convert("L")).astype(int)
+    for cell, digit in enumerate(digits(BOARDS["light.png"]["cells"])):
+        if digit:
+            window = cell_window(BOARDS["light.png"]["corners"], cell)
+            assert abs(shades[window].min() - expected[window].min()) < 20, cell
+            assert abs(shades[window].max() - expected[window].max()) < 20, cell
+
+
+@pytest.mark.parametrize("mode", DEEP)
+@pytest.mark.parametrize("name", ["light.png", "dark.png", "lighting.jpg"])
+def test_a_deep_image_is_drawn_like_its_8_bit_version(name: str, mode: str) -> None:
+    image, result = solved(name)
+    drawn = draw_solution(deepen(image, mode), result)
+    expected = draw_solution(image.convert("L"), result)
+    assert drawn.mode == expected.mode == "RGB"
+    assert np.abs(np.subtract(drawn, expected, dtype=int)).max() <= 1
+
+
+def test_drawing_keeps_the_transparent_colour_of_a_16_bit_image() -> None:
+    image, result = solved("light.png")
+    deep = deepen(image, "I;16")
+    opaque = np.asarray(draw_solution(deep, result))
+    deep.info["transparency"] = 65535
+    drawn = draw_solution(deep, result)
+    assert drawn.mode == "RGBA"
+    pixels = np.asarray(drawn)
+    assert np.array_equal(pixels[:, :, :3], opaque)
+    untouched = (opaque == np.asarray(image.convert("L"))[:, :, None]).all(axis=2)
+    paper = np.asarray(deep) == 65535
+    assert (pixels[untouched & paper, 3] == 0).all()
+    assert (pixels[~paper, 3] == 255).all()
 
 
 def test_drawing_turns_a_sideways_photo_upright() -> None:
