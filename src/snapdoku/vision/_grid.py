@@ -380,10 +380,10 @@ def _tile_quads(contours: Any, boxes: Array, area: int) -> list[Array]:
     if len(square) < 45:
         return []
     all_boxes = boxes[square].astype(np.float32)
-    sizes = np.sqrt(all_boxes[:, 2] * all_boxes[:, 3])
+    sizes: Array = np.sqrt(all_boxes[:, 2] * all_boxes[:, 3])
     found = []
-    for size in np.unique(np.round(np.geomspace(sizes.min(), sizes.max(), 12), 1)):
-        group = all_boxes[(sizes > size * 0.8) & (sizes < size * 1.25)]
+    for cell_size in np.unique(np.round(np.geomspace(sizes.min(), sizes.max(), 12), 1)):
+        group = all_boxes[(sizes > cell_size * 0.8) & (sizes < cell_size * 1.25)]
         if len(group) < 45:
             continue
         x, y, w, h = group.T
@@ -394,7 +394,7 @@ def _tile_quads(contours: Any, boxes: Array, area: int) -> list[Array]:
         for _, quad in _quads(hull):
             centre = quad.mean(axis=0)
             side = float(np.sqrt(cv2.contourArea(quad)))
-            gap = max(0.0, side / 9 - float(size)) / 2
+            gap = max(0.0, side / 9 - float(cell_size)) / 2
             found.append((centre + (quad - centre) * (1 + 2 * gap / side)).astype(np.float32))
     return found
 
