@@ -16,6 +16,9 @@ You need Python 3.11 or later and Node 24. Run these in this folder:
 | `npm run screenshots` | Take the pictures in `screenshots/` |
 | `node scripts/make-pictures.mjs` | Redraw the example and the test pictures |
 
+Pull requests run the build and the tests. A push to `master` publishes the page once those and the
+Python tests have passed.
+
 - **`src/bridge.py`** is the only Python here. It passes JSON between the page and the package.
 - **`src/worker.ts`** loads Pyodide in a worker: the solver first, and NumPy, Pillow and OpenCV only
   when a picture is added.

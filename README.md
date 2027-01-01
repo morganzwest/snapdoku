@@ -1,6 +1,6 @@
 # snapdoku
 
-[![CI](https://github.com/morganzwest/snapdoku/actions/workflows/ci.yml/badge.svg)](https://github.com/morganzwest/snapdoku/actions/workflows/ci.yml)
+[![Test and publish](https://github.com/morganzwest/snapdoku/actions/workflows/pages.yml/badge.svg)](https://github.com/morganzwest/snapdoku/actions/workflows/pages.yml)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 Give it a screenshot of a Sudoku and it writes in the answer.

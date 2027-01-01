@@ -1,9 +1,10 @@
 name: CI
 
+# Pushes to master run these same jobs through pages.yml, so there is no push trigger here.
+# There are no path filters either: a required check that a filter skips would wait for ever.
 on:
-  push:
-    branches: [master]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
@@ -11,6 +12,7 @@ permissions:
 jobs:
   test:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -32,3 +34,37 @@ jobs:
       - run: mypy
       - run: pytest
       - run: python -m snapdoku.bench --nodes-only
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm test
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: web/playwright-report
+          retention-days: 7
+      # The tested page, for pages.yml to publish.
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request'
+        with:
+          path: web/dist
