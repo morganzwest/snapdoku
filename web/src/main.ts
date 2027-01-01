@@ -45,16 +45,26 @@ let entries: Entry[] = fromLine(BLANK, "clue");
 let marks: Marks = new Map();
 type Typing = "clue" | "answer";
 let typing: Typing = "clue";
-const history: { entries: Entry[]; typing: Typing }[] = [];
+const history: { entries: Entry[]; typing: Typing; photo: Photo | null }[] = [];
 
 /** Steps on show, from a list or as a single hint. They sit on top of the entries. */
 let guide: { start: string; explanation: Explanation; at: number; single: boolean } | null = null;
 let replay: { views: CellView[]; timer: number } | null = null;
 
-let picture: Picture | null = null;
-let pictureName = "sudoku";
-let readable = false; // whether the picture was read, so that an answer can be drawn on it
-let scanned: Scanned | null = null;
+interface Photo {
+  file: File;
+  picture: Picture;
+  scanned: Scanned | null; // null until it has been read, and an answer can be drawn on it
+}
+
+/** The picture that the puzzle on the grid came from. Undo puts it back along with the digits. */
+let photo: Photo | null = null;
+/** A picture still being read. It is on show, but the grid does not hold its puzzle yet. */
+let incoming: Photo | null = null;
+/** Every picture that can still be shown, so that the others can be released. */
+const photos = new Set<Photo>();
+/** The last picture given to Python, which is the only one that it can draw on. */
+let given: { photo: Photo; read: boolean } | null = null;
 
 /** Goes up whenever the user starts something, so that late results can be ignored. */
 let job = 0;
@@ -69,6 +79,7 @@ const blank: Entry = { digit: 0, kind: "clue" };
 const lineOf = (...kinds: Kind[]) =>
   entries.map(({ digit, kind }) => (kinds.includes(kind) ? digit : 0)).join("");
 const clues = () => lineOf("clue");
+const isEmpty = () => !entries.some(({ digit }) => digit);
 
 function render() {
   performancePanel.close(); // it is about the answer that was on the board
@@ -76,7 +87,7 @@ function render() {
   grid.render(replay?.views ?? (guide ? guideViews() : entryViews()));
   document.body.dataset.mode = guide ? (guide.single ? "hint" : "steps") : "edit";
   button("undo").disabled = !history.length;
-  button("clear").disabled = clues() === BLANK && !entries.some(({ digit }) => digit) && !picture;
+  button("clear").disabled = isEmpty() && !photo && !incoming;
 }
 
 function entryViews(): CellView[] {
@@ -161,6 +172,7 @@ function begin(): () => boolean {
   if (generating) engine.stopGenerating();
   generating = false;
   stopReplay();
+  stopReading();
   const mine = ++job;
   return () => mine === job;
 }
@@ -200,6 +212,7 @@ async function attempt(title: string, work: (wanted: () => boolean) => Promise<v
     }
   } finally {
     clearTimeout(waiting);
+    if (wanted()) stopReading();
   }
 }
 
@@ -235,8 +248,10 @@ function loadFailed(again?: () => void) {
 // Editing
 
 function remember() {
-  history.push({ entries, typing });
-  if (history.length > 200) history.shift();
+  history.push({ entries, typing, photo });
+  if (history.length <= 200) return;
+  history.shift();
+  releasePictures();
 }
 
 function setTyping(kind: Typing) {
@@ -244,10 +259,14 @@ function setTyping(kind: Typing) {
   $<HTMLInputElement>(`input[name=typing][value=${kind}]`).checked = true;
 }
 
-function replaceAll(next: Entry[], kind: Typing) {
+/** Put another puzzle on the grid, along with the picture that it came from, if any. */
+function replaceAll(next: Entry[], kind: Typing, from: Photo | null = null) {
   remember();
   closeGuide(false);
   entries = next;
+  photo = from;
+  incoming = null;
+  showPicture();
   marks = new Map();
   setTyping(kind);
   render();
@@ -323,16 +342,16 @@ grid.onkey = (key, digit) => {
   }
   // Typing clues moves along, so that a puzzle can be copied out in one go. When fixing a picture
   // or filling in answers, digits are typed one at a time, so stay put.
-  if (put(cell, digit) && typing === "clue" && !picture && cell < 80) grid.select(cell + 1);
+  if (put(cell, digit) && typing === "clue" && !photo && cell < 80) grid.select(cell + 1);
 };
 
 grid.onselect = (cell) => {
-  picture?.point(cell);
+  photo?.picture.point(cell);
 };
 printer.onselect = (cell) => grid.select(cell);
 printer.onpoint = (cell) => {
   grid.point(cell);
-  picture?.point(cell ?? grid.selected);
+  photo?.picture.point(cell ?? grid.selected);
 };
 
 for (const digit of [1, 2, 3, 4, 5, 6, 7, 8, 9, 0]) {
@@ -352,13 +371,18 @@ for (const radio of document.querySelectorAll<HTMLInputElement>("input[name=typi
 }
 
 function undo() {
-  const last = history.pop();
-  if (!last) return;
+  if (!history.length) return;
   begin();
   closeGuide(false);
+  const last = history.pop()!;
   entries = last.entries;
   setTyping(last.typing);
   marks = new Map([...marks].filter(([, mark]) => mark.type === "doubtful"));
+  if (photo !== last.photo) {
+    marks = new Map(); // the doubts were about the other picture
+    photo = last.photo;
+    showPicture();
+  }
   invite();
   render();
   void check();
@@ -374,7 +398,6 @@ document.addEventListener("keydown", (event) => {
 });
 button("clear").addEventListener("click", () => {
   begin();
-  dropPicture();
   replaceAll(fromLine(BLANK, "clue"), "clue");
   invite();
   grid.select(0);
@@ -445,7 +468,8 @@ function fillIn(
   );
   const actions: Action[] = [];
   if (line !== solution) actions.push({ label: "Watch it solve", run: () => void watch(line) });
-  if (picture && readable && unique) actions.push({ label: "Save the solved picture", run: () => void save(line) });
+  const from = photo;
+  if (from?.scanned && unique) actions.push({ label: "Save the solved picture", run: () => void save(line, from) });
   if (unique && line !== solution) {
     actions.push({
       label: SHOW_PERFORMANCE,
@@ -484,6 +508,7 @@ async function showPerformance(line: string, toggle: HTMLButtonElement) {
     const found = await engine.run("performance", line);
     if (!wanted()) return;
     // Someone may have changed the clues since the picture was read.
+    const scanned = photo?.scanned;
     const total = performancePanel.fill(found, scanned?.line === line ? scanned : null);
     printer.say(`Performance. ${total}.`);
   } catch (error) {
@@ -814,7 +839,6 @@ function generate(level: Difficulty) {
     try {
       const made = await engine.run("generate", level);
       if (!wanted()) return;
-      dropPicture();
       replaceAll(fromLine(made.line, "clue"), "answer");
       const count = [...made.line].filter((digit) => digit !== "0").length;
       printer.show({
@@ -856,7 +880,6 @@ async function useText(text: string, complain: (problem: string) => void): Promi
   try {
     const line = await engine.run("parse", text);
     if (!wanted()) return false;
-    dropPicture();
     replaceAll(fromLine(line, "clue"), "clue");
     invite();
     void check();
@@ -954,28 +977,28 @@ async function scan(file: File) {
 
   begin();
   closeGuide(false);
-  dropPicture();
-  picture = new Picture(URL.createObjectURL(file), pixels.width, pixels.height);
-  pictureName = file.name.replace(/\.[^.]*$/, "") || "sudoku";
-  showPicture("Your picture");
-  render();
+  const { width, height } = pixels;
 
   await attempt("Reading your picture", async (wanted) => {
+    const picture = new Picture(URL.createObjectURL(file), width, height);
+    const added: Photo = { file, picture, scanned: null };
+    photos.add(added);
+    incoming = added;
+    if (isEmpty()) photo = null; // there is no puzzle for it to belong to
+    showPicture();
+    render();
     // The pixels are handed over to the worker, so trying again needs new ones.
-    const given = pixels ?? (await getPixels(file));
+    const fresh = pixels ?? (await getPixels(file));
     pixels = null;
     printer.show({ title: "Reading your picture", tone: "busy", progress: null });
     reveal();
     try {
-      const found = await engine.run("scan", given);
+      const found = await read(added, fresh);
       if (!wanted()) return;
-      readable = true;
-      scanned = found;
-      picture!.locate(found.corners);
-      showPicture("Your picture, to check against");
+      added.scanned = found;
+      picture.locate(found.corners);
       const reading = describeReading(found);
-      replaceAll(fromLine(found.line, "clue"), "clue");
-      picture!.point(grid.selected);
+      replaceAll(fromLine(found.line, "clue"), "clue", added);
 
       if (found.status === "unique") {
         const fixed = found.corrections.length;
@@ -1040,35 +1063,65 @@ async function scan(file: File) {
   });
 }
 
-function showPicture(title: string) {
+/** Have Python read a picture, and keep it to draw on. */
+async function read(from: Photo, pixels: Pixels): Promise<Scanned> {
+  const mine = { photo: from, read: false };
+  given = mine;
+  const found = await engine.run("scan", pixels);
+  mine.read = true;
+  return found;
+}
+
+/** Once a picture is no longer being read, go back to the one that the grid came from. */
+function stopReading() {
+  if (!incoming) return;
+  if (isEmpty()) photo = incoming; // it can stay, to copy the clues from
+  incoming = null;
+  showPicture();
+}
+
+function showPicture() {
+  const shown = incoming ?? photo;
   const box = $("#picture");
-  box.replaceChildren(make("h2", "", title), picture!.element);
-  box.hidden = false;
+  box.hidden = !shown;
+  box.replaceChildren();
+  if (shown) {
+    const title = shown.scanned ? "Your picture, to check against" : "Your picture";
+    box.append(make("h2", "", title), shown.picture.element);
+    shown.picture.point(grid.selected);
+  }
+  releasePictures();
 }
 
-function dropPicture() {
-  if (picture) URL.revokeObjectURL(picture.url);
-  picture = null;
-  readable = false;
-  scanned = null;
-  $("#picture").hidden = true;
-  $("#picture").replaceChildren();
+/** Let go of the pictures that Undo can no longer bring back. */
+function releasePictures() {
+  const wanted = new Set([photo, incoming, ...history.map((past) => past.photo)]);
+  for (const old of photos) {
+    if (wanted.has(old)) continue;
+    URL.revokeObjectURL(old.picture.url);
+    photos.delete(old);
+  }
 }
 
-async function save(line: string) {
+async function save(line: string, from: Photo) {
   await attempt("Drawing the answer", async (wanted) => {
+    if (given?.photo !== from || !given.read) {
+      // Another picture has been added since, so Python needs this one again.
+      await read(from, await getPixels(from.file));
+      if (!wanted()) return;
+    }
     const blob = await toPng(await engine.run("draw", line));
     if (!wanted()) return;
     const link = make("a");
     link.href = URL.createObjectURL(blob);
-    link.download = `${pictureName}-solved.png`;
+    link.download = `${from.file.name.replace(/\.[^.]*$/, "") || "sudoku"}-solved.png`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
     printer.show({
       title: "Picture saved",
       tone: "good",
       lines: [`Look for ${link.download} in your downloads.`],
-      actions: [{ label: "Save it again", run: () => void save(line) }],
+      actions: [{ label: "Save it again", run: () => void save(line, from) }],
     });
   });
 }
