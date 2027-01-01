@@ -87,6 +87,10 @@ def draw_solution(image: Image.Image, result: ScanResult) -> Image.Image:
 
     Cells that were corrected are outlined.
 
+    The `info` of the copy has the `icc_profile` of the original, if it describes RGB colours, and
+    its `dpi`. Nothing else is kept, such as a location. Pillow does not write these to every kind
+    of file by itself, so pass them to `save` as well.
+
     Raises `ValueError` if there is no single answer to draw.
     """
     from snapdoku.vision._draw import draw
