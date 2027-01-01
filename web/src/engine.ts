@@ -36,7 +36,10 @@ export interface Scanned extends Solved {
   read: string;
   confidence: number[];
   ink: number[];
+  /** Clockwise from the top left of the puzzle, whichever way up it is in the picture. */
   corners: [number, number][];
+  /** How far clockwise the puzzle is turned in the picture, in degrees. */
+  turned: 0 | 90 | 180 | 270;
   corrections: [cell: number, read: number, corrected: number][];
   doubtful: number[];
   /** How long each part of the reading took, in milliseconds. */

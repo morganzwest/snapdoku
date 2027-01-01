@@ -20,7 +20,7 @@ import { type CellView, Grid, type Kind, make } from "./grid";
 import { PerformancePanel } from "./performance";
 import { getPixels, Picture, toPng } from "./picture";
 import { type Action, Printer } from "./print";
-import { describeConflicts, describeProblem, describeReading, LEVELS, type Marks } from "./words";
+import { describeConflicts, describeProblem, describeReading, describeTurn, LEVELS, type Marks } from "./words";
 
 interface Entry {
   digit: number;
@@ -1029,6 +1029,7 @@ async function scan(file: File, again = false) {
       added.scanned = found;
       picture.locate(found.corners);
       const reading = describeReading(found);
+      const turned = describeTurn(found);
       replaceAll(fromLine(found.line, "clue"), "clue", added);
 
       if (found.status === "unique") {
@@ -1042,7 +1043,7 @@ async function scan(file: File, again = false) {
         const lines = reading.lines.length
           ? reading.lines
           : ["Every digit read clearly. Compare the clues with your picture to be sure."];
-        fillIn(found.solutions[0]!, title, [...lines, LEVELS[found.difficulty!]], reading.marks);
+        fillIn(found.solutions[0]!, title, [...turned, ...lines, LEVELS[found.difficulty!]], reading.marks);
       } else if (found.status === "multiple") {
         // Nothing shows that a digit was misread: the puzzle itself may have several answers.
         const { message, marks: problem } = describeProblem(found.line, found);
@@ -1052,6 +1053,7 @@ async function scan(file: File, again = false) {
           tone: "bad",
           lines: [
             message.lines![0]!,
+            ...turned,
             ...reading.lines,
             "Compare the grid with your picture. If a clue is missing, add it and press Solve. If they match, the puzzle itself has several answers.",
           ],
@@ -1071,6 +1073,7 @@ async function scan(file: File, again = false) {
           lines: [
             `${message.title}.`,
             ...message.lines!.slice(0, 3),
+            ...turned,
             ...reading.lines,
             clear
               ? "Every digit was read clearly, so the puzzle itself may have a mistake. Compare the grid with your picture to be sure."

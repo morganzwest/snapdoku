@@ -320,6 +320,26 @@ def test_drawing_turns_a_sideways_photo_upright() -> None:
     assert drawn.tobytes() == draw_solution(image, result).tobytes()
 
 
+@pytest.mark.parametrize("turn", ["ROTATE_90", "ROTATE_180", "ROTATE_270"])
+@pytest.mark.parametrize("name", ["light.png", "dark.png", "perspective.jpg", "curved.jpg"])
+def test_the_answer_is_drawn_the_same_way_up_as_the_puzzle(name: str, turn: str) -> None:
+    image, _ = solved(name)
+    turned = image.transpose(Image.Transpose[turn])
+    result = scan_and_solve(turned)
+    drawn = draw_solution(turned, result)
+    assert drawn.size == turned.size, "the picture itself is left as it was"
+    back = {"ROTATE_90": "ROTATE_270", "ROTATE_270": "ROTATE_90"}.get(turn, turn)
+    upright = drawn.transpose(Image.Transpose[back])
+    changed = np.abs(np.subtract(upright.convert("RGB"), image.convert("RGB"), dtype=int))
+    for cell, digit in enumerate(digits(BOARDS[name]["cells"])):
+        middle = changed.max(axis=2)[cell_window(BOARDS[name]["corners"], cell)]
+        assert (middle.max() == 0) if digit else ((middle > 60).mean() > 0.03), cell
+    reread = scan(upright)
+    truth = answer(BOARDS[name]["cells"])[0]
+    assert reread.turned == 0
+    assert sum(a != b for a, b in zip(reread.board.cells, truth.cells, strict=True)) <= 1
+
+
 @pytest.mark.parametrize("orientation", range(1, 9))
 @pytest.mark.parametrize("mode", ["RGB", "LA", "I;16"])
 def test_drawing_turns_every_part_of_the_picture(mode: str, orientation: int) -> None:

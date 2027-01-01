@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added
+
+- Pictures that are sideways or upside down are now read, even without an orientation tag. If the
+  digits have no single answer and some are doubtful, the grid is read the other ways up too, and one
+  of those is used only if its digits are clearly surer. The command line and the browser version say
+  when a picture was turned, and the answer is drawn the same way up as the puzzle. In Python,
+  `Scan.turned` gives the angle and `Scan.corners` starts at the puzzle's own top left. `--json`
+  gives the angle as `turned`.
+
 ### Changed
 
 - The `vision` extra now needs Pillow 13.0.0 or later, up from 11.0. This is the version that the

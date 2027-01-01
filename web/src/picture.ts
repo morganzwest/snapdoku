@@ -30,7 +30,7 @@ export class Picture {
     this.#view(0, 0, width, height);
   }
 
-  /** Crop to the puzzle. The corners are fractions of the picture, clockwise from top left. */
+  /** Crop to the puzzle. The corners are fractions of the picture, clockwise from the puzzle's top left. */
   locate(fractions: Point[]) {
     const corners = fractions.map(([x, y]): Point => [x * this.width, y * this.height]);
     this.#place = fromUnitSquare(corners);

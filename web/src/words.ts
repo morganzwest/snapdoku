@@ -109,6 +109,13 @@ export function describeProblem(line: string, result: Solved): { message: Messag
 
 export const percent = (chance: number) => `${Math.floor(chance * 100)}%`;
 
+/** Say so if the picture had to be turned. */
+export function describeTurn({ turned }: Scanned): string[] {
+  if (!turned) return [];
+  const way = turned === 180 ? "upside down" : "on its side";
+  return [`Your picture is ${way}, so it was turned to read the puzzle.`];
+}
+
 /** Say what was changed or is in doubt in a picture, and mark those cells. */
 export function describeReading(scan: Scanned): { lines: string[]; marks: Marks } {
   const marks: Marks = new Map();

@@ -158,6 +158,36 @@ test("reads a 12 megapixel picture taken at an angle", async ({ page }) => {
   await download;
 });
 
+for (const [degrees, way] of [[90, "on its side"], [180, "upside down"], [270, "on its side"]] as const) {
+  test(`reads a picture turned by ${degrees} degrees, and says so`, async ({ page }) => {
+    const picture = `data:image/png;base64,${readFileSync("public/example.png").toString("base64")}`;
+    await page.evaluate(
+      async ([picture, degrees]) => {
+        const example = await createImageBitmap(await (await fetch(picture)).blob());
+        const { width, height } = example;
+        const canvas = degrees === 180 ? new OffscreenCanvas(width, height) : new OffscreenCanvas(height, width);
+        const context = canvas.getContext("2d")!;
+        context.translate(canvas.width / 2, canvas.height / 2);
+        context.rotate((degrees * Math.PI) / 180);
+        context.drawImage(example, -width / 2, -height / 2);
+        const data = new DataTransfer();
+        data.items.add(new File([await canvas.convertToBlob()], "turned.png", { type: "image/png" }));
+        document.body.dispatchEvent(new DragEvent("drop", { bubbles: true, dataTransfer: data }));
+      },
+      [picture, degrees] as const,
+    );
+    await expect(messages(page)).toContainText("Read and solved");
+    await expect(messages(page)).toContainText(`Your picture is ${way}, so it was turned to read the puzzle.`);
+    await expect(messages(page)).toContainText("Every digit read clearly");
+    expect(await board(page)).toBe(EXAMPLE_ANSWER);
+
+    // The saved picture is as it was given.
+    const { png } = await savePicture(page);
+    const size = [png.readUInt32BE(16), png.readUInt32BE(20)];
+    expect(size).toEqual(degrees === 180 ? [780, 1400] : [1400, 780]);
+  });
+}
+
 test("says so when there is no grid, or no picture", async ({ page }) => {
   await choose(page, "no-grid.png");
   await expect(messages(page)).toContainText("No Sudoku grid found");

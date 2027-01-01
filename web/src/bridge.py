@@ -246,6 +246,7 @@ def scan_pixels(pixels, width, height):
         "confidence": [read.confidence for read in found.scan.reads],
         "ink": [read.ink for read in found.scan.reads],
         "corners": found.scan.corners,
+        "turned": found.scan.turned,
         "corrections": found.corrections,
         "doubtful": found.doubtful,
         "stages": stages,

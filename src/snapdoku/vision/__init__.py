@@ -32,11 +32,16 @@ class CellRead:
 
 @dataclass(frozen=True, slots=True)
 class Scan:
-    """The board as read. `corners` locate the grid in the source image."""
+    """The board as read.
+
+    `corners` locate the grid in the source image, clockwise from the top left of the puzzle.
+    `turned` is how far clockwise the puzzle is turned there: 0, 90, 180 or 270 degrees.
+    """
 
     board: Board
     reads: tuple[CellRead, ...]
     corners: tuple[tuple[float, float], ...]
+    turned: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,6 +60,9 @@ def scan(image: Image.Image) -> Scan:
     The digits are reported as read, even if they break the rules. For each cell,
     `alternatives` lists every other digit with its probability, most likely first, where 0 is
     blank. It is empty when the cell had nothing in it to classify.
+
+    If the digits have no single answer and some are doubtful, the grid is also read sideways and
+    upside down. One of those is used only if its digits are clearly surer, and `turned` says so.
 
     This takes an image that is already open. To accept the same kinds of file as the command line,
     open it with `Image.open(file, formats=IMAGE_FORMATS)`.
@@ -83,9 +91,10 @@ def scan_and_solve(image: Image.Image) -> ScanResult:
 
 
 def draw_solution(image: Image.Image, result: ScanResult) -> Image.Image:
-    """Return a copy of the image, turned upright, with the answer written in the blank cells.
+    """Return a copy of the image with the answer written in the blank cells.
 
-    Cells that were corrected are outlined.
+    The copy is turned only if the image has an orientation tag that asks for it. The answer is the
+    same way up as the puzzle. Cells that were corrected are outlined.
 
     The `info` of the copy has the `icc_profile` of the original, if it describes RGB colours, and
     its `dpi`. Nothing else is kept, such as a location. Pillow does not write these to every kind
