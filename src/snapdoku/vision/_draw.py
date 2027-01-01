@@ -7,7 +7,7 @@ from typing import Any
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import ExifTags, Image, ImageDraw, ImageFont
 
 from snapdoku.solver import Status
 from snapdoku.vision import ScanResult
@@ -32,6 +32,8 @@ _ON_LIGHT = (0, 84, 214)
 _ON_DARK = (120, 210, 255)
 _CORRECTED = (232, 119, 0)
 _DIGIT = 0.62  # height of a digit, as a fraction of its cell
+_COLOUR = ("RGB", "RGBA", "RGBX", "P", "PA", "YCbCr")  # modes that an RGB profile can describe
+_PROFILE_HEADER = 128  # the length of the header of a colour profile, in bytes
 _TILE = 128  # digits are drawn at this size, then shrunk or stretched into place
 
 
@@ -66,7 +68,8 @@ def draw(image: Image.Image, result: ScanResult) -> Image.Image:
 def _copy(image: Image.Image) -> Image.Image:
     """Return an upright copy in RGB, or in RGBA if any of it can be transparent.
 
-    The copy is filled in strip by strip, so there is never another one of the same size.
+    The copy is filled in strip by strip, so there is never another one of the same size. Of what
+    the file says about the picture, it keeps only the colour profile and the resolution.
     """
     orientation = find_orientation(image)
     levels = find_levels(image) if is_deep(image) else None
@@ -81,7 +84,39 @@ def _copy(image: Image.Image) -> Image.Image:
         place = image.height - bottom if orientation in (3, 4, 6, 7) else top
         strip = turn(strip.convert(canvas.mode), orientation)
         canvas.paste(strip, (place, 0) if sideways else (0, place))
+    if profile := _find_profile(image):
+        canvas.info["icc_profile"] = profile
+    if resolution := _find_resolution(image, sideways):
+        canvas.info["dpi"] = resolution
     return canvas
+
+
+def _find_profile(image: Image.Image) -> bytes | None:
+    """Return the colour profile of an image, if it also describes a copy in RGB."""
+    profile = image.info.get("icc_profile")
+    if image.mode not in _COLOUR or not isinstance(profile, bytes):
+        return None
+    # The header starts with the length, and has the kind of colour and a signature further on.
+    length = int.from_bytes(profile[:4], "big")
+    if not _PROFILE_HEADER < length <= len(profile):
+        return None
+    if profile[16:20] != b"RGB " or profile[36:40] != b"acsp":
+        return None
+    return profile[:length]
+
+
+def _find_resolution(image: Image.Image, sideways: bool) -> tuple[float, float] | None:
+    """Return the dots per inch of the upright image, across and down, if they make sense."""
+    try:
+        across, down = (float(value) for value in image.info["dpi"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    # Pillow gives 1 for a TIFF that does not say, and JPEG cannot hold more than 65535.
+    if not (1 < across <= 65535 and 1 < down <= 65535):
+        return None
+    # Pillow turns a TIFF upright itself, but leaves its resolution and its width tag as they were.
+    width = getattr(image, "tag_v2", {}).get(ExifTags.Base.ImageWidth, image.width)
+    return (down, across) if sideways or width != image.width else (across, down)
 
 
 def _place(grey: Array, corners: Array) -> tuple[Array, Array, Array]:

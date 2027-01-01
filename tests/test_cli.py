@@ -324,6 +324,7 @@ class FakeImage:
         self.saved: list[str] = []
         self.mode = "RGBA"
         self.format = "PNG"
+        self.info: dict[str, object] = {}
 
     def load(self) -> None: ...
 

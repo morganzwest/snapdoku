@@ -439,8 +439,10 @@ def _save_drawing(path: str, image: Image.Image, outcome: ScanResult) -> None:
         drawn = vision.draw_solution(image, outcome)
     if Path(path).suffix.lower() in (".jpg", ".jpeg"):
         drawn = drawn.convert("RGB")  # JPEG has no transparency
+    # Most kinds of file only get these if they are passed, whatever the image itself has.
+    details = {key: drawn.info[key] for key in ("icc_profile", "dpi") if key in drawn.info}
     try:
-        drawn.save(path)
+        drawn.save(path, **details)
     except (OSError, ValueError) as error:
         raise CliError(f"Cannot save {path}: {error}") from None
     _say(f"Saved {path}.")

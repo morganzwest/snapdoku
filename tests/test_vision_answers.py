@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import json
 import random
 from collections.abc import Sequence
@@ -14,6 +15,7 @@ np = pytest.importorskip("numpy")
 pytest.importorskip("cv2")
 Image = pytest.importorskip("PIL.Image")
 ImageOps = pytest.importorskip("PIL.ImageOps")
+features = pytest.importorskip("PIL.features")
 
 from snapdoku import cli  # noqa: E402
 from snapdoku.board import Board  # noqa: E402
@@ -339,6 +341,85 @@ def test_the_drawn_picture_has_no_metadata() -> None:
     assert draw_solution(given, result).info == {}
 
 
+def make_profile(colours: bytes = b"RGB ") -> bytes:
+    """Return the start of a colour profile, which is the part that is checked."""
+    profile = bytearray(200)
+    profile[:4] = len(profile).to_bytes(4, "big")
+    profile[16:20] = colours
+    profile[36:40] = b"acsp"
+    return bytes(profile)
+
+
+def copied_info(mode: str, orientation: int = 1, **info: object) -> dict[str, object]:
+    image = Image.new(mode, (60, 40))
+    image.info.update(info)
+    image.getexif()[0x0112] = orientation
+    return _draw._copy(image).info
+
+
+def test_the_drawn_picture_keeps_its_profile_and_resolution() -> None:
+    image, result = solved("light.png")
+    given = image.convert("RGB")
+    exif = Image.Exif()
+    exif[0x010E] = "private"  # the description
+    kept = {"icc_profile": make_profile(), "dpi": (144, 72)}
+    given.info = {**kept, "exif": exif.tobytes(), "xmp": b"<x/>", "comment": "private"}
+    assert draw_solution(given, result).info == kept
+
+
+@pytest.mark.parametrize("mode", ["RGB", "RGBA", "P", "L", "LA", "1", "CMYK", "I;16", "F"])
+def test_a_profile_is_kept_only_for_a_picture_in_rgb(mode: str) -> None:
+    kept = {"icc_profile": make_profile()} if mode in ("RGB", "RGBA", "P") else {}
+    assert copied_info(mode, icc_profile=make_profile()) == kept
+
+
+@pytest.mark.parametrize(
+    "profile",
+    [
+        None,
+        b"",
+        "text",
+        b"x" * 200,
+        make_profile()[:-1],
+        make_profile()[:20],
+        make_profile(b"GRAY"),
+        make_profile(b"CMYK"),
+    ],
+)
+def test_a_profile_that_does_not_fit_or_is_damaged_is_dropped(profile: object) -> None:
+    assert copied_info("RGB", icc_profile=profile) == {}
+
+
+def test_what_follows_a_profile_is_dropped() -> None:
+    assert copied_info("RGB", icc_profile=make_profile() + b"private") == {
+        "icc_profile": make_profile()
+    }
+
+
+@pytest.mark.parametrize("orientation", range(1, 9))
+def test_the_resolution_is_turned_with_the_picture(orientation: int) -> None:
+    expected = (72, 144) if orientation >= 5 else (144, 72)
+    assert copied_info("RGB", orientation, dpi=(144, 72)) == {"dpi": expected}
+
+
+@pytest.mark.parametrize("orientation", [1, 3, 6, 8])
+def test_the_resolution_of_a_tiff_is_turned_with_the_picture(orientation: int) -> None:
+    file = io.BytesIO()
+    tags = {0x0112: orientation}
+    Image.new("RGB", (60, 40)).save(file, "TIFF", dpi=(144, 72), tiffinfo=tags)
+    drawn = _draw._copy(Image.open(file))
+    sideways = orientation >= 5
+    assert drawn.size == ((40, 60) if sideways else (60, 40))
+    assert drawn.info == {"dpi": (72, 144) if sideways else (144, 72)}
+
+
+@pytest.mark.parametrize(
+    "dpi", [(0, 0), (1, 1), (-72, 72), (float("nan"), 72), (72, float("inf")), 72, ("a", "b")]
+)
+def test_a_resolution_that_makes_no_sense_is_dropped(dpi: object) -> None:
+    assert copied_info("RGB", dpi=dpi) == {}
+
+
 def test_drawing_needs_a_single_answer() -> None:
     read = make_scan("0" * 81)
     with pytest.raises(ValueError, match="no single answer"):
@@ -346,6 +427,26 @@ def test_drawing_needs_a_single_answer() -> None:
 
 
 # The command line
+
+
+@pytest.mark.parametrize("kind", ["png", "jpg", "tif", "webp", "avif"])
+def test_a_saved_drawing_keeps_its_profile_and_resolution(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], kind: str
+) -> None:
+    if kind in ("webp", "avif") and not features.check(kind):
+        pytest.skip(f"this Pillow has no {kind}")
+    source, output = tmp_path / "source.png", tmp_path / f"answer.{kind}"
+    exif = Image.Exif()
+    exif[0x010E] = "private"  # the description
+    image = solved("light.png")[0].convert("RGB")
+    image.save(source, icc_profile=make_profile(), dpi=(144, 72), exif=exif)
+    assert cli.main(["solve", str(source), "-o", str(output)]) == 0
+    assert b"private" not in output.read_bytes()
+    with Image.open(output) as drawn:
+        assert drawn.info["icc_profile"] == make_profile()
+        if kind not in ("webp", "avif"):  # these have no place for it
+            assert drawn.info["dpi"] == pytest.approx((144, 72), abs=0.1)
+        assert 0x010E not in drawn.getexif()
 
 
 def test_the_solve_command_reads_and_draws(

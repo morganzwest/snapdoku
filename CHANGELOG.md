@@ -36,6 +36,10 @@
 - Reading and saving large pictures takes much less memory. For a picture of 25 megapixels, reading
   now adds about 30 MB to what opening it takes, where it used to add 170 MB to 290 MB. Saving the
   answer holds one full-size copy of the picture, the one that is saved.
+- Solved pictures now keep the colour profile and the resolution of the original. Before, colours
+  were shifted in pictures with a wide range of colour, such as screenshots from a Mac and photos
+  from an iPhone. The profile is left out if the original is greyscale or CMYK, or if the profile is
+  damaged. Nothing else is copied from the original file, such as where a photo was taken.
 
 ## 1.1.0 (2026-12-27)
 
