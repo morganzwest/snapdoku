@@ -323,6 +323,7 @@ class FakeImage:
     def __init__(self) -> None:
         self.saved: list[str] = []
         self.mode = "RGBA"
+        self.format = "PNG"
 
     def load(self) -> None: ...
 
@@ -361,12 +362,13 @@ def image(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> SimpleNamespace:
     fake = FakeImage()
     pillow: Any = ModuleType("PIL")
     pillow.Image = SimpleNamespace(
-        open=lambda file: fake,
+        open=lambda file, formats: fake,
         DecompressionBombWarning=RuntimeWarning,
         DecompressionBombError=RuntimeError,
     )
     pillow.ImageGrab = SimpleNamespace(grabclipboard=lambda: None)
     monkeypatch.setitem(sys.modules, "PIL", pillow)
+    monkeypatch.setattr(cli, "_clipboard_command", lambda: None)
     path = tmp_path / "screenshot"  # with no extension, so only the content can tell
     path.write_bytes(PNG)
 
@@ -410,6 +412,14 @@ def test_text_named_like_an_image_is_read_as_text(run: Run, tmp_path: Path) -> N
     path = tmp_path / "puzzle.png"
     path.write_text(EASY)
     assert run("solve", str(path))[0] == 0
+
+
+def test_text_with_an_image_marker_in_it_is_read_as_text(run: Run, tmp_path: Path) -> None:
+    path = tmp_path / "notes"
+    path.write_text("The ftyp marker follows a length in a real image.")
+    code, _, err = run("solve", str(path))
+    assert code == 2
+    assert "Cannot read a puzzle" in err
 
 
 def test_an_image_can_come_from_stdin(
@@ -526,7 +536,7 @@ def test_watch_on_an_image_animates_the_corrected_puzzle(
 
 
 def test_a_damaged_image_exits_2(run: Run, image: SimpleNamespace) -> None:
-    def fail(file: object) -> None:
+    def fail(file: object, formats: object) -> None:
         raise SyntaxError("broken PNG file")
 
     image.pillow.Image.open = fail
@@ -538,7 +548,7 @@ def test_a_damaged_image_exits_2(run: Run, image: SimpleNamespace) -> None:
 def test_images_that_are_too_large_or_in_lab_colour_exit_2(
     run: Run, image: SimpleNamespace
 ) -> None:
-    def fail(file: object) -> None:
+    def fail(file: object, formats: object) -> None:
         raise image.pillow.Image.DecompressionBombError("decompression bomb")
 
     image.fake.mode = "LAB"
@@ -554,7 +564,7 @@ def test_images_that_are_too_large_or_in_lab_colour_exit_2(
 def test_a_large_image_opens_without_a_warning(
     run: Run, image: SimpleNamespace, recwarn: pytest.WarningsRecorder
 ) -> None:
-    def warn(file: object) -> FakeImage:
+    def warn(file: object, formats: object) -> FakeImage:
         warnings.warn("could be a decompression bomb", RuntimeWarning, stacklevel=1)
         return image.fake
 
@@ -655,6 +665,69 @@ def test_clipboard_on_an_unsupported_platform(run: Run, image: SimpleNamespace) 
     assert code == 2
     assert "wl-paste or xclip is required" in err
     assert "Save the image to a file" in err
+
+
+def test_clipboard_image_of_another_kind_exits_2(run: Run, image: SimpleNamespace) -> None:
+    image.fake.format = "PPM"
+    image.pillow.ImageGrab.grabclipboard = lambda: image.fake
+    code, _, err = run("solve", "--clipboard")
+    assert code == 2
+    assert "Cannot open the clipboard as an image" in err
+
+
+@pytest.mark.parametrize(
+    ("platform", "displays", "tools", "expected"),
+    [
+        ("win32", (), ("wl-paste", "xclip"), None),
+        ("darwin", ("DISPLAY",), ("wl-paste", "xclip"), None),
+        ("linux", ("WAYLAND_DISPLAY", "DISPLAY"), ("wl-paste", "xclip"), "wl-paste"),
+        ("linux", ("DISPLAY",), ("wl-paste", "xclip"), "xclip"),
+        ("linux", (), ("wl-paste", "xclip"), "wl-paste"),
+        ("linux", (), ("xclip",), "xclip"),
+        ("linux", ("WAYLAND_DISPLAY",), ("xclip",), None),
+        ("linux", ("DISPLAY",), (), None),
+    ],
+)
+def test_clipboard_command(
+    monkeypatch: pytest.MonkeyPatch,
+    platform: str,
+    displays: tuple[str, ...],
+    tools: tuple[str, ...],
+    expected: str | None,
+) -> None:
+    for name in ("WAYLAND_DISPLAY", "DISPLAY"):
+        monkeypatch.delenv(name, raising=False)
+    for name in displays:
+        monkeypatch.setenv(name, ":0")
+    monkeypatch.setattr(cli, "sys", SimpleNamespace(platform=platform))
+    monkeypatch.setattr(
+        cli, "shutil", SimpleNamespace(which=lambda tool: tool if tool in tools else None)
+    )
+    command = cli._clipboard_command()
+    assert (command and command[0]) == expected
+
+
+def test_clipboard_image_from_a_command(
+    run: Run, image: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def prints(code: str) -> None:
+        monkeypatch.setattr(cli, "_clipboard_command", lambda: [sys.executable, "-c", code])
+
+    opened: list[tuple[bytes, object]] = []
+
+    def record(file: io.BytesIO, formats: object) -> FakeImage:
+        opened.append((file.read(), formats))
+        return image.fake
+
+    image.pillow.Image.open = record
+    prints(f"import sys; sys.stdout.buffer.write({PNG!r})")
+    assert two_grids(run("solve", "--clipboard")[1]) == (EASY, SOLVED)
+    assert opened == [(PNG, vision.IMAGE_FORMATS)]
+
+    prints("import sys; sys.exit('Nothing is copied')")
+    code, _, err = run("solve", "--clipboard")
+    assert code == 2
+    assert "There is no image on the clipboard. Nothing is copied" in err
 
 
 # explain, hint, rate, generate, bench
@@ -874,3 +947,29 @@ def test_images_work_with_the_real_pillow(
     assert run("solve", str(source), "-o", str(tmp_path / "saved.xyz"))[0] == 2
     source.write_bytes(source.read_bytes()[:40])
     assert run("solve", str(source))[0] == 2
+
+
+@pytest.mark.parametrize("kind", ["PNG", "JPEG", "MPO", "GIF", "BMP", "TIFF", "WEBP", "AVIF"])
+def test_supported_kinds_of_image_open(kind: str) -> None:
+    pillow = pytest.importorskip("PIL.Image")
+    features = pytest.importorskip("PIL.features")
+    if kind in ("WEBP", "AVIF") and not features.check(kind.lower()):
+        pytest.skip(f"this Pillow has no {kind}")
+    picture, file = pillow.new("RGB", (64, 32), "white"), io.BytesIO()
+    # An MPO is a JPEG with more than one picture in it.
+    extra = {"save_all": True, "append_images": [picture]} if kind == "MPO" else {}
+    picture.save(file, kind, **extra)
+    given = cli._Input("picture", file.getvalue())
+    assert given.is_image()
+    image = cli._open_image(given)
+    assert (image.format, image.size) == (kind, (64, 32))
+
+
+@pytest.mark.parametrize("kind", ["PPM", "ICO", "TGA", "PCX", "DDS"])
+def test_other_kinds_of_image_are_refused(kind: str) -> None:
+    pillow = pytest.importorskip("PIL.Image")
+    file = io.BytesIO()
+    pillow.new("RGB", (64, 32)).save(file, kind)
+    pillow.open(file).load()  # Pillow itself can open it
+    with pytest.raises(cli.CliError, match="Cannot open picture as an image"):
+        cli._open_image(cli._Input("picture", file.getvalue()))

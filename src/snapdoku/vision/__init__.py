@@ -11,6 +11,10 @@ from snapdoku.solver import SolveResult
 if TYPE_CHECKING:
     from PIL import Image
 
+# The kinds of image that the command line opens, for `Image.open(file, formats=IMAGE_FORMATS)`.
+# This includes MPO, which some phone cameras use: Pillow opens it under the name JPEG.
+IMAGE_FORMATS = ("PNG", "JPEG", "GIF", "BMP", "TIFF", "WEBP", "AVIF")
+
 
 class GridNotFound(ValueError):
     """No Sudoku grid was found in the image."""
@@ -51,6 +55,9 @@ def scan(image: Image.Image) -> Scan:
     The digits are reported as read, even if they break the rules. For each cell,
     `alternatives` lists every other digit with its probability, most likely first, where 0 is
     blank. It is empty when the cell had nothing in it to classify.
+
+    This takes an image that is already open. To accept the same kinds of file as the command line,
+    open it with `Image.open(file, formats=IMAGE_FORMATS)`.
 
     Raises `GridNotFound` if there is no 9x9 grid.
     """

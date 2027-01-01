@@ -9,7 +9,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from snapdoku.vision import draw_solution, scan_and_solve
+from snapdoku.vision import IMAGE_FORMATS, draw_solution, scan_and_solve
 
 ROOT = Path(__file__).parents[1]
 BOARDS = ROOT / "tests" / "data" / "vision" / "boards"  # rendered by training/fixtures.py
@@ -24,7 +24,7 @@ GREY = (128, 134, 142)  # readable on GitHub's light and dark pages
 def main() -> None:
     parts: list[Image.Image] = []
     for name in ("dark.png", "perspective.jpg"):
-        image = Image.open(BOARDS / name).convert("RGB")
+        image = Image.open(BOARDS / name, formats=IMAGE_FORMATS).convert("RGB")
         result = scan_and_solve(image)
         for shown in (image, draw_solution(image, result)):
             # The grid takes up the middle, so trim the empty edges.
