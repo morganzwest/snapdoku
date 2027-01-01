@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 _BLANKS = "0._*"
-_DECORATION = "|-+"
+_DECORATION = "|-+┌┬┐├┼┤└┴┘─│"
 
 _ROWS = tuple(tuple(r * 9 + c for c in range(9)) for r in range(9))
 _COLUMNS = tuple(tuple(r * 9 + c for r in range(9)) for c in range(9))
@@ -47,14 +47,19 @@ class Board:
 
     @classmethod
     def parse(cls, text: str) -> Board:
-        """Read 81 characters, nine lines, or comma-separated rows.
+        """Read 81 characters, nine lines, or rows separated into cells by commas or tabs.
 
-        `0`, `.`, `_`, `*` and empty comma-separated fields are blank. Whitespace and the grid
-        characters `|`, `-` and `+` are ignored.
+        `0`, `.`, `_`, `*` and empty fields are blank. Ignore other whitespace and the
+        borders of both ASCII and box-drawing grids.
         """
         cells: list[int] = []
         for number, line in enumerate(text.splitlines(), start=1):
-            cells += _parse_csv(line, number) if "," in line else _parse_plain(line, number)
+            if "," in line:
+                cells += _parse_fields(line, number, ",")
+            elif "\t" in line:
+                cells += _parse_fields(line, number, "\t")
+            else:
+                cells += _parse_plain(line, number)
         if len(cells) != 81:
             raise BoardError(f"Expected 81 cells, but found {len(cells)}.")
         return cls(tuple(cells))
@@ -108,10 +113,15 @@ def _parse_plain(text: str, line: int, start: int = 1) -> list[int]:
     ]
 
 
-def _parse_csv(text: str, line: int) -> list[int]:
-    fields = text.split(",")
+def _parse_fields(text: str, line: int, separator: str) -> list[int]:
+    fields = text.split(separator)
     if not fields[-1].strip() and len(fields) in (10, 82):
-        fields.pop()  # a trailing comma, not a blank cell
+        fields.pop()  # a trailing separator, not a blank cell
+    if separator == "\t" and len(fields) not in (9, 81):
+        # Tabs can also indent a plain grid or separate groups of digits.
+        if not text.strip() or any(len(field.strip()) > 1 for field in fields):
+            return _parse_plain(text, line)
+        raise BoardError(f"Expected 9 tab-separated cells at line {line}, but found {len(fields)}.")
     cells: list[int] = []
     column = 1
     for field in fields:
