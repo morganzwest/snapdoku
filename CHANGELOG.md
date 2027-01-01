@@ -12,6 +12,14 @@
   `snapdoku.vision.IMAGE_FORMATS`. Before, a picture copied on Linux could be of any kind that Pillow
   opens.
 
+### Fixed
+
+- In the browser version, **Undo** now changes the picture along with the puzzle. Before, the picture
+  stayed when its puzzle was undone, and **Save the solved picture** could write one puzzle's answer
+  on a picture of another. Undoing **Clear all**, **New puzzle** or **Paste text** now brings the
+  picture back. A new picture that cannot be read no longer takes the place of the one that the
+  puzzle on the grid came from.
+
 ## 1.1.0 (2026-12-27)
 
 ### Added

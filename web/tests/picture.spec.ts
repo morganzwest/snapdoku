@@ -1,6 +1,21 @@
 import { readFileSync } from "node:fs";
 import type { Page, Request } from "@playwright/test";
-import { board, cell, choose, EXAMPLE, EXAMPLE_ANSWER, expect, kinds, messages, press, test } from "./page";
+import {
+  board,
+  cell,
+  choose,
+  EASY,
+  EASY_ANSWER,
+  EXAMPLE,
+  EXAMPLE_ANSWER,
+  expect,
+  kinds,
+  messages,
+  pasteText,
+  press,
+  test,
+  type,
+} from "./page";
 
 const CDN = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
 
@@ -173,4 +188,118 @@ test("takes dropped and pasted pictures", async ({ page }) => {
     expect(await board(page)).toBe(EXAMPLE_ANSWER);
     await press(page, "Clear all");
   }
+});
+
+/** The width of the picture on show, which tells the test pictures apart. The example is 780. */
+const shownWidth = (page: Page) => page.locator("#picture image").getAttribute("width");
+
+async function savePicture(page: Page) {
+  const download = page.waitForEvent("download");
+  await press(page, "Save the solved picture");
+  const saved = await download;
+  return { name: saved.suggestedFilename(), png: readFileSync(await saved.path()) };
+}
+
+test("undo takes a picture away with its puzzle", async ({ page }) => {
+  await page.evaluate(() => {
+    const [create, revoke] = [URL.createObjectURL, URL.revokeObjectURL];
+    const live = new Set<string>();
+    URL.createObjectURL = (source) => {
+      const url = create.call(URL, source);
+      live.add(url);
+      return url;
+    };
+    URL.revokeObjectURL = (url) => {
+      live.delete(url);
+      revoke.call(URL, url);
+    };
+    Object.assign(window, { live });
+  });
+  const live = () => page.evaluate(() => (window as unknown as { live: Set<string> }).live.size);
+
+  await type(page, EASY);
+  await press(page, "Solve");
+  await expect(messages(page)).toContainText("Solved in");
+  await choose(page, "smudge.png");
+  await expect(messages(page)).toContainText("Solved, but check the reading");
+
+  await press(page, "Undo"); // the answer
+  await expect.poll(() => board(page)).toBe(EXAMPLE);
+  await expect(page.locator("#picture")).toBeVisible();
+  await expect(cell(page, "R8C9")).toHaveAccessibleName(/in doubt/);
+  expect(await live()).toBe(1);
+
+  await press(page, "Undo"); // the picture
+  await expect.poll(() => board(page)).toBe(EASY_ANSWER);
+  await expect(page.locator("#picture")).toBeHidden();
+  await expect(page.getByRole("gridcell", { name: /in doubt/ })).toHaveCount(0);
+  expect(await live()).toBe(0);
+
+  await press(page, "Solve");
+  await expect(messages(page)).toContainText("Solved in");
+  await expect(page.getByRole("button", { name: "Save the solved picture" })).toHaveCount(0);
+});
+
+test("undo brings a picture back with its puzzle", async ({ page }) => {
+  await choose(page, "public/example.png");
+  await expect(messages(page)).toContainText("Read and solved");
+  const first = await savePicture(page);
+
+  const replacements = [
+    () => press(page, "Clear all"),
+    () => pasteText(page, EASY),
+    async () => {
+      await press(page, "New puzzle");
+      await press(page, "Easy");
+      await expect(messages(page)).toContainText(/An easy puzzle with \d\d clues/);
+    },
+  ];
+  for (const replace of replacements) {
+    await replace();
+    await expect(page.locator("#picture")).toBeHidden();
+    await press(page, "Undo");
+    await expect.poll(() => board(page)).toBe(EXAMPLE_ANSWER);
+    expect(await shownWidth(page)).toBe("780");
+  }
+  await press(page, "Solve");
+  await expect(messages(page)).toContainText("Solved in");
+  expect((await savePicture(page)).png.equals(first.png)).toBe(true);
+});
+
+test("undo goes back through several pictures, and saves the one on show", async ({ page }) => {
+  await choose(page, "public/example.png");
+  await expect(messages(page)).toContainText("Read and solved");
+  const first = await savePicture(page);
+  expect(first.name).toBe("example-solved.png");
+
+  await choose(page, "blot.png");
+  await expect(messages(page)).toContainText("Solved, after a correction");
+  expect(await shownWidth(page)).not.toBe("780");
+  const second = await savePicture(page);
+  expect(second.name).toBe("blot-solved.png");
+  expect(second.png.equals(first.png)).toBe(false);
+
+  await press(page, "Undo");
+  expect(await shownWidth(page)).not.toBe("780");
+  await press(page, "Undo");
+  expect(await shownWidth(page)).toBe("780");
+  await press(page, "Solve");
+  await expect(messages(page)).toContainText("Solved in");
+  // Python was last given the second picture, so it has to read the first one again.
+  const again = await savePicture(page);
+  expect(again.name).toBe("example-solved.png");
+  expect(again.png.equals(first.png)).toBe(true);
+});
+
+test("a picture that cannot be read does not replace the one on show", async ({ page }) => {
+  await choose(page, "public/example.png");
+  await expect(messages(page)).toContainText("Read and solved");
+  const first = await savePicture(page);
+  await choose(page, "no-grid.png");
+  await expect(messages(page)).toContainText("No Sudoku grid found");
+  expect(await board(page)).toBe(EXAMPLE_ANSWER);
+  await expect.poll(() => shownWidth(page)).toBe("780");
+  await press(page, "Solve");
+  await expect(messages(page)).toContainText("Solved in");
+  expect((await savePicture(page)).png.equals(first.png)).toBe(true);
 });
