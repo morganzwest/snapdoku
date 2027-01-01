@@ -4,6 +4,8 @@ import wheelUrl from "../.cache/snapdoku.whl?url";
 import bridge from "./bridge.py?raw";
 import type { Difficulty, Part, Pixels, Reply, Request } from "./engine";
 
+// This decides the versions of Python, NumPy, Pillow and OpenCV. The "browser" job in
+// .github/workflows/ci.yml tests with the same ones, so change both together.
 const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
 // The size of each part once decompressed, to show progress. The solver is a 6 MB download and the
 // reader is 15 MB. It does no harm if a new version makes these slightly out.
