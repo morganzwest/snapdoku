@@ -9,6 +9,7 @@ import {
   EXAMPLE,
   EXAMPLE_ANSWER,
   expect,
+  interrupt,
   kinds,
   messages,
   pasteText,
@@ -302,4 +303,54 @@ test("a picture that cannot be read does not replace the one on show", async ({ 
   await press(page, "Solve");
   await expect(messages(page)).toContainText("Solved in");
   expect((await savePicture(page)).png.equals(first.png)).toBe(true);
+});
+
+test("still saves the picture after something has been stopped", async ({ page }) => {
+  await choose(page, "public/example.png");
+  await expect(messages(page)).toContainText("Read and solved");
+  const first = await savePicture(page);
+
+  // Stopping starts Python again, which then has to read the picture again. The second time round,
+  // what is stopped is the saving itself.
+  for (const [request, name] of [["solve", "Solve"], ["draw", "Save it again"]] as const) {
+    await interrupt(page, request);
+    await press(page, name);
+    await press(page, "Stop");
+    await expect(messages(page)).toContainText("Stopped");
+    await press(page, "Solve");
+    await expect(messages(page)).toContainText("Solved in");
+    expect((await savePicture(page)).png.equals(first.png)).toBe(true);
+  }
+});
+
+test("still saves the picture after the solver has broken down", async ({ page }) => {
+  await choose(page, "public/example.png");
+  await expect(messages(page)).toContainText("Read and solved");
+  const first = await savePicture(page);
+  await interrupt(page, "draw", "break");
+  await press(page, "Save it again");
+  await expect(messages(page)).toContainText("The solver could not be downloaded");
+  const download = page.waitForEvent("download");
+  await press(page, "Try again");
+  expect(readFileSync(await (await download).path()).equals(first.png)).toBe(true);
+});
+
+test("asks for the picture again when it cannot be opened a second time", async ({ page }) => {
+  await choose(page, "public/example.png");
+  await expect(messages(page)).toContainText("Read and solved");
+  await interrupt(page, "solve");
+  await press(page, "Solve");
+  await press(page, "Stop");
+  await press(page, "Solve");
+  await expect(messages(page)).toContainText("Solved in");
+  // As when the file has been deleted since.
+  await page.evaluate(() => {
+    window.createImageBitmap = () => Promise.reject(new DOMException("Gone", "InvalidStateError"));
+  });
+  await press(page, "Save the solved picture");
+  await expect(messages(page)).toContainText("The picture could not be opened again");
+  expect(await board(page)).toBe(EXAMPLE_ANSWER);
+  await press(page, "Solve");
+  await expect(messages(page)).toContainText("Solved in");
+  await expect(page.getByRole("button", { name: "Save the solved picture" })).toHaveCount(0);
 });

@@ -55,6 +55,7 @@ interface Photo {
   file: File;
   picture: Picture;
   scanned: Scanned | null; // null until it has been read, and an answer can be drawn on it
+  lost?: boolean; // the file can no longer be opened, so no answer can be drawn on it
 }
 
 /** The picture that the puzzle on the grid came from. Undo puts it back along with the digits. */
@@ -469,7 +470,7 @@ function fillIn(
   const actions: Action[] = [];
   if (line !== solution) actions.push({ label: "Watch it solve", run: () => void watch(line) });
   const from = photo;
-  if (from?.scanned && unique) actions.push({ label: "Save the solved picture", run: () => void save(line, from) });
+  if (from?.scanned && !from.lost && unique) actions.push({ label: "Save the solved picture", run: () => void save(line, from) });
   if (unique && line !== solution) {
     actions.push({
       label: SHOW_PERFORMANCE,
@@ -1106,8 +1107,11 @@ function releasePictures() {
 async function save(line: string, from: Photo) {
   await attempt("Drawing the answer", async (wanted) => {
     if (given?.photo !== from || !given.read) {
-      // Another picture has been added since, so Python needs this one again.
-      await read(from, await getPixels(from.file));
+      // Python has been given another picture or started again since, so it needs this one again.
+      const pixels = await getPixels(from.file).catch(() => null);
+      if (!wanted()) return;
+      if (!pixels) return pictureLost(from);
+      await read(from, pixels);
       if (!wanted()) return;
     }
     const blob = await toPng(await engine.run("draw", line));
@@ -1123,6 +1127,19 @@ async function save(line: string, from: Photo) {
       lines: [`Look for ${link.download} in your downloads.`],
       actions: [{ label: "Save it again", run: () => void save(line, from) }],
     });
+  });
+}
+
+/** A file that has been moved or changed since it was added cannot be opened a second time. */
+function pictureLost(from: Photo) {
+  from.lost = true;
+  printer.show({
+    title: "The picture could not be opened again",
+    tone: "bad",
+    lines: [
+      "The file may have been moved or changed. To save the picture with its answer, add it again. Your digits are still here.",
+    ],
+    actions: [choosePicture],
   });
 }
 
@@ -1152,6 +1169,7 @@ engine.addEventListener("progress", (event) => {
 });
 
 function showEngine() {
+  if (engine.state === "loading") given = null; // a new worker has not been given any picture
   document.documentElement.dataset.engine = engine.state;
   $("#engine span").textContent = {
     loading: "Loading the solver. You can start typing now.",

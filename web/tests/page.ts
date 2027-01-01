@@ -78,6 +78,23 @@ export async function pasteText(page: Page, line: string) {
   await expect(page.getByRole("dialog")).toBeHidden();
 }
 
+/**
+ * Lose the next request of one kind, so that it goes on until it is stopped. Or have the worker
+ * break down when it gets the request.
+ */
+export const interrupt = (page: Page, name: string, how: "lose" | "break" = "lose") =>
+  page.evaluate(
+    ([name, how]) => {
+      const send = Worker.prototype.postMessage;
+      Worker.prototype.postMessage = function (message: { name?: string }, options?: object) {
+        if (message.name !== name) return send.call(this, message, options);
+        Worker.prototype.postMessage = send;
+        if (how === "break") this.dispatchEvent(new ErrorEvent("error", { message: "Broken by a test" }));
+      };
+    },
+    [name, how] as const,
+  );
+
 export const press = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true }).click();
 export const messages = (page: Page) => page.getByRole("region", { name: "Messages" });

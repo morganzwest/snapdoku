@@ -19,6 +19,9 @@
   on a picture of another. Undoing **Clear all**, **New puzzle** or **Paste text** now brings the
   picture back. A new picture that cannot be read no longer takes the place of the one that the
   puzzle on the grid came from.
+- In the browser version, **Save the solved picture** now works after **Stop** has been pressed, or
+  after the solver has had to be loaded again. Before, it failed every time until the picture was
+  added again. If the picture's file can no longer be opened, the page now says so.
 
 ## 1.1.0 (2026-12-27)
 
