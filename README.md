@@ -45,7 +45,7 @@ Explanations are written for people:
 
 > In box 1, an 8 can only go in R3C1 or R3C3. Both are in row 3, so no other cell there can be 8: rule out 8 at R3C5, R3C7 and R3C9.
 
-So are the problems it finds, such as `2 5s in row 9 (R9C8, R9C9)`. Run `snapdoku --help` for everything else, or `snapdoku solve --help` for one command. `--json` and the exit codes are there for scripts.
+So are the problems it finds, such as `2 5s in row 9 (R9C8, R9C9)`. Run `snapdoku --help` for everything else, or `snapdoku solve --help` for one command. `solve`, `hint`, `explain`, `rate` and `generate` all take `--json` for scripts (and `generate` also takes `--line` and `--count`), alongside the exit codes.
 
 ### From Python
 
