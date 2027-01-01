@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from snapdoku.solver import Status
 from snapdoku.vision import ScanResult
-from snapdoku.vision._grid import CELL, SIDE, load_grey, trace, unflatten
+from snapdoku.vision._grid import CELL, SIDE, is_deep, load_grey, to_8bit, trace, unflatten
 
 Array = np.ndarray[Any, np.dtype[Any]]
 
@@ -34,6 +34,8 @@ def draw(image: Image.Image, result: ScanResult) -> Image.Image:
     grey, scale = load_grey(image)
     quad, bend, flat = _place(grey, np.array(result.scan.corners, dtype=np.float32) * scale)
     image = ImageOps.exif_transpose(image)
+    if is_deep(image):
+        image = to_8bit(image)
     clear = image.mode in ("RGBA", "LA", "PA") or "transparency" in image.info
     canvas = np.array(image.convert("RGBA" if clear else "RGB"))
     for cell, digit in enumerate(answer):

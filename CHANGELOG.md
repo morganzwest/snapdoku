@@ -25,6 +25,12 @@
 - In the browser version, a picture or the example no longer replaces something that was started while
   it was still being downloaded or opened, such as digits typed in the meantime. The page now shows
   that it is busy during that time, with a **Stop** button.
+- Solved pictures now keep the brightness of the original when it is 16-bit greyscale or floating
+  point. Before, they came out washed out or almost black. A picture of this kind that uses very
+  little of its range, such as 12-bit values in a 16-bit file, is still stretched to full contrast,
+  and is now saved that way too.
+- 16-bit greyscale pictures with a transparent colour, and floating point pictures with values that
+  are not finite, can now be read.
 
 ## 1.1.0 (2026-12-27)
 
