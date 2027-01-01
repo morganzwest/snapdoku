@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type BrowserContext, chromium, expect, type Page, test as base } from "@playwright/test";
+import { type BrowserContext, chromium, expect, type Page, type Request, test as base } from "@playwright/test";
 
 export { expect };
 export const URL = "http://localhost:4173/snapdoku/";
@@ -94,6 +94,59 @@ export const interrupt = (page: Page, name: string, how: "lose" | "break" = "los
     },
     [name, how] as const,
   );
+
+/**
+ * Keep the example from downloading until the function given back is called. That one returns once
+ * the page has had time to deal with the download, or with its failure.
+ */
+export async function holdExample(page: Page, how: "continue" | "abort" = "continue") {
+  const address = "**/example.png";
+  let letGo!: () => void;
+  const held = new Promise<void>((resolve) => (letGo = resolve));
+  await page.route(address, async (route) => {
+    await held;
+    await route[how]();
+  });
+  return async () => {
+    const isExample = (request: Request) => request.url().endsWith("/example.png");
+    const ended =
+      how === "continue"
+        ? page.waitForEvent("requestfinished", isExample)
+        : page.waitForEvent("requestfailed", isExample);
+    letGo();
+    await ended;
+    // Do the same work as the page. It started first, so it is done by the time that this is.
+    await page.evaluate(async () => {
+      const response = await fetch("example.png").catch(() => null);
+      if (response) await createImageBitmap(await response.blob());
+      await new Promise((resolve) => setTimeout(resolve));
+    });
+    await page.unroute(address);
+  };
+}
+
+/** The same for opening a file with this name, once it has been added. */
+export async function holdFile(page: Page, name: string) {
+  await page.evaluate((name) => {
+    const open = window.createImageBitmap as (source: ImageBitmapSource) => Promise<ImageBitmap>;
+    let letGo!: () => void;
+    const held = new Promise<void>((resolve) => (letGo = resolve));
+    const opened: Promise<ImageBitmap>[] = [];
+    window.createImageBitmap = (source: ImageBitmapSource) => {
+      if (!(source instanceof File) || source.name !== name) return open(source);
+      const late = held.then(() => open(source));
+      opened.push(late);
+      return late;
+    };
+    const release = async () => {
+      letGo();
+      await Promise.allSettled(opened);
+      await new Promise((resolve) => setTimeout(resolve)); // let the page deal with it
+    };
+    Object.assign(window, { release });
+  }, name);
+  return () => page.evaluate(() => (window as unknown as { release(): Promise<void> }).release());
+}
 
 export const press = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true }).click();

@@ -62,6 +62,8 @@ interface Photo {
 let photo: Photo | null = null;
 /** A picture still being read. It is on show, but the grid does not hold its puzzle yet. */
 let incoming: Photo | null = null;
+/** Whether a picture is being downloaded or opened, before there is anything of it to show. */
+let opening = false;
 /** Every picture that can still be shown, so that the others can be released. */
 const photos = new Set<Photo>();
 /** The last picture given to Python, which is the only one that it can draw on. */
@@ -172,6 +174,7 @@ const choosePicture: Action = { label: "Choose another picture", run: () => $("#
 function begin(): () => boolean {
   if (generating) engine.stopGenerating();
   generating = false;
+  opening = false;
   stopReplay();
   stopReading();
   const mine = ++job;
@@ -179,7 +182,11 @@ function begin(): () => boolean {
 }
 
 /** Run some work in Python, and deal with everything that can go wrong with it. */
-async function attempt(title: string, work: (wanted: () => boolean) => Promise<void>) {
+async function attempt(
+  title: string,
+  work: (wanted: () => boolean) => Promise<void>,
+  again = () => void attempt(title, work),
+) {
   const wanted = begin();
   const loading = engine.state === "loading";
   const show = () => {
@@ -201,14 +208,14 @@ async function attempt(title: string, work: (wanted: () => boolean) => Promise<v
     await work(wanted);
   } catch (error) {
     if (!wanted() || error instanceof Stopped) return;
-    if (error instanceof LoadFailed) loadFailed(() => void attempt(title, work));
+    if (error instanceof LoadFailed) loadFailed(again);
     else {
       console.error(error);
       printer.show({
         title: "Something went wrong",
         tone: "bad",
         lines: ["The solver hit an error. Your digits are still here, so you can try again."],
-        actions: [{ label: "Try again", run: () => void attempt(title, work) }],
+        actions: [{ label: "Try again", run: again }],
       });
     }
   } finally {
@@ -217,11 +224,16 @@ async function attempt(title: string, work: (wanted: () => boolean) => Promise<v
   }
 }
 
+/** Give up on something that the solver has no part in, or that it can stop by itself. */
+function stopWaiting() {
+  begin();
+  printer.show({ title: "Stopped", lines: ["Nothing on the grid has changed."] });
+}
+
 /** The solver cannot be interrupted, so stopping means starting it again. */
 function stopEverything() {
-  begin();
+  stopWaiting();
   engine.restart();
-  printer.show({ title: "Stopped", lines: ["Nothing on the grid has changed."] });
 }
 
 function loadFailed(again?: () => void) {
@@ -274,6 +286,11 @@ function replaceAll(next: Entry[], kind: Typing, from: Photo | null = null) {
 }
 
 function put(cell: number, digit: number): boolean {
+  if (digit && (opening || incoming)) {
+    // A picture must not replace a puzzle that is being typed, even if this digit changes nothing.
+    begin();
+    invite();
+  }
   const old = entries[cell]!;
   if (typing === "answer" && old.kind === "clue" && old.digit) {
     printer.show({
@@ -826,15 +843,7 @@ function generate(level: Difficulty) {
       tone: "busy",
       progress: null,
       lines: level === "hard" ? ["Only about one random puzzle in nine turns out hard, so this can take a while."] : [],
-      actions: [
-        {
-          label: "Stop",
-          run: () => {
-            begin();
-            printer.show({ title: "Stopped", lines: ["Nothing on the grid has changed."] });
-          },
-        },
-      ],
+      actions: [{ label: "Stop", run: stopWaiting }],
     });
     reveal();
     try {
@@ -878,6 +887,7 @@ dialog.querySelector("form")!.addEventListener("submit", (event) => {
 
 async function useText(text: string, complain: (problem: string) => void): Promise<boolean> {
   const wanted = begin();
+  if (printer.busy) invite(); // that work has just been given up, whether or not this text is any good
   try {
     const line = await engine.run("parse", text);
     if (!wanted()) return false;
@@ -927,19 +937,41 @@ for (const [id, input] of [["choose", "file"], ["camera", "shot"]] as const) {
 }
 button("example").addEventListener("click", () => void scanExample());
 
+/** Show that a picture is on its way, and give back a way to tell whether it is still wanted. */
+function awaitPicture(title: string): () => boolean {
+  const wanted = begin();
+  opening = true;
+  closeGuide(false);
+  render();
+  printer.show({
+    title,
+    tone: "busy",
+    progress: null,
+    actions: [{ label: "Stop", run: stopWaiting }],
+  });
+  reveal();
+  return wanted;
+}
+
 async function scanExample() {
+  const wanted = awaitPicture("Getting the example");
+  let file: File;
   try {
     const response = await fetch(`${import.meta.env.BASE_URL}example.png`);
     if (!response.ok) throw new Error(String(response.status));
-    await scan(new File([await response.blob()], "example.png"));
+    file = new File([await response.blob()], "example.png");
   } catch {
+    if (!wanted()) return;
+    opening = false;
     printer.show({
       title: "The example could not be downloaded",
       tone: "bad",
       lines: ["Check your connection and try again."],
       actions: [tryExample],
     });
+    return;
   }
+  if (wanted()) await scan(file);
 }
 
 const isFile = (event: DragEvent) =>
@@ -961,12 +993,15 @@ window.addEventListener("drop", (event) => {
   else takeText(event.dataTransfer!.getData("text/plain"));
 });
 
-async function scan(file: File) {
-  let pixels: Pixels | null;
+async function scan(file: File, again = false) {
+  const stillWanted = awaitPicture("Opening your picture");
+  let pixels: Pixels;
   try {
     pixels = await getPixels(file);
   } catch {
-    begin();
+    if (!stillWanted()) return;
+    opening = false;
+    if (again) return pictureLost("To have it read, add it again.");
     printer.show({
       title: "That file is not a picture",
       tone: "bad",
@@ -976,11 +1011,10 @@ async function scan(file: File) {
     return;
   }
 
-  begin();
-  closeGuide(false);
+  if (!stillWanted()) return;
   const { width, height } = pixels;
 
-  await attempt("Reading your picture", async (wanted) => {
+  const work = async (wanted: () => boolean) => {
     const picture = new Picture(URL.createObjectURL(file), width, height);
     const added: Photo = { file, picture, scanned: null };
     photos.add(added);
@@ -988,13 +1022,9 @@ async function scan(file: File) {
     if (isEmpty()) photo = null; // there is no puzzle for it to belong to
     showPicture();
     render();
-    // The pixels are handed over to the worker, so trying again needs new ones.
-    const fresh = pixels ?? (await getPixels(file));
-    pixels = null;
     printer.show({ title: "Reading your picture", tone: "busy", progress: null });
-    reveal();
     try {
-      const found = await read(added, fresh);
+      const found = await read(added, pixels);
       if (!wanted()) return;
       added.scanned = found;
       picture.locate(found.corners);
@@ -1061,7 +1091,9 @@ async function scan(file: File) {
         actions: [choosePicture, tryExample],
       });
     }
-  });
+  };
+  // The pixels are handed over to the worker, so trying again means opening the file again.
+  await attempt("Reading your picture", work, () => void scan(file, true));
 }
 
 /** Have Python read a picture, and keep it to draw on. */
@@ -1110,7 +1142,10 @@ async function save(line: string, from: Photo) {
       // Python has been given another picture or started again since, so it needs this one again.
       const pixels = await getPixels(from.file).catch(() => null);
       if (!wanted()) return;
-      if (!pixels) return pictureLost(from);
+      if (!pixels) {
+        from.lost = true;
+        return pictureLost("To save the picture with its answer, add it again.");
+      }
       await read(from, pixels);
       if (!wanted()) return;
     }
@@ -1131,14 +1166,11 @@ async function save(line: string, from: Photo) {
 }
 
 /** A file that has been moved or changed since it was added cannot be opened a second time. */
-function pictureLost(from: Photo) {
-  from.lost = true;
+function pictureLost(remedy: string) {
   printer.show({
     title: "The picture could not be opened again",
     tone: "bad",
-    lines: [
-      "The file may have been moved or changed. To save the picture with its answer, add it again. Your digits are still here.",
-    ],
+    lines: [`The file may have been moved or changed. ${remedy} Your digits are still here.`],
     actions: [choosePicture],
   });
 }
