@@ -1,4 +1,17 @@
-import { board, cell, EASY, EASY_ANSWER, expect, kinds, messages, pasteText, press, test, type } from "./page";
+import {
+  board,
+  cell,
+  EASY,
+  EASY_ANSWER,
+  expect,
+  interrupt,
+  kinds,
+  messages,
+  pasteText,
+  press,
+  test,
+  type,
+} from "./page";
 
 const HARDEST = "800000000003600000070090200050007000000045700000100030001000068008500010090000400";
 
@@ -120,13 +133,7 @@ test("replays the search and ends on the answer", async ({ page }) => {
 
 test("can be stopped when a puzzle takes too long", async ({ page }) => {
   // No known puzzle keeps the solver busy for long, so lose the first request to it instead.
-  await page.evaluate(() => {
-    const send = Worker.prototype.postMessage;
-    Worker.prototype.postMessage = function (message: { name?: string }) {
-      if (message.name === "solve") Worker.prototype.postMessage = send;
-      else send.call(this, message);
-    };
-  });
+  await interrupt(page, "solve");
   await pasteText(page, EASY);
   await press(page, "Solve");
   await press(page, "Stop");
