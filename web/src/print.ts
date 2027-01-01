@@ -61,6 +61,11 @@ export class Printer {
     this.say([title, ...lines].join(". ").replaceAll(/([.?!])\. /g, "$1 "));
   }
 
+  /** Whether the message on show is about work that is still going on. */
+  get busy() {
+    return this.element.dataset.tone === "busy";
+  }
+
   progress(value: number | null, note?: string) {
     if (!this.#bar) return;
     if (value === null) this.#bar.removeAttribute("value");

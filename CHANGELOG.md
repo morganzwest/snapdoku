@@ -22,6 +22,9 @@
 - In the browser version, **Save the solved picture** now works after **Stop** has been pressed, or
   after the solver has had to be loaded again. Before, it failed every time until the picture was
   added again. If the picture's file can no longer be opened, the page now says so.
+- In the browser version, a picture or the example no longer replaces something that was started while
+  it was still being downloaded or opened, such as digits typed in the meantime. The page now shows
+  that it is busy during that time, with a **Stop** button.
 
 ## 1.1.0 (2026-12-27)
 

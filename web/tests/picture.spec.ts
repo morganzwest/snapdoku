@@ -9,6 +9,8 @@ import {
   EXAMPLE,
   EXAMPLE_ANSWER,
   expect,
+  holdExample,
+  holdFile,
   interrupt,
   kinds,
   messages,
@@ -353,4 +355,149 @@ test("asks for the picture again when it cannot be opened a second time", async 
   await press(page, "Solve");
   await expect(messages(page)).toContainText("Solved in");
   await expect(page.getByRole("button", { name: "Save the solved picture" })).toHaveCount(0);
+});
+
+const ready = (page: Page) => expect(page.locator("html")).toHaveAttribute("data-engine", "ready");
+
+test("the example does not replace digits typed while it downloads", async ({ page }) => {
+  const release = await holdExample(page);
+  await press(page, "Try an example");
+  await expect(messages(page)).toContainText("Getting the example");
+  await type(page, "53");
+  await expect(messages(page)).toContainText("Ready when you are");
+  await release();
+  await expect(messages(page)).toContainText("Ready when you are");
+  expect(await board(page)).toBe("53".padEnd(81, "0"));
+  await expect(page.locator("#picture")).toBeHidden();
+});
+
+test("the example gives way to anything else started while it downloads", async ({ page }) => {
+  const started: [what: () => Promise<void>, said: string | RegExp][] = [
+    [() => type(page, EASY[0]!), "Ready when you are"], // the digit that is there already
+    [() => press(page, "Undo"), "Ready when you are"],
+    [() => press(page, "Clear all"), "Add a picture, or type the clues"],
+    [() => pasteText(page, EXAMPLE), "Ready when you are"],
+    [() => press(page, "Solve"), "Solved in"],
+    [
+      async () => {
+        await press(page, "New puzzle");
+        await press(page, "Easy");
+      },
+      /An easy puzzle with \d\d clues/,
+    ],
+  ];
+  await type(page, "1"); // so that there is something to undo
+  for (const [start, said] of started) {
+    await pasteText(page, EASY);
+    const release = await holdExample(page);
+    await press(page, "Try an example");
+    await expect(messages(page)).toContainText("Getting the example");
+    await start();
+    await expect(messages(page)).toContainText(said);
+    const kept = await board(page);
+    await release();
+    await expect(messages(page)).toContainText(said);
+    expect(await board(page)).toBe(kept);
+  }
+});
+
+test("says that the example could not be downloaded only while it is wanted", async ({ page }) => {
+  let release = await holdExample(page, "abort");
+  await press(page, "Try an example");
+  await expect(messages(page)).toContainText("Getting the example");
+  await type(page, "5");
+  await release();
+  await expect(messages(page)).toContainText("Ready when you are");
+
+  release = await holdExample(page, "abort");
+  await press(page, "Try an example");
+  await release();
+  await expect(messages(page)).toContainText("The example could not be downloaded");
+});
+
+test("text that is not a puzzle does not leave the page looking busy", async ({ page }) => {
+  const release = await holdExample(page);
+  await press(page, "Try an example");
+  await expect(messages(page)).toContainText("Getting the example");
+  await press(page, "Paste text");
+  await page.getByLabel("Puzzle text").fill("hello");
+  await press(page, "Use this puzzle");
+  await expect(page.getByRole("alert")).toContainText("Unexpected 'h'");
+  await press(page, "Cancel");
+  await expect(messages(page)).toContainText("Add a picture, or type the clues");
+  await release();
+  await expect(messages(page)).toContainText("Add a picture, or type the clues");
+});
+
+test("a file that opens slowly does not replace anything started after it", async ({ page }) => {
+  let release = await holdFile(page, "blot.png");
+  await choose(page, "blot.png");
+  await expect(messages(page)).toContainText("Opening your picture");
+  await choose(page, "public/example.png");
+  await expect(messages(page)).toContainText("Read and solved");
+  await release();
+  await expect(messages(page)).toContainText("Read and solved");
+  expect(await shownWidth(page)).toBe("780");
+
+  // Nor does the page complain about one that turns out not to be a picture.
+  release = await holdFile(page, "notes.txt");
+  await page.locator("#file").setInputFiles({
+    name: "notes.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("not a picture"),
+  });
+  await expect(messages(page)).toContainText("Opening your picture");
+  await press(page, "Solve");
+  await expect(messages(page)).toContainText("Solved in");
+  await release();
+  await expect(messages(page)).toContainText("Solved in");
+  expect(await board(page)).toBe(EXAMPLE_ANSWER);
+});
+
+test("can be stopped while a picture is downloaded or opened", async ({ page }) => {
+  await ready(page);
+  const pictures = [
+    [await holdExample(page), () => press(page, "Try an example"), "Getting the example"],
+    [await holdFile(page, "blot.png"), () => choose(page, "blot.png"), "Opening your picture"],
+  ] as const;
+  for (const [release, add, said] of pictures) {
+    await add();
+    await expect(messages(page)).toContainText(said);
+    await press(page, "Stop");
+    await expect(messages(page)).toContainText("Stopped");
+    // The solver has no part in this yet, so there is no need to load it again.
+    expect(await page.locator("html").getAttribute("data-engine")).toBe("ready");
+    await release();
+    await expect(messages(page)).toContainText("Stopped");
+    await expect(page.locator("#picture")).toBeHidden();
+  }
+});
+
+test("trying a picture again does not replace digits typed while it opens", async ({ page }) => {
+  await ready(page);
+  await interrupt(page, "scan", "break");
+  await choose(page, "public/example.png");
+  await expect(messages(page)).toContainText("The solver could not be downloaded");
+  const release = await holdFile(page, "example.png");
+  await press(page, "Try again");
+  await expect(messages(page)).toContainText("Opening your picture");
+  await type(page, "5");
+  await release();
+  await expect(messages(page)).toContainText("Ready when you are");
+  expect(await board(page)).toBe("5".padEnd(81, "0"));
+});
+
+test("says so when a picture is gone by the time that it is tried again", async ({ page }) => {
+  await ready(page);
+  await interrupt(page, "scan", "break");
+  await choose(page, "public/example.png");
+  await expect(messages(page)).toContainText("The solver could not be downloaded");
+  // As when the file has been deleted since.
+  await page.evaluate(() => {
+    window.createImageBitmap = () => Promise.reject(new DOMException("Gone", "InvalidStateError"));
+  });
+  await press(page, "Try again");
+  await expect(messages(page)).toContainText("The picture could not be opened again");
+  await expect(messages(page)).toContainText("To have it read, add it again.");
+  await expect(page.getByRole("button", { name: "Choose another picture" })).toBeVisible();
 });
