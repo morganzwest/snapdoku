@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The `vision` extra now needs Pillow 13.0.0 or later, up from 11.0. This is the version that the
+  tests run with. It supports the same versions of Python as before. If another package holds Pillow
+  below 13, pip will report a conflict.
+
 ## 1.1.0 (2026-12-27)
 
 ### Added

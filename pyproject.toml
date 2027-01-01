@@ -15,7 +15,7 @@ keywords = ["sudoku", "solver", "puzzle", "computer-vision", "cli"]
 dependencies = []
 
 [project.optional-dependencies]
-vision = ["numpy>=2.0", "pillow>=11.0", "opencv-python-headless>=4.10"]
+vision = ["numpy>=2.0", "pillow>=13.0.0", "opencv-python-headless>=4.10"]
 train = ["snapdoku[vision]", "torch>=2.6"]
 dev = ["pytest>=8.3", "ruff>=0.9", "mypy>=1.14"]
 
