@@ -12,6 +12,7 @@ import importlib
 import io
 import json
 import os
+import secrets
 import shutil
 import subprocess
 import sys
@@ -27,6 +28,7 @@ from snapdoku import generator, render, solver, techniques
 from snapdoku.board import Board, BoardError, cell_name
 from snapdoku.render import Console, Style
 from snapdoku.solver import SolveResult, Status
+from snapdoku.techniques import Explanation, Step
 
 if TYPE_CHECKING:
     from PIL import Image
@@ -105,7 +107,8 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="snapdoku",
         description="Solve Sudoku from text, screenshots and photos.",
-        epilog="Exit codes: 0 success; 1 the puzzle is invalid, unsolvable or has several "
+        epilog="solve, explain, hint, rate and generate accept --json. "
+        "Exit codes: 0 success; 1 the puzzle is invalid, unsolvable or has several "
         "solutions; 2 bad arguments or unreadable input; 3 no grid was found in the image, or "
         "the read could not be trusted.",
         allow_abbrev=False,
@@ -154,9 +157,11 @@ def _parser() -> argparse.ArgumentParser:
         ("hint", _hint, "Give the next step only."),
         ("rate", _rate, "Rate the difficulty: easy, medium, hard or expert."),
     ):
-        add(name, command, text).add_argument(
+        sub = add(name, command, text)
+        sub.add_argument(
             "source", metavar="PUZZLE", help="81 characters, a text file, or - for stdin"
         )
+        sub.add_argument("--json", action="store_true", help="machine-readable output")
 
     generate = add("generate", _generate, "Make a new puzzle with exactly one solution.")
     generate.add_argument("--difficulty", choices=("easy", "medium", "hard", "expert"))
@@ -164,6 +169,13 @@ def _parser() -> argparse.ArgumentParser:
     generate.add_argument(
         "--seed", type=int, metavar="N", help="make the same puzzle again from the same number"
     )
+    generate.add_argument(
+        "--line", action="store_true", help="print each puzzle as 81 digits on one line"
+    )
+    generate.add_argument(
+        "--count", type=_count, default=1, metavar="N", help="how many puzzles to make"
+    )
+    generate.add_argument("--json", action="store_true", help="machine-readable output")
 
     add("enter", _enter, "Type a puzzle into a coloured grid.")
     commands.add_parser("bench", help="Time the solver. See `snapdoku bench --help`.")
@@ -184,6 +196,13 @@ def _clues(text: str) -> int:
     raise argparse.ArgumentTypeError(
         "must be a whole number from 17 to 81, because no puzzle with fewer has one solution"
     )
+
+
+def _count(text: str) -> int:
+    with suppress(ValueError):
+        if (count := int(text)) >= 1:
+            return count
+    raise argparse.ArgumentTypeError("must be a whole number of 1 or more")
 
 
 # Input ----------------------------------------------------------------------------------------
@@ -519,8 +538,42 @@ def _scan_notes(outcome: ScanResult) -> list[str]:
 # JSON -----------------------------------------------------------------------------------------
 
 
-def _print_json(value: dict[str, Any]) -> None:
+def _print_json(value: Any) -> None:
     print(json.dumps(value, indent=2))
+
+
+def _describe_step(step: Step) -> dict[str, Any]:
+    return {
+        "technique": step.technique,
+        "level": step.level,
+        "placements": [
+            {"cell": cell_name(cell), "digit": digit} for cell, digit in step.placements
+        ],
+        "eliminations": [
+            {"cell": cell_name(cell), "digit": digit} for cell, digit in step.eliminations
+        ],
+        "reason": step.reason,
+    }
+
+
+def _describe_explanation(board: Board, explanation: Explanation) -> dict[str, Any]:
+    return {
+        "puzzle": board.to_line(),
+        "difficulty": explanation.difficulty,
+        "finished": explanation.finished,
+        "steps": [_describe_step(step) for step in explanation.steps],
+    }
+
+
+def _describe_generated(board: Board, seed: int) -> dict[str, Any]:
+    solution = solver.solve(board, limit=1).solutions[0].to_line()
+    return {
+        "puzzle": board.to_line(),
+        "solution": solution,
+        "difficulty": techniques.explain(board).difficulty,
+        "clues": 81 - board.cells.count(0),
+        "seed": seed,
+    }
 
 
 def _describe(board: Board, result: SolveResult) -> dict[str, Any]:
@@ -577,6 +630,9 @@ def _proper_puzzle(source: str) -> Board:
 def _explain(options: argparse.Namespace) -> int:
     board = _proper_puzzle(options.source)
     explanation = techniques.explain(board)
+    if options.json:
+        _print_json(_describe_explanation(board, explanation))
+        return OK
     for number, step in enumerate(explanation.steps, start=1):
         print(f"{number}. {step.technique}: {step.reason}")
     if not explanation.finished:
@@ -587,9 +643,20 @@ def _explain(options: argparse.Namespace) -> int:
 
 def _hint(options: argparse.Namespace) -> int:
     board = _proper_puzzle(options.source)
-    if all(board.cells):
+    solved = all(board.cells)
+    step = None if solved else techniques.hint(board)
+    if options.json:
+        _print_json(
+            {
+                "puzzle": board.to_line(),
+                "solved": solved,
+                "step": _describe_step(step) if step is not None else None,
+            }
+        )
+        return OK
+    if solved:
         print("This puzzle is already solved.")
-    elif step := techniques.hint(board):
+    elif step:
         print(f"{step.technique}: {step.reason}")
     else:
         print("No technique we know helps here. The next step needs trial and error.")
@@ -597,19 +664,46 @@ def _hint(options: argparse.Namespace) -> int:
 
 
 def _rate(options: argparse.Namespace) -> int:
-    print(techniques.explain(_proper_puzzle(options.source)).difficulty)
+    board = _proper_puzzle(options.source)
+    difficulty = techniques.explain(board).difficulty
+    if options.json:
+        _print_json({"puzzle": board.to_line(), "difficulty": difficulty})
+        return OK
+    print(difficulty)
     return OK
 
 
 def _generate(options: argparse.Namespace) -> int:
+    if options.line and options.json:
+        raise CliError("--line and --json cannot be used together.")
+    count: int = options.count
+    base_seed: int | None = options.seed
+    if options.json and base_seed is None:
+        base_seed = secrets.randbits(32)
+    generated: list[tuple[Board, int | None]] = []
     try:
-        board = generator.generate(
-            seed=options.seed, clues=options.clues, difficulty=options.difficulty
-        )
+        for index in range(count):
+            seed = None if base_seed is None else base_seed + index
+            board = generator.generate(
+                seed=seed, clues=options.clues, difficulty=options.difficulty
+            )
+            generated.append((board, seed))
     except (ValueError, RuntimeError) as error:
         raise CliError(f"Cannot make that puzzle. {error}") from None
+
+    if options.json:
+        items = [_describe_generated(board, seed) for board, seed in generated if seed is not None]
+        _print_json(items[0] if count == 1 else items)
+        return OK
+    if options.line:
+        for board, _ in generated:
+            print(board.to_line())
+        return OK
     console = Console(sys.stdout)
-    console.print(console.grid(board.cells))
+    for index, (board, _) in enumerate(generated):
+        if index:
+            print()
+        console.print(console.grid(board.cells))
     return OK
 
 

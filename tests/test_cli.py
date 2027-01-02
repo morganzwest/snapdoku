@@ -213,6 +213,9 @@ def test_solve_json_for_bad_puzzles(run: Run) -> None:
         (["generate", "--clues", "16"], "17 to 81"),
         (["generate", "--clues", "many"], "17 to 81"),
         (["generate", "--difficulty", "silly"], "invalid choice"),
+        (["generate", "--count", "0"], "1 or more"),
+        (["generate", "--count", "many"], "1 or more"),
+        (["generate", "--line", "--json"], "together"),
     ],
 )
 def test_bad_arguments_exit_2(run: Run, args: list[str], message: str) -> None:
@@ -809,6 +812,147 @@ def test_generate_that_gives_up_exits_2(run: Run, monkeypatch: pytest.MonkeyPatc
     code, _, err = run("generate", "--clues", "80", "--difficulty", "hard")
     assert code == 2
     assert "after 100 tries" in err
+
+
+def test_explain_json(run: Run, monkeypatch: pytest.MonkeyPatch) -> None:
+    step_with_elims = Step("pointing pair", "medium", (), ((12, 8), (14, 8)), "Rule out 8.")
+    monkeypatch.setattr(
+        techniques,
+        "explain",
+        lambda board: Explanation((STEP, step_with_elims), "medium", True),
+    )
+    code, out, err = run("explain", "--json", EASY)
+    assert (code, err) == (0, "")
+    assert json.loads(out) == {
+        "puzzle": EASY,
+        "difficulty": "medium",
+        "finished": True,
+        "steps": [
+            {
+                "technique": "hidden single",
+                "level": "easy",
+                "placements": [{"cell": "R4C7", "digit": 3}],
+                "eliminations": [],
+                "reason": "R4C7 must be 3.",
+            },
+            {
+                "technique": "pointing pair",
+                "level": "medium",
+                "placements": [],
+                "eliminations": [
+                    {"cell": "R2C4", "digit": 8},
+                    {"cell": "R2C6", "digit": 8},
+                ],
+                "reason": "Rule out 8.",
+            },
+        ],
+    }
+
+    monkeypatch.setattr(techniques, "explain", lambda board: Explanation((), "expert", False))
+    code, out, _ = run("explain", "--json", EASY)
+    assert code == 0
+    assert json.loads(out) == {
+        "puzzle": EASY,
+        "difficulty": "expert",
+        "finished": False,
+        "steps": [],
+    }
+
+
+def test_hint_json(run: Run, monkeypatch: pytest.MonkeyPatch) -> None:
+    code, out, err = run("hint", "--json", EASY)
+    assert (code, err) == (0, "")
+    assert json.loads(out) == {
+        "puzzle": EASY,
+        "solved": False,
+        "step": {
+            "technique": "hidden single",
+            "level": "easy",
+            "placements": [{"cell": "R4C7", "digit": 3}],
+            "eliminations": [],
+            "reason": "R4C7 must be 3.",
+        },
+    }
+
+    monkeypatch.setattr(techniques, "hint", lambda board: None)
+    code, out, _ = run("hint", "--json", EASY)
+    assert code == 0
+    assert json.loads(out) == {"puzzle": EASY, "solved": False, "step": None}
+
+    code, out, _ = run("hint", "--json", SOLVED)
+    assert code == 0
+    assert json.loads(out) == {"puzzle": SOLVED, "solved": True, "step": None}
+
+
+def test_rate_json(run: Run) -> None:
+    code, out, err = run("rate", "--json", EASY)
+    assert (code, err) == (0, "")
+    assert json.loads(out) == {"puzzle": EASY, "difficulty": "medium"}
+
+
+def test_generate_json_reports_reproducible_seed(run: Run, monkeypatch: pytest.MonkeyPatch) -> None:
+    seeds: list[int | None] = []
+
+    def fake_generate(**options: Any) -> Board:
+        seeds.append(options["seed"])
+        return Board.parse(EASY)
+
+    monkeypatch.setattr(generator, "generate", fake_generate)
+    code, out, err = run("generate", "--json")
+    assert (code, err) == (0, "")
+    data = json.loads(out)
+    assert isinstance(data["seed"], int)
+    assert seeds == [data["seed"]]
+    assert data == {
+        "puzzle": EASY,
+        "solution": SOLVED,
+        "difficulty": "medium",
+        "clues": 30,
+        "seed": data["seed"],
+    }
+
+    code, out2, _ = run("generate", "--json", "--seed", str(data["seed"]))
+    assert code == 0
+    assert json.loads(out2) == data
+
+
+def test_generate_line_and_count(run: Run, monkeypatch: pytest.MonkeyPatch) -> None:
+    seeds: list[int | None] = []
+
+    def fake_generate(**options: Any) -> Board:
+        seeds.append(options["seed"])
+        return Board.parse(EASY)
+
+    monkeypatch.setattr(generator, "generate", fake_generate)
+    code, out, err = run("generate", "--line")
+    assert (code, out, err) == (0, f"{EASY}\n", "")
+
+    seeds.clear()
+    code, out, err = run("generate", "--line", "--count", "3", "--seed", "10")
+    assert (code, err) == (0, "")
+    assert out.splitlines() == [EASY, EASY, EASY]
+    first_seeds = list(seeds)
+    assert len(set(first_seeds)) == 3
+
+    seeds.clear()
+    code, out_repeat, _ = run("generate", "--line", "--count", "3", "--seed", "10")
+    assert code == 0
+    assert out_repeat == out
+    assert seeds == first_seeds
+
+    seeds.clear()
+    code, out_json, _ = run("generate", "--json", "--count", "2", "--seed", "10")
+    assert code == 0
+    items = json.loads(out_json)
+    assert isinstance(items, list) and len(items) == 2
+    assert [item["seed"] for item in items] == first_seeds[:2]
+
+
+def test_help_lists_json_on_supported_commands(run: Run) -> None:
+    for command in ("solve", "explain", "hint", "rate", "generate"):
+        code, out, _ = run(command, "--help")
+        assert code == 0
+        assert "--json" in out
 
 
 def test_bench_gets_its_own_arguments(run: Run, monkeypatch: pytest.MonkeyPatch) -> None:
