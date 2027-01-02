@@ -1,6 +1,7 @@
 import pytest
 
 from snapdoku.board import Board, BoardError, cell_name
+from snapdoku.solver import solve
 
 EASY = "530070000600195000098000060800060003400803001700020006060000280000419005000080079"
 ROWS = [EASY[i : i + 9] for i in range(0, 81, 9)]
@@ -103,6 +104,44 @@ def test_from_rows() -> None:
 def test_board_checks_its_cells(cells: tuple[int, ...]) -> None:
     with pytest.raises(BoardError):
         Board(cells)
+
+
+class Whole:
+    """An integer of another type, as NumPy has."""
+
+    def __init__(self, value: int) -> None:
+        self.value = value
+
+    def __index__(self) -> int:
+        return self.value
+
+
+def test_board_turns_other_integers_into_int() -> None:
+    plain = Board.parse(EASY)
+    for cells in (tuple(Whole(int(char)) for char in EASY), [int(char) for char in EASY]):
+        board = Board(cells)
+        assert type(board.cells) is tuple
+        assert {type(digit) for digit in board.cells} == {int}
+        assert board == plain
+        assert hash(board) == hash(plain)
+    assert type(Board((True, *(0,) * 80)).cells[0]) is int
+
+
+@pytest.mark.parametrize("dtype", ["int64", "uint8"])
+def test_board_from_a_numpy_array_can_be_solved(dtype: str) -> None:
+    np = pytest.importorskip("numpy")
+    flat = np.array([int(char) for char in EASY], dtype=dtype)
+    plain = Board.parse(EASY)
+    for board in (Board.from_rows(flat.reshape(9, 9)), Board(flat)):
+        assert board == plain
+        assert hash(board) == hash(plain)
+        assert solve(board) == solve(plain)
+
+
+@pytest.mark.parametrize("value", [5.0, "5", None, 10, -1, Whole(10)])
+def test_board_names_the_cell_that_is_not_a_digit(value: object) -> None:
+    with pytest.raises(BoardError, match=r"^R4C7 must be an integer from 0 to 9, not "):
+        Board((*(0,) * 33, value, *(0,) * 47))
 
 
 def test_conflicts_finds_rows_columns_and_boxes() -> None:

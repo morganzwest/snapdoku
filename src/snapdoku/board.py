@@ -4,10 +4,13 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from operator import index
+from typing import SupportsIndex
 
 _BLANKS = "0._*"
 _DECORATION = "|-+┌┬┐├┼┤└┴┘─│"
 _WRITE_BLANKS = "Write 0 for each blank."
+_DIGITS = frozenset(range(10))
 
 _ROWS = tuple(tuple(r * 9 + c for c in range(9)) for r in range(9))
 _COLUMNS = tuple(tuple(r * 9 + c for r in range(9)) for c in range(9))
@@ -35,16 +38,25 @@ class Conflict:
 
 @dataclass(frozen=True, slots=True)
 class Board:
-    """81 digits, left to right and top to bottom, with 0 for a blank."""
+    """81 digits, left to right and top to bottom, with 0 for a blank.
+
+    Integers of other types, such as NumPy's, are turned into plain `int`.
+    """
 
     cells: tuple[int, ...]
 
     def __post_init__(self) -> None:
         if len(self.cells) != 81:
             raise BoardError(f"A board needs 81 cells, but this has {len(self.cells)}.")
-        for cell, digit in enumerate(self.cells):
-            if digit not in range(10):
-                raise BoardError(f"{cell_name(cell)} must be from 0 to 9, not {digit!r}.")
+        try:
+            cells = tuple(map(index, self.cells))
+            valid = _DIGITS.issuperset(cells)
+        except TypeError:
+            valid = False
+        if not valid:
+            cell, digit = next(pair for pair in enumerate(self.cells) if not _is_digit(pair[1]))
+            raise BoardError(f"{cell_name(cell)} must be an integer from 0 to 9, not {digit!r}.")
+        object.__setattr__(self, "cells", cells)  # the class is frozen
 
     @classmethod
     def parse(cls, text: str) -> Board:
@@ -120,6 +132,13 @@ class Board:
 def cell_name(cell: int) -> str:
     """Name a cell by row and column, so 33 is `R4C7`."""
     return f"R{cell // 9 + 1}C{cell % 9 + 1}"
+
+
+def _is_digit(value: SupportsIndex) -> bool:
+    try:
+        return index(value) in _DIGITS
+    except TypeError:
+        return False
 
 
 def _parse_plain(text: str, line: int, start: int = 1) -> list[int]:
