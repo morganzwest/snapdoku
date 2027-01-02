@@ -386,6 +386,8 @@ _TOKEN = re.compile(
 )
 # Not every terminal marks a paste. Nobody types a whole row between two reads of the keyboard.
 _PASTE_LENGTH = 9
+# Nor does anyone type a tab or a comma, or start a new line, between two digits.
+_SHORT_PASTE = re.compile(r"[^\r\n][\t,]|[\t,][^\r\n]|[^\r\n][\r\n]+[^\r\n]")
 
 
 def decode_keys(burst: str) -> list[Key]:
@@ -400,9 +402,7 @@ def decode_keys(burst: str) -> list[Key]:
         elif token["control"]:
             if name := _CONTROLS.get(token["control"]):
                 keys.append(Key(name))
-        elif len(token["plain"]) >= _PASTE_LENGTH or (
-            "\t" in token["plain"] and len(token["plain"]) > 1
-        ):
+        elif len(token["plain"]) >= _PASTE_LENGTH or _SHORT_PASTE.search(token["plain"]):
             keys.append(Key("paste", token["plain"]))
         else:
             for char in token["plain"].replace("\r\n", "\n"):
@@ -414,7 +414,15 @@ def decode_keys(burst: str) -> list[Key]:
 # Editor ---------------------------------------------------------------------------------------
 
 _CLEARING = "0._* "
-_IGNORED_IN_PASTE = " |-+"
+_IGNORED_IN_PASTE = " \t|-+" + _BOX_CHARACTERS
+_CELL = r"[0-9._*]"
+_GAP = r"(?: ?[|│] ?|[ \t])"
+# Part of a row with every blank written: digits that are all together, all apart or in threes.
+# With any other spacing, a gap could be a blank.
+_PASTED_ROW = re.compile(
+    rf"(?:[|│] ?)?(?:{_CELL}+|{_CELL}(?:{_GAP}{_CELL})*|{_CELL}{{3}}(?:{_GAP}{_CELL}{{3}})*)"
+    r"(?: ?[|│])? *"
+)
 _HELP = ("Arrows move, 1-9 fill, 0 or space blank", "Enter solves, Esc quits, or paste a grid")
 
 
@@ -485,16 +493,44 @@ class Editor:
         except BoardError as error:
             if not set(text) <= set("123456789\n" + _CLEARING + _IGNORED_IN_PASTE):
                 self.message = f"Cannot paste that. {error}"
-                return
+            else:
+                self._paste_rows(text, str(error))
         else:
             self.cursor = 0
+
+    def _paste_rows(self, text: str, problem: str) -> None:
+        """Fill in part of a grid from the cursor, or change nothing and say why."""
+        rows: list[list[str]] = []
+        for line in text.strip("\n").rstrip().split("\n"):
+            cells = re.findall(_CELL, line)
+            if not cells and set(line) & set("+┬┼┴"):
+                continue  # the line between boxes
+            whole = cells and len(cells) % 9 == 0 and "\t" not in line
+            if not whole and not _PASTED_ROW.fullmatch(line):
+                self.message = f"Cannot paste that. {problem}"
+                return
+            rows.append(cells)
+        if not 0 < len(rows) < 9:  # nine rows are a whole grid with something missing
+            self.message = f"Cannot paste that. {problem}"
             return
-        # Not a whole grid, so fill in from the cursor.
-        for char in text.strip():
-            if char == "\n":
-                if self.cursor % 9:
-                    self.cursor = min((self.cursor // 9 + 1) * 9, 80)
-            elif char not in _IGNORED_IN_PASTE:
+
+        place = self.cursor
+        if place % 9 and len(rows) > 1 and all(place % 9 + len(cells) <= 9 for cells in rows):
+            self.message = "To paste more than one row, move to the first column."
+            return
+        starts: list[int] = []
+        for cells in rows:
+            end = place + len(cells)
+            if end > 81 or (place % 9 + len(cells) > 9 and (place % 9 or len(cells) % 9)):
+                self.message = (
+                    "That does not fit here. Move the cursor, or paste one row on each line."
+                )
+                return
+            starts.append(place)
+            place = (end + 8) // 9 * 9  # the start of the next row
+        for start, cells in zip(starts, rows, strict=True):
+            self.cursor = start
+            for char in cells:
                 self._type(char)
 
     def frame(self, console: Console) -> list[str]:

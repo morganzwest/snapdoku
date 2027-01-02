@@ -23,6 +23,8 @@ ROWS = [EASY[i : i + 9] for i in range(0, 81, 9)]
         "\r\n".join("\t".join(row).replace("0", "") for row in ROWS),
         "\n".join("\t".join(row).replace("0", "") + "\t" for row in ROWS),
         "\n".join(f"\t{row[:3]}\t{row[3:6]}\t{row[6:]}" for row in ROWS),
+        "\n".join("\t\t".join("\t".join(row[i : i + 3]) for i in (0, 3, 6)) for row in ROWS),
+        "\n".join(EASY[i : i + 40] for i in range(0, 81, 40)),
         Board.parse(EASY).to_grid(),
     ],
 )
@@ -34,6 +36,43 @@ def test_parse_keeps_completely_empty_spreadsheet_rows() -> None:
     rows = ["\t" * 8] * 9
     rows[4] = "\t" * 4 + "7" + "\t" * 4
     assert Board.parse("\n".join(rows)).to_line() == "0" * 40 + "7" + "0" * 40
+
+
+def test_parse_reads_spreadsheets_with_space_or_lines_between_boxes() -> None:
+    rows = ["\t".join(row) for row in ROWS]
+    for gap in ("", "\t" * 8):
+        text = "\n".join([*rows[:3], gap, *rows[3:6], gap, *rows[6:]])
+        assert Board.parse(text).to_line() == EASY
+        assert Board.parse(text.replace("0", "")).to_line() == EASY
+    lined = ["\t".join([*row[:3], "|", *row[3:6], "|", *row[6:]]) for row in ROWS]
+    assert Board.parse("\n".join(lined)).to_line() == EASY
+    assert Board.parse("\r\n".join(lined).replace("0", "")).to_line() == EASY
+
+
+CSV = [",".join(row).replace("0", "") for row in ROWS]
+TABS = [row.replace(",", "\t") for row in CSV]
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        # These all add up to 81, so only the lengths of the lines show that digits would move.
+        ("\n".join(["5,3,,7,,,,", "6,,,1,9,5,,,,2", *CSV[2:]]), "9 cells at line 1, not 8"),
+        ("\n".join(["53007000", CSV[1], "0" + ROWS[2], *CSV[3:]]), "Line 2 does not start"),
+        ("\n".join(["5 3\t\t7 0 0 0 0 0 0", *TABS[1:]]), "9 cells at line 1, not 10"),
+        # The tabs at the end of each line are gone.
+        ("\n".join(row.rstrip() for row in TABS), "9 cells at line 1, not 5"),
+        ("\r\n".join(row.rstrip() for row in TABS), "9 cells at line 1, not 5"),
+        # An empty column is not always space between boxes. Here the first column has row numbers.
+        ("\n".join(f"{row}\t1\t2\t\t4\t5\t6\t7\t8\t9" for row in range(1, 10)), "at line 1"),
+        ("\n".join(TABS[:8]), "81 cells, but found 72"),
+        (EASY.replace("0", " "), "81 cells, but found 30"),
+    ],
+)
+def test_parse_refuses_rows_with_missing_blanks(text: str, message: str) -> None:
+    with pytest.raises(BoardError, match=message) as refused:
+        Board.parse(text)
+    assert str(refused.value).endswith("Write 0 for each blank.")
 
 
 def test_parse_names_the_bad_character_and_where_it_is() -> None:

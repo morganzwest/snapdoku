@@ -10,6 +10,9 @@
   when a picture was turned, and the answer is drawn the same way up as the puzzle. In Python,
   `Scan.turned` gives the angle and `Scan.corners` starts at the puzzle's own top left. `--json`
   gives the angle as `turned`.
+- `--json` for `snapdoku explain`, `hint`, `rate` and `generate`, as `solve` has already.
+- `snapdoku generate --count N` makes several puzzles, and `--line` prints each one as 81 digits on
+  a line of its own. `--line` and `--json` cannot be used together.
 
 ### Changed
 
@@ -22,9 +25,21 @@
   some phone cameras make), GIF, BMP, TIFF, WebP and AVIF. They are listed in
   `snapdoku.vision.IMAGE_FORMATS`. Before, a picture copied on Linux could be of any kind that Pillow
   opens.
+- Text is refused if its digits could end up in the wrong squares, and the message says what to do,
+  such as writing `0` for each blank. Some text that was accepted before is refused now:
+  - rows with empty fields between commas that do not have nine cells each, even if the whole text
+    adds up to 81
+  - rows with a gap between tabs that could be a blank
+  - in `snapdoku enter`, part of a grid that has gaps, dashes or empty lines that could be blanks,
+    that runs past the end of its row or of the grid, that has several rows and could also be a block
+    starting at the cursor, or that has nine rows but not 81 cells
 
 ### Fixed
 
+- A puzzle copied from a spreadsheet keeps its blanks. Rows separated by tabs are read like rows
+  separated by commas, and may have an empty row and column, or ones with lines in, between the
+  boxes. Before, `snapdoku enter` moved the digits to the left without saying so.
+- Grids drawn with box characters, as snapdoku prints them in a terminal, can be read back in.
 - In the browser version, **Undo** now changes the picture along with the puzzle. Before, the picture
   stayed when its puzzle was undone, and **Save the solved picture** could write one puzzle's answer
   on a picture of another. Undoing **Clear all**, **New puzzle** or **Paste text** now brings the

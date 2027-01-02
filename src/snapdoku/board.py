@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 _BLANKS = "0._*"
 _DECORATION = "|-+┌┬┐├┼┤└┴┘─│"
+_WRITE_BLANKS = "Write 0 for each blank."
 
 _ROWS = tuple(tuple(r * 9 + c for c in range(9)) for r in range(9))
 _COLUMNS = tuple(tuple(r * 9 + c for r in range(9)) for c in range(9))
@@ -51,17 +52,33 @@ class Board:
 
         `0`, `.`, `_`, `*` and empty fields are blank. Ignore other whitespace and the
         borders of both ASCII and box-drawing grids.
+
+        Raises `BoardError` if an empty field could belong to more than one cell.
         """
-        cells: list[int] = []
+        lines: list[tuple[int, str, list[int]]] = []
         for number, line in enumerate(text.splitlines(), start=1):
             if "," in line:
-                cells += _parse_fields(line, number, ",")
+                found = _parse_fields(line, number, ",")
             elif "\t" in line:
-                cells += _parse_fields(line, number, "\t")
+                found = _parse_fields(line, number, "\t")
             else:
-                cells += _parse_plain(line, number)
+                found = _parse_plain(line, number)
+            lines.append((number, line, found))
+        filled = [line for line in lines if line[1].strip()]
+        if sum(len(found) for _, _, found in filled) == 81:
+            lines = filled  # the other lines are the space between boxes
+        cells: list[int] = []
+        for number, line, found in lines:
+            # A short row moves every later digit, so a line with empty fields needs whole rows.
+            if len(lines) > 1 and len(found) != sum(char in "123456789" + _BLANKS for char in line):
+                if len(found) % 9:
+                    raise _wrong_length(number, len(found))
+                if len(cells) % 9:
+                    raise BoardError(f"Line {number} does not start a new row. {_WRITE_BLANKS}")
+            cells += found
         if len(cells) != 81:
-            raise BoardError(f"Expected 81 cells, but found {len(cells)}.")
+            hint = f" {_WRITE_BLANKS}" if len(cells) < 81 else ""
+            raise BoardError(f"Expected 81 cells, but found {len(cells)}.{hint}")
         return cls(tuple(cells))
 
     @classmethod
@@ -114,20 +131,38 @@ def _parse_plain(text: str, line: int, start: int = 1) -> list[int]:
 
 
 def _parse_fields(text: str, line: int, separator: str) -> list[int]:
-    fields = text.split(separator)
-    if not fields[-1].strip() and len(fields) in (10, 82):
+    fields: list[list[int]] = []
+    column = 1
+    for field in text.split(separator):
+        # In a spreadsheet, the lines between boxes can have columns of their own.
+        if separator == "," or field.strip() in ("", "-") or field.strip(_DECORATION + " "):
+            fields.append(_parse_plain(field, line, column))
+        column += len(field) + 1
+    if len(fields) in (10, 82) and not fields[-1]:
         fields.pop()  # a trailing separator, not a blank cell
     if separator == "\t" and len(fields) not in (9, 81):
-        # Tabs can also indent a plain grid or separate groups of digits.
-        if not text.strip() or any(len(field.strip()) > 1 for field in fields):
-            return _parse_plain(text, line)
-        raise BoardError(f"Expected 9 tab-separated cells at line {line}, but found {len(fields)}.")
+        return _join_spaced(fields, line)
+    return [digit for field in fields for digit in field or [0]]
+
+
+def _join_spaced(fields: list[list[int]], line: int) -> list[int]:
+    """Join fields where tabs are only spacing, such as an indent or a gap between boxes."""
     cells: list[int] = []
-    column = 1
+    gaps: set[int] = set()
+    empty = 0
     for field in fields:
-        cells += _parse_plain(field, line, column) or [0]
-        column += len(field) + 1
+        if field and cells and empty:
+            gaps.add(len(cells) % 9)
+        empty = 0 if field else empty + 1
+        cells += field
+    # One gap on its own could be a blank cell, so there has to be one on each side of box 2.
+    if gaps and (len(cells) % 9 or gaps - {0} not in (set(), {3, 6})):
+        raise _wrong_length(line, sum(len(field) or 1 for field in fields))
     return cells
+
+
+def _wrong_length(line: int, found: int) -> BoardError:
+    return BoardError(f"Expected 9 cells at line {line}, not {found}. {_WRITE_BLANKS}")
 
 
 def _digit(char: str, line: int, column: int) -> int:
