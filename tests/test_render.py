@@ -12,6 +12,7 @@ from snapdoku.solver import TraceEvent
 
 EASY = "530070000600195000098000060800060003400803001700020006060000280000419005000080079"
 BOARD = Board.parse(EASY)
+SPREADSHEET_ROWS = ["\t".join(EASY[i : i + 9]).replace("0", "") for i in range(0, 81, 9)]
 HIDE, SHOW = "\x1b[?25l", "\x1b[?25h"
 
 
@@ -56,6 +57,7 @@ def test_box_grid_lines_up() -> None:
     assert lines[0] == "┌───────┬───────┬───────┐"
     assert len(lines) == 13
     assert {len(line) for line in lines} == {render.GRID_WIDTH}
+    assert Board.parse("\n".join(lines)) == BOARD
 
 
 def test_colour_changes_no_characters() -> None:
@@ -440,10 +442,33 @@ def test_other_characters_are_ignored() -> None:
 
 
 @pytest.mark.parametrize("newline", ["\n", "\r", "\r\n"])
-def test_pasting_a_whole_grid_replaces_everything(newline: str) -> None:
-    drawn = newline.join(render.draw_grid(BOARD.cells))
+@pytest.mark.parametrize("box", [False, True])
+def test_pasting_a_whole_grid_replaces_everything(newline: str, box: bool) -> None:
+    drawn = newline.join(render.draw_grid(BOARD.cells, box=box))
     editor = typed("9", "9", DOWN, f"\x1b[200~{drawn}\x1b[201~")
     assert editor.board() == BOARD
+
+
+def test_spreadsheet_paste_preserves_empty_cells() -> None:
+    editor = typed("9", DOWN, "\r\n".join(SPREADSHEET_ROWS))
+    assert editor.board() == BOARD
+    assert editor.cursor == 0
+    assert editor.message == ""
+
+
+def test_malformed_spreadsheet_does_not_fall_back_to_typing_digits() -> None:
+    rows = SPREADSHEET_ROWS.copy()
+    rows[0] = rows[0][:-1]  # One missing blank cell.
+    editor = typed("7", "\n".join(rows))
+    assert editor.board().to_line() == "7" + "0" * 80
+    assert editor.cursor == 1
+    assert "Cannot paste" in editor.message and "line 1" in editor.message
+
+
+def test_short_tabbed_paste_does_not_slide_digits_left() -> None:
+    editor = typed("5\t\t7")
+    assert editor.cells == [0] * 81
+    assert "Cannot paste" in editor.message
 
 
 def test_pasting_part_of_a_grid_fills_from_the_cursor() -> None:

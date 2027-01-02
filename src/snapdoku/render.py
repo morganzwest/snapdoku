@@ -70,7 +70,7 @@ def draw_grid(
 ) -> list[str]:
     """Draw a board as lines of text.
 
-    Without `box`, the result uses only ASCII and `Board.parse` can read it back. The cursor is
+    `Board.parse` can read back either style of plain grid. The cursor is
     shown in brackets. When there is no colour to show them, flagged cells get exclamation marks.
     """
     lines = _BOX if box else _ASCII
@@ -400,7 +400,9 @@ def decode_keys(burst: str) -> list[Key]:
         elif token["control"]:
             if name := _CONTROLS.get(token["control"]):
                 keys.append(Key(name))
-        elif len(token["plain"]) >= _PASTE_LENGTH:
+        elif len(token["plain"]) >= _PASTE_LENGTH or (
+            "\t" in token["plain"] and len(token["plain"]) > 1
+        ):
             keys.append(Key("paste", token["plain"]))
         else:
             for char in token["plain"].replace("\r\n", "\n"):
@@ -412,7 +414,7 @@ def decode_keys(burst: str) -> list[Key]:
 # Editor ---------------------------------------------------------------------------------------
 
 _CLEARING = "0._* "
-_IGNORED_IN_PASTE = " \t|-+"
+_IGNORED_IN_PASTE = " |-+"
 _HELP = ("Arrows move, 1-9 fill, 0 or space blank", "Enter solves, Esc quits, or paste a grid")
 
 

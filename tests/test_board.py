@@ -19,11 +19,21 @@ ROWS = [EASY[i : i + 9] for i in range(0, 81, 9)]
         "\n".join(", ".join(row) + "," for row in ROWS),
         "\n".join(",".join(row).replace("0", "") for row in ROWS),
         ",".join(EASY),
+        "\n".join("\t".join(row) for row in ROWS),
+        "\r\n".join("\t".join(row).replace("0", "") for row in ROWS),
+        "\n".join("\t".join(row).replace("0", "") + "\t" for row in ROWS),
+        "\n".join(f"\t{row[:3]}\t{row[3:6]}\t{row[6:]}" for row in ROWS),
         Board.parse(EASY).to_grid(),
     ],
 )
 def test_parse_accepts_every_documented_format(text: str) -> None:
     assert Board.parse(text).to_line() == EASY
+
+
+def test_parse_keeps_completely_empty_spreadsheet_rows() -> None:
+    rows = ["\t" * 8] * 9
+    rows[4] = "\t" * 4 + "7" + "\t" * 4
+    assert Board.parse("\n".join(rows)).to_line() == "0" * 40 + "7" + "0" * 40
 
 
 def test_parse_names_the_bad_character_and_where_it_is() -> None:

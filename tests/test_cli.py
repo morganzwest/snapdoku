@@ -144,6 +144,8 @@ def test_a_bad_puzzle_exits_1_with_nothing_on_stdout(
         b"\xef\xbb\xbf" + EASY.encode(),
         EASY.encode("utf-16"),  # Windows PowerShell 5 redirection
         "\r\n".join(render.draw_grid(Board.parse(EASY).cells)).encode(),
+        "\r\n".join(render.draw_grid(Board.parse(EASY).cells, box=True)).encode(),
+        "\n".join("\t".join(EASY[i : i + 9]) for i in range(0, 81, 9)).replace("0", "").encode(),
     ],
 )
 def test_solve_reads_files_and_stdin(
