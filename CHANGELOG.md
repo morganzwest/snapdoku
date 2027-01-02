@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- `Board` and `Board.from_rows` now take whole numbers of any integer type, such as the digits of a
+  NumPy array, and turn them into plain `int`. Before, `solve` crashed on such a board. Values of
+  other types, such as `5.0`, now raise `BoardError`, which names the cell. Before, they were
+  accepted if they were equal to a digit.
+
 ## 1.2.0 (2027-01-02)
 
 ### Added
