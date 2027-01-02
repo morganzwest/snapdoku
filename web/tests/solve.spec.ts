@@ -102,6 +102,17 @@ test("reads pasted text, and says what is wrong with it", async ({ page }) => {
   await press(page, "Use this puzzle");
   await expect.poll(() => board(page)).toBe(EASY);
 
+  // As copied from a spreadsheet, and then as left by an editor that strips the ends of lines.
+  const rows = EASY.match(/.{9}/g)!.map((row) => [...row].join("\t").replaceAll("0", ""));
+  await press(page, "Clear all");
+  await pasteText(page, rows.join("\n"));
+  await expect.poll(() => board(page)).toBe(EASY);
+  await press(page, "Paste text");
+  await page.getByLabel("Puzzle text").fill(rows.map((row) => row.trimEnd()).join("\n"));
+  await press(page, "Use this puzzle");
+  await expect(page.getByRole("alert")).toContainText("Expected 9 cells at line 1, not 5.");
+  await press(page, "Cancel");
+
   await press(page, "Clear all");
   await page.evaluate((text) => {
     const clipboardData = new DataTransfer();

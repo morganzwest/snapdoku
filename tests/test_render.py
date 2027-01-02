@@ -335,6 +335,9 @@ def test_decode_pastes() -> None:
     rows = "\r".join(EASY[i : i + 9] for i in range(0, 81, 9)) + "\r"
     assert decode_keys(rows) == [Key("paste", rows)]
     assert decode_keys("53") == [Key("text", "5"), Key("text", "3")]
+    for short in ("5\t\t7", "5,,7", "53\r6"):
+        assert decode_keys(short) == [Key("paste", short)]
+    assert [key.name for key in decode_keys("5\r")] == ["text", "enter"]
 
 
 def feed(characters: str) -> tuple[Callable[[], str], Callable[[float], bool]]:
@@ -474,6 +477,62 @@ def test_short_tabbed_paste_does_not_slide_digits_left() -> None:
 def test_pasting_part_of_a_grid_fills_from_the_cursor() -> None:
     editor = typed(DOWN, "\x1b[200~12\n345678912\n3\x1b[201~")
     assert editor.board().to_line()[9:28] == "120000000" + "345678912" + "3"
+
+
+def paste(text: str, *before: str) -> Editor:
+    return typed(*before, f"\x1b[200~{text}\x1b[201~")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "\n120000000\r\n345678912\r\n",
+        "120000000345678912",
+        "1 2 . | . . . | . . .\n------+-------+------\n3 4 5 | 6 7 8 | 9 1 2",
+        "┌───────┬───────┬───────┐\n│ 1 2 . │ . . . │ . . . │\n│ 3 4 5 │ 6 7 8 │ 9 1 2 │",
+        "1 2 0  0 0 0  0 0 0\n  345  678  912",
+        "1\t2\t0\t0\t0\t0\t0\t0\t0\n3\t4\t5\t6\t7\t8\t9\t1\t2",
+    ],
+)
+def test_pasting_rows_with_every_blank_written(text: str) -> None:
+    editor = paste(text, DOWN)
+    assert editor.board().to_line() == "0" * 9 + "120000000" + "345678912" + "0" * 54
+    assert editor.message == ""
+
+
+def test_pasting_from_the_middle_of_a_row() -> None:
+    assert paste("507", RIGHT).board().to_line()[:9] == "050700000"
+    # The end of one row and then a whole one, as selected in a terminal.
+    editor = paste("12\n345678912", END, LEFT)
+    assert editor.board().to_line()[:18] == "000000012" + "345678912"
+
+
+@pytest.mark.parametrize(
+    ("text", "before", "message"),
+    [
+        ("53  7", (), "Write 0"),
+        ("53 7", (), "Write 0"),
+        ("  7", (), "Write 0"),
+        ("5,,7", (), "Write 0"),
+        ("| 5 | 3 |   | 7 |", (), "Write 0"),
+        ("53--7----", (), "Write 0"),
+        ("530070000\n---------\n098000060", (), "Write 0"),
+        ("530070000\n\n098000060", (), "Write 0"),
+        ("\t\t\n1\t2\t3", (), "Write 0"),
+        ("\n".join(["53070000", *(EASY[i : i + 9] for i in range(9, 81, 9))]), (), "found 80"),
+        (EASY[:80], (), "one row on each line"),
+        ("123\n456", (RIGHT,), "first column"),
+        ("1234", (END,), "does not fit"),
+        ("12\n34", (UP,), "does not fit"),
+    ],
+)
+def test_pasting_something_unclear_changes_nothing(
+    text: str, before: tuple[str, ...], message: str
+) -> None:
+    editor = paste(text, "7", LEFT, *before)
+    assert editor.board().to_line() == "7" + "0" * 80
+    assert editor.cursor == typed("7", LEFT, *before).cursor
+    assert message in editor.message
 
 
 def test_pasting_something_else_changes_nothing_and_says_why() -> None:
